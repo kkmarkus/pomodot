@@ -32,8 +32,10 @@
           "imageWidth": 120
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-router"
     ],
-    "backgroundColor": "#000000"
+    "backgroundColor": "#000000",
+    "scheme": "pomodot"
   }
 }

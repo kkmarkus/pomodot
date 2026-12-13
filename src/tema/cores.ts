@@ -8,6 +8,8 @@ export const cores = {
   bordaForte: '#2E2E36',
   trilho: '#24242C',
   pontoApagado: '#141418',
+  // aro do dial de pontos: só decoração, sem texto por cima
+  anel: '#3A3A40',
 
   creme: '#F1F0E1',
   textoClaro: '#C9C8BB',
