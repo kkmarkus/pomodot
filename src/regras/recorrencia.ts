@@ -1,3 +1,5 @@
+import { comparar, proximoDiaDaSemana, proximoDiaDoMes, type Data } from '../utils/datas';
+
 // dias: 0 = domingo ... 6 = sábado, igual ao getDay() do JavaScript.
 export type Recorrencia =
   | { frequencia: 'semanal'; dias: number[] }
@@ -21,4 +23,18 @@ export function lerRecorrencia(json: string | null): Recorrencia | null {
     // JSON quebrado cai no null abaixo
   }
   return null;
+}
+
+// Primeira data da recorrência a partir de `aPartirDe` (inclusive). O parser usa
+// para o prazo inicial; concluir uma tarefa recorrente usará para criar a próxima
+// (passando o dia seguinte ao da ocorrência concluída).
+export function proximaOcorrencia(recorrencia: Recorrencia, aPartirDe: Data): Data {
+  if (recorrencia.frequencia === 'semanal') {
+    return recorrencia.dias
+      .map((dia) => proximoDiaDaSemana(aPartirDe, dia, true))
+      .reduce((menor, d) => (comparar(d, menor) < 0 ? d : menor));
+  }
+  const data = proximoDiaDoMes(aPartirDe, recorrencia.diaDoMes);
+  if (!data) throw new Error(`Dia do mês inválido: ${recorrencia.diaDoMes}`);
+  return data;
 }
