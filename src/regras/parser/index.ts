@@ -7,30 +7,34 @@ import {
 } from '../../utils/datas';
 import { proximaOcorrencia } from '../recorrencia';
 import { extrairData, type ResultadoData } from './data';
+import { extrairDuracao } from './duracao';
 import { extrairHora } from './hora';
 import { extrairIntervalo } from './intervalo';
 import { normalizar, separarLinhas } from './normalizacao';
 import { extrairRecorrenciaTexto } from './recorrenciaTexto';
 import { estenderPrefixos, montarTitulo } from './titulo';
-import type { Aviso, Interpretacao, Marca, TarefaInterpretada, TipoMarca } from './tipos';
+import type { Aviso, Interpretacao, Marca, OpcoesInterpretacao, TarefaInterpretada, TipoMarca } from './tipos';
 import type { Trecho } from './trechos';
 import { PREFIXOS_DATA, PREFIXOS_HORA } from './vocabulario';
 
-export type { Aviso, Interpretacao, Marca, TarefaInterpretada } from './tipos';
+export type { Aviso, Interpretacao, Marca, OpcoesInterpretacao, TarefaInterpretada } from './tipos';
 
 const pad = (n: number) => String(n).padStart(2, '0');
+const MINUTOS_POR_POMODORO_PADRAO = 30;
 const AVISOS_DE_LEITURA = ['data_invalida', 'hora_invalida', 'intervalo_invertido'];
 
-export function interpretar(texto: string, agora: Date): Interpretacao {
+export function interpretar(texto: string, agora: Date, opcoes: OpcoesInterpretacao = {}): Interpretacao {
+  const minutosPorPomodoro =
+    opcoes.minutosPorPomodoro && opcoes.minutosPorPomodoro > 0 ? opcoes.minutosPorPomodoro : MINUTOS_POR_POMODORO_PADRAO;
   // NFC: um "ã" decomposto (a + til) ocuparia 2 posições e quebraria as marcas.
-  const tarefas = separarLinhas(texto.normalize('NFC')).map((linha) => interpretarLinha(linha, agora));
+  const tarefas = separarLinhas(texto.normalize('NFC')).map(({ linha, inicio }) => interpretarLinha(linha, inicio, agora, minutosPorPomodoro));
   const naoEntendi =
     tarefas.length === 0 ||
     tarefas.some((t) => t.titulo === '' || t.avisos.some((a) => AVISOS_DE_LEITURA.includes(a.codigo)));
   return { tarefas, naoEntendi };
 }
 
-function interpretarLinha(linha: string, agora: Date): TarefaInterpretada {
+function interpretarLinha(linha: string, inicioNoTexto: number, agora: Date, minutosPorPomodoro: number): TarefaInterpretada {
   const hoje = hojeDe(agora);
   const minutoAgora = minutosDe(agora);
   const n = normalizar(linha);
@@ -63,6 +67,14 @@ function interpretarLinha(linha: string, agora: Date): TarefaInterpretada {
   const dataLida: ResultadoData | null = extrairIntervalo(n, hoje, ocupados) ?? extrairData(n, hoje, ocupados);
   if (dataLida) registrar(dataLida.trecho, PREFIXOS_DATA, dataLida.tipo === 'ok' ? 'data' : null);
 
+  // Duração ("estudar 2h") fica no título, é só destacada, e vira a estimativa. Vem antes
+  // da hora para "2h" não ser lido como 02:00.
+  const duracao = extrairDuracao(n, ocupados);
+  if (duracao) {
+    ocupados.push(duracao.trecho);
+    marcas.push({ ...duracao.trecho, tipo: 'duracao' });
+  }
+
   const horaLida = extrairHora(n, ocupados);
   if (horaLida) horaLida.trechos.forEach((t) => registrar(t, PREFIXOS_HORA, horaLida.invalida ? null : 'hora'));
 
@@ -83,6 +95,9 @@ function interpretarLinha(linha: string, agora: Date): TarefaInterpretada {
     if (dataLida.anoExplicito && comparar(prazo, hoje) < 0) {
       avisos.push({ codigo: 'data_passada', mensagem: `${formatarDia(prazo)} já passou.` });
     }
+    // Com recorrência, a data digitada é o início ("toda terça a partir de 20/08"):
+    // o prazo é a primeira ocorrência a partir dela, não a própria data.
+    if (rec) prazo = proximaOcorrencia(rec.recorrencia, prazo);
   } else if (dataLida) {
     const sugestao = dataLida.sugestao
       ? { prazoData: paraIso(dataLida.sugestao), prazoHora: textoHora }
@@ -110,6 +125,13 @@ function interpretarLinha(linha: string, agora: Date): TarefaInterpretada {
       if (jaPassou && comparar(prazo, hoje) === 0) prazo = proximaOcorrencia(rec.recorrencia, somarDias(hoje, 1));
     } else if (hora) {
       prazo = jaPassou ? somarDias(hoje, 1) : hoje;
+      if (jaPassou) {
+        avisos.push({
+          codigo: 'hora_ficou_para_amanha',
+          mensagem: `${textoHora} de hoje já passou: ficou para amanhã.`,
+          sugestao: { prazoData: paraIso(hoje), prazoHora: textoHora },
+        });
+      }
     }
   }
 
@@ -124,11 +146,13 @@ function interpretarLinha(linha: string, agora: Date): TarefaInterpretada {
   marcas.sort((a, b) => a.inicio - b.inicio);
   return {
     linha,
+    inicioNoTexto,
     titulo: montarTitulo(linha, removidos),
     prazoData: prazo ? paraIso(prazo) : null,
     // O banco só aceita hora junto com data.
     prazoHora: prazo ? textoHora : null,
     recorrencia: rec ? rec.recorrencia : null,
+    estimativa: duracao ? Math.max(1, Math.ceil(duracao.minutos / minutosPorPomodoro)) : null,
     avisos,
     marcas,
   };

@@ -16,11 +16,11 @@ const R_HOJE = new RegExp(`${INI}hoje${FIM}`);
 const R_COMPLETA = new RegExp(`${INI}(?:dia\\s+)?(\\d{1,2})/(\\d{1,2})/(\\d{4}|\\d{2})${FIM}`);
 const R_CURTA = new RegExp(`${INI}(?:dia\\s+)?(\\d{1,2})/(\\d{1,2})${FIM}(?!/)`);
 // Só vale se a palavra depois de "de" for um mês: "reunião de clientes" não é data.
-const R_EXTENSO = new RegExp(`${INI}(?:dia\\s+)?(\\d{1,2})\\s+de\\s+(${PADRAO_MES})(?:\\s+de\\s+(\\d{4}))?${FIM}`);
+const R_EXTENSO = new RegExp(`${INI}(?:dia\\s+)?(\\d{1,2}|primeiro)[º°]?\\s+de\\s+(${PADRAO_MES})(?:\\s+de\\s+(\\d{4}))?${FIM}`);
 const R_RELATIVA = new RegExp(`${INI}(?:em|daqui\\s+a|dentro\\s+de)\\s+(${PADRAO_QUANTIDADE})\\s+(dias?|semanas?|mes|meses)${FIM}`);
 const R_FIM_DE_SEMANA = new RegExp(`${INI}(?:proximo\\s+)?fim\\s+de\\s+semana(?:\\s+que\\s+vem)?${FIM}`);
 const R_SEMANA_QUE_VEM = new RegExp(`${INI}(?:semana\\s+que\\s+vem|proxima\\s+semana)${FIM}`);
-const R_DIA_DO_MES = new RegExp(`${INI}dia\\s+(\\d{1,2})${FIM}(?![/:])`);
+const R_DIA_DO_MES = new RegExp(`${INI}dia\\s+(\\d{1,2}|primeiro)[º°]?${FIM}(?![/:])`);
 // "segunda via" / "segunda opção" não são dias da semana.
 const R_DIA_SEMANA = new RegExp(
   `${INI}(?:(proxim[oa])\\s+)?(${PADRAO_DIA})(?:-feira)?(?!\\s+(?:via|opcao|vez|chamada|mao|parte))${FIM}(?:\\s+que\\s+vem${FIM})?`,
@@ -49,6 +49,9 @@ function resolverDiaMes(dia: number, mes: number, ano: number | undefined, hoje:
   return { tipo: 'invalida', trecho, sugestao: ultimoDiaDoMes(mes, hoje) };
 }
 
+// "primeiro" é o único ordinal que se usa para dia do mês ("1º de março", "dia primeiro").
+const numeroDoDia = (texto: string): number => (texto === 'primeiro' ? 1 : Number(texto));
+
 export const anoDeDoisDigitos = (texto: string): number => (texto.length === 2 ? 2000 + Number(texto) : Number(texto));
 
 // Testa do mais específico para o mais genérico: senão "amanhã" roubaria o
@@ -66,7 +69,7 @@ export function extrairData(n: string, hoje: Data, ocupados: readonly Trecho[]):
   }
   if ((a = buscar(n, R_EXTENSO, ocupados))) {
     const ano = a.m[3] ? Number(a.m[3]) : undefined;
-    return resolverDiaMes(Number(a.m[1]), MESES[a.m[2]], ano, hoje, a.trecho);
+    return resolverDiaMes(numeroDoDia(a.m[1]), MESES[a.m[2]], ano, hoje, a.trecho);
   }
   if ((a = buscar(n, R_CURTA, ocupados))) {
     return resolverDiaMes(Number(a.m[1]), Number(a.m[2]), undefined, hoje, a.trecho);
@@ -91,9 +94,9 @@ export function extrairData(n: string, hoje: Data, ocupados: readonly Trecho[]):
   }
   if ((a = buscar(n, R_SEMANA_QUE_VEM, ocupados))) return relativo(a.trecho, somarDias(hoje, 7));
 
-  a = buscar(n, R_DIA_DO_MES, ocupados, (m) => Number(m[1]) >= 1 && Number(m[1]) <= 31);
+  a = buscar(n, R_DIA_DO_MES, ocupados, (m) => numeroDoDia(m[1]) >= 1 && numeroDoDia(m[1]) <= 31);
   if (a) {
-    const data = proximoDiaDoMes(hoje, Number(a.m[1]));
+    const data = proximoDiaDoMes(hoje, numeroDoDia(a.m[1]));
     if (data) return relativo(a.trecho, data);
   }
 

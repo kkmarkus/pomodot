@@ -12,9 +12,13 @@ export function normalizar(texto: string): string {
 }
 
 // Uma tarefa por linha (decisão do plano: nada de adivinhar onde uma frase termina).
-export function separarLinhas(texto: string): string[] {
-  return texto
-    .split(/\r\n|\r|\n/)
-    .map((linha) => linha.trim())
-    .filter((linha) => linha.length > 0);
+// `inicio` é onde a linha (já sem espaços nas bordas) começa no texto recebido, para
+// a tela poder levar as marcas de volta ao campo de texto.
+export function separarLinhas(texto: string): { linha: string; inicio: number }[] {
+  const linhas: { linha: string; inicio: number }[] = [];
+  for (const m of texto.matchAll(/[^\r\n]+/g)) {
+    const linha = m[0].trim();
+    if (linha) linhas.push({ linha, inicio: m.index + m[0].indexOf(linha) });
+  }
+  return linhas;
 }

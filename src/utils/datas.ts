@@ -82,3 +82,16 @@ export function proximaDataAnual(dia: number, mes: number, hoje: Data): Data | n
   }
   return null;
 }
+
+// n-ésimo `diaSemana` do mês (n = 1 a 5), ou o último (n = -1). Null quando não existe:
+// a 5ª segunda de um mês que só tem 4.
+export function enesimoDiaDaSemana(ano: number, mes: number, n: number, diaSemana: number): Data | null {
+  const total = diasNoMes(ano, mes);
+  if (n === -1) {
+    const recuo = (diaDaSemana({ ano, mes, dia: total }) - diaSemana + 7) % 7;
+    return { ano, mes, dia: total - recuo };
+  }
+  const primeiro = 1 + ((diaSemana - diaDaSemana({ ano, mes, dia: 1 }) + 7) % 7);
+  const dia = primeiro + (n - 1) * 7;
+  return dia <= total ? { ano, mes, dia } : null;
+}

@@ -1,6 +1,6 @@
 import type { Recorrencia } from '../recorrencia';
 
-export type TipoMarca = 'data' | 'hora' | 'recorrencia';
+export type TipoMarca = 'data' | 'hora' | 'recorrencia' | 'duracao';
 
 // Trecho reconhecido, em posições do texto da `linha` (para a tela destacar).
 export interface Marca {
@@ -14,7 +14,8 @@ export type CodigoAviso =
   | 'hora_invalida'
   | 'intervalo_invertido'
   | 'data_passada'
-  | 'horario_passado';
+  | 'horario_passado'
+  | 'hora_ficou_para_amanha';
 
 export interface Aviso {
   codigo: CodigoAviso;
@@ -25,12 +26,21 @@ export interface Aviso {
 
 export interface TarefaInterpretada {
   linha: string;
+  // Onde `linha` começa no texto digitado (NFC): marca.inicio + inicioNoTexto = posição no campo.
+  inicioNoTexto: number;
   titulo: string; // vazio quando a linha só tinha data/hora
   prazoData: string | null; // AAAA-MM-DD
   prazoHora: string | null; // HH:MM; só existe com prazoData
   recorrencia: Recorrencia | null;
+  // Pomodoros estimados a partir de uma duração no texto ("2h"); null = o texto não disse.
+  estimativa: number | null;
   avisos: Aviso[];
   marcas: Marca[];
+}
+
+export interface OpcoesInterpretacao {
+  // Minutos de um pomodoro completo (foco + pausa curta). Padrão 30: "1h" = 2 pomodoros.
+  minutosPorPomodoro?: number;
 }
 
 export interface Interpretacao {

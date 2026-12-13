@@ -10,6 +10,11 @@ const R_MENSAL_POR_DIA = new RegExp(`${INI}todo\\s+dia\\s+(\\d{1,2})(?![0-9/:h])
 const R_SEMANAL_DIAS = new RegExp(
   `${INI}tod[oa]s?\\s+(?:[oa]s\\s+)?${DIA}(?:\\s*(?:,|e)\\s*(?:[oa]s\\s+)?${DIA})*${FIM}`,
 );
+const ORDINAIS: Record<string, number> = { primeir: 1, segund: 2, terceir: 3, quart: 4, ultim: -1 };
+// "primeira segunda do mês", "toda última sexta do mês", "quarta quinta de cada mês"
+const R_NESIMO = new RegExp(
+  `${INI}(?:tod[oa]s?\\s+(?:[oa]s\\s+)?)?(primeir|segund|terceir|quart|ultim)[oa]\\s+(${PADRAO_DIA})(?:-feira)?\\s+d[eo]\\s+(?:cada\\s+|todo\\s+)?mes${FIM}`,
+);
 const R_DIARIA = new RegExp(`${INI}(?:diariamente|todos\\s+os\\s+dias|todo\\s+santo\\s+dia|todo\\s+dia${FIM}(?!\\s+\\d))`);
 const R_MENSAL_GENERICA = new RegExp(`${INI}(?:todo\\s+mes|mensalmente|todos\\s+os\\s+meses)${FIM}`);
 const R_SEMANAL_GENERICA = new RegExp(`${INI}(?:toda\\s+semana|semanalmente|todas\\s+as\\s+semanas)${FIM}`);
@@ -22,6 +27,12 @@ export function extrairRecorrenciaTexto(
   hoje: Data,
   ocupados: readonly Trecho[],
 ): { recorrencia: Recorrencia; trecho: Trecho } | null {
+  const nesimo = buscar(n, R_NESIMO, ocupados);
+  if (nesimo) {
+    const recorrencia: Recorrencia = { frequencia: 'nesimo', n: ORDINAIS[nesimo.m[1]], dia: DIAS_SEMANA[nesimo.m[2]] };
+    return { recorrencia, trecho: nesimo.trecho };
+  }
+
   let a = buscar(n, R_MENSAL_POR_DIA, ocupados, (m) => Number(m[1]) >= 1 && Number(m[1]) <= 31);
   if (a) return { recorrencia: { frequencia: 'mensal', diaDoMes: Number(a.m[1]) }, trecho: a.trecho };
 

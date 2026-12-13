@@ -143,8 +143,15 @@ describe('hora sem data', () => {
     ['reunião amanhã às 3 da tarde', '2026-08-12 15:00'],
   ])('%s', (texto, esperado) => expect(prazo(texto)).toBe(esperado));
 
-  it('sem aviso quando a hora vira amanhã', () => {
-    expect(ler('reunião 9h').avisos).toEqual([]);
+  it('hora que já passou vira amanhã COM aviso, e a sugestão volta para hoje', () => {
+    expect(ler('reunião 9h').avisos).toEqual([
+      expect.objectContaining({ codigo: 'hora_ficou_para_amanha', sugestao: { prazoData: '2026-08-11', prazoHora: '09:00' } }),
+    ]);
+    expect(ler('reunião 14h').avisos).toEqual([]); // ainda dá tempo: sem aviso
+  });
+
+  it('recorrência que pula para a próxima ocorrência não avisa (a regra já é essa)', () => {
+    expect(ler('aula toda terça às 9h').avisos).toEqual([]);
   });
 
   it('só "café da manhã" não é horário', () => {
@@ -227,8 +234,12 @@ describe('recorrência', () => {
     expect(ler('evento todo dia 5/10').recorrencia).toBeNull();
   });
 
-  it('data explícita vence o prazo calculado da recorrência', () => {
-    expect(ler('aula toda terça a partir de 20/08').prazoData).toBe('2026-08-20');
+  it('data junto da recorrência é o início: o prazo é a primeira ocorrência a partir dela', () => {
+    const t = ler('aula toda terça a partir de 20/08'); // 20/08 é quinta; a terça seguinte é 25/08
+    expect(t.prazoData).toBe('2026-08-25');
+    expect(t.titulo).toBe('aula');
+    expect(ler('aula toda terça 25/08').prazoData).toBe('2026-08-25'); // já é terça: vale o próprio dia
+    expect(ler('pagar todo dia 15 a partir de 20/08').prazoData).toBe('2026-09-15');
   });
 });
 
@@ -281,6 +292,110 @@ describe('várias linhas e marcadores', () => {
 
   it('texto vazio: nenhuma tarefa e "não entendi"', () => {
     expect(interpretar('  \n ', AGORA)).toEqual({ tarefas: [], naoEntendi: true });
+  });
+});
+
+describe('duração vira estimativa de pomodoros (30 min = 1 foco + 1 pausa)', () => {
+  it.each([
+    ['estudar 2h', 4],
+    ['estudar 1h30', 3],
+    ['estudar 2h30min', 5],
+    ['estudar 30min', 1],
+    ['estudar 45 minutos', 2],
+    ['estudar 10 min', 1], // nunca menos de 1
+    ['estudar 1 hora', 2],
+    ['estudar 3 horas', 6],
+    ['estudar 1 hora e 30 minutos', 3],
+    ['estudar meia hora', 1],
+    ['estudar 1 hora e meia', 3],
+  ])('%s -> %i pomodoros', (texto, estimativa) => {
+    const t = ler(texto);
+    expect(t.estimativa).toBe(estimativa);
+    expect(t.titulo).toBe(texto); // a duração fica no título
+    expect(t).toMatchObject({ prazoData: null, prazoHora: null });
+    expect(t.marcas.map((m) => [t.linha.slice(m.inicio, m.fim), m.tipo])).toEqual([[texto.replace('estudar ', ''), 'duracao']]);
+  });
+
+  it('convive com data e hora', () => {
+    expect(ler('estudar 2h amanhã')).toMatchObject({ titulo: 'estudar 2h', prazoData: '2026-08-12', estimativa: 4 });
+    expect(ler('estudar 2h amanhã às 14h')).toMatchObject({ titulo: 'estudar 2h', prazoHora: '14:00', estimativa: 4 });
+  });
+
+  it('o tamanho do pomodoro vem de fora (foco + pausa dos ajustes)', () => {
+    expect(interpretar('estudar 2h', AGORA, { minutosPorPomodoro: 25 }).tarefas[0].estimativa).toBe(5);
+    expect(interpretar('estudar 2h', AGORA, { minutosPorPomodoro: 0 }).tarefas[0].estimativa).toBe(4); // inválido: padrão
+  });
+
+  it('com "às" ou a partir de 7h continua sendo horário', () => {
+    expect(ler('acordar às 2h')).toMatchObject({ prazoHora: '02:00', estimativa: null });
+    expect(ler('reunião 14h')).toMatchObject({ prazoHora: '14:00', estimativa: null });
+    expect(ler('reunião 14 horas e 30 minutos')).toMatchObject({ prazoHora: '14:30', estimativa: null });
+    expect(ler('reunião às 3 horas').prazoHora).toBe('03:00');
+  });
+
+  it('"daqui a 3 horas" não é duração nem é lido como data', () => {
+    expect(ler('ligar daqui a 3 horas')).toMatchObject({ prazoData: null, estimativa: null });
+  });
+
+  it('número grande de horas não é nada', () => {
+    expect(ler('revisar 45h de curso')).toMatchObject({ prazoData: null, estimativa: null });
+  });
+});
+
+describe('ordinais: dia primeiro e enésimo dia da semana do mês', () => {
+  it.each([
+    ['prova 1º de março', '2027-03-01', 'prova'],
+    ['prova 1° de março', '2027-03-01', 'prova'],
+    ['prova primeiro de março', '2027-03-01', 'prova'],
+    ['prova 2º de abril', '2027-04-02', 'prova'],
+    ['pagar dia primeiro', '2026-09-01', 'pagar'],
+    ['pagar dia 1º', '2026-09-01', 'pagar'],
+  ])('%s', (texto, data, titulo) => {
+    expect(ler(texto)).toMatchObject({ prazoData: data, titulo });
+  });
+
+  it.each([
+    ['reunião primeira segunda do mês', { frequencia: 'nesimo', n: 1, dia: 1 }, '2026-09-07'],
+    ['reunião toda primeira segunda do mês', { frequencia: 'nesimo', n: 1, dia: 1 }, '2026-09-07'],
+    ['reunião segunda terça do mês', { frequencia: 'nesimo', n: 2, dia: 2 }, '2026-08-11'],
+    ['reunião quarta quinta do mês', { frequencia: 'nesimo', n: 4, dia: 4 }, '2026-08-27'],
+    ['reunião última sexta do mês', { frequencia: 'nesimo', n: -1, dia: 5 }, '2026-08-28'],
+    ['reunião última sexta de cada mês', { frequencia: 'nesimo', n: -1, dia: 5 }, '2026-08-28'],
+  ])('%s', (texto, recorrencia, primeiraData) => {
+    const t = ler(texto);
+    expect(t).toMatchObject({ recorrencia, prazoData: primeiraData, titulo: 'reunião' });
+  });
+
+  it('com hora', () => {
+    expect(prazo('reunião toda última sexta do mês às 9h')).toBe('2026-08-28 09:00');
+  });
+
+  it('"segunda" sem "do mês" continua sendo dia da semana', () => {
+    expect(ler('reunião segunda')).toMatchObject({ recorrencia: null, prazoData: '2026-08-17' });
+  });
+});
+
+describe('casos herdados do parser antigo sem equivalente acima', () => {
+  it('palavra colada em outra não é data ("amanhecer" não é "amanhã")', () => {
+    expect(ler('vou amanhecer cedo')).toMatchObject({ prazoData: null, titulo: 'vou amanhecer cedo' });
+  });
+
+  it('mês por extenso inexistente não vira intervalo nem data', () => {
+    expect(ler('de 10 a 15 de mêsinventado').prazoData).toBeNull();
+  });
+
+  it('espaços repetidos deixados pela remoção são colapsados', () => {
+    expect(ler('reunião   20/07   às   14h').titulo).toBe('reunião');
+  });
+});
+
+describe('posição da linha no texto digitado', () => {
+  it('cada tarefa diz onde sua linha começa, para as marcas serem mapeadas no campo de texto', () => {
+    const texto = '  a amanhã\n\n  b 14h';
+    const { tarefas } = interpretar(texto, AGORA);
+    expect(tarefas.map((t) => texto.slice(t.inicioNoTexto, t.inicioNoTexto + t.linha.length))).toEqual(['a amanhã', 'b 14h']);
+    const m = tarefas[1].marcas[0];
+    expect(texto.slice(tarefas[1].inicioNoTexto + m.inicio, tarefas[1].inicioNoTexto + m.fim)).toBe('14h');
   });
 });
 

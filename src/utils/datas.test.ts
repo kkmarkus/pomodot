@@ -1,5 +1,5 @@
 import {
-  comparar, diaDaSemana, diasNoMes, ehValida, formatarDia, paraIso, proximaDataAnual,
+  comparar, diaDaSemana, diasNoMes, ehValida, enesimoDiaDaSemana, formatarDia, paraIso, proximaDataAnual,
   proximoDiaDaSemana, proximoDiaDoMes, somarDias, somarMeses,
 } from './datas';
 
@@ -60,5 +60,15 @@ describe('datas', () => {
     expect(proximaDataAnual(11, 8, hoje)).toEqual(hoje);
     expect(proximaDataAnual(29, 2, hoje)).toEqual({ ano: 2028, mes: 2, dia: 29 });
     expect(proximaDataAnual(31, 4, hoje)).toBeNull();
+  });
+
+  it('enesimoDiaDaSemana: agosto/2026 começa no sábado e termina na segunda', () => {
+    expect(enesimoDiaDaSemana(2026, 8, 1, 1)).toEqual({ ano: 2026, mes: 8, dia: 3 }); // 1ª segunda
+    expect(enesimoDiaDaSemana(2026, 8, 2, 2)).toEqual({ ano: 2026, mes: 8, dia: 11 }); // 2ª terça
+    expect(enesimoDiaDaSemana(2026, 8, 4, 4)).toEqual({ ano: 2026, mes: 8, dia: 27 }); // 4ª quinta
+    expect(enesimoDiaDaSemana(2026, 8, -1, 5)).toEqual({ ano: 2026, mes: 8, dia: 28 }); // última sexta
+    expect(enesimoDiaDaSemana(2026, 8, -1, 1)).toEqual({ ano: 2026, mes: 8, dia: 31 }); // última segunda
+    expect(enesimoDiaDaSemana(2026, 8, 5, 1)).toEqual({ ano: 2026, mes: 8, dia: 31 }); // agosto tem 5 segundas
+    expect(enesimoDiaDaSemana(2026, 9, 5, 1)).toBeNull(); // setembro só tem 4
   });
 });

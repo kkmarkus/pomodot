@@ -1,7 +1,8 @@
 import { sobrepoe, type Trecho } from './trechos';
 
 // Estende o trecho para a esquerda com as palavras de ligação coladas nele ("às" 14h,
-// "no" sábado). Só a palavra imediatamente vizinha entra, e nunca invade outro trecho.
+// "no" sábado, "a partir de" 20/08). Só o que fica imediatamente antes entra, e nunca
+// invade outro trecho. Um prefixo pode ter várias palavras.
 export function estenderPrefixos(
   n: string,
   trecho: Trecho,
@@ -10,11 +11,17 @@ export function estenderPrefixos(
 ): Trecho {
   let inicio = trecho.inicio;
   for (;;) {
-    const m = /(?<![a-z0-9])([a-z]+)\s+$/.exec(n.slice(0, inicio));
-    if (!m || !prefixos.includes(m[1])) break;
-    const palavra = { inicio: m.index, fim: inicio };
-    if (ocupados.some((o) => sobrepoe(o, palavra))) break;
-    inicio = m.index;
+    const antes = n.slice(0, inicio);
+    let novo: number | null = null;
+    for (const prefixo of prefixos) {
+      const m = new RegExp(`(?<![a-z0-9])${prefixo.replace(/ /g, '\\s+')}\\s+$`).exec(antes);
+      if (m && !ocupados.some((o) => sobrepoe(o, { inicio: m.index, fim: inicio }))) {
+        novo = m.index;
+        break;
+      }
+    }
+    if (novo === null) break;
+    inicio = novo;
   }
   return { inicio, fim: trecho.fim };
 }

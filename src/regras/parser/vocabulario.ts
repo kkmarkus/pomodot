@@ -24,5 +24,5 @@ export const paraQuantidade = (texto: string): number => NUMEROS[texto] ?? Numbe
 // Palavras que, coladas ANTES de um trecho reconhecido, fazem parte dele
 // ("às" 14h, "no" sábado) e saem do título junto. Só vale para a palavra
 // imediatamente vizinha: "ir em casa amanhã" mantém o "em".
-export const PREFIXOS_DATA = ['dia', 'no', 'na', 'em', 'para', 'pra', 'ate', 'nesta', 'neste', 'esta', 'este'] as const;
+export const PREFIXOS_DATA = ['dia', 'no', 'na', 'em', 'para', 'pra', 'ate', 'nesta', 'neste', 'esta', 'este', 'a partir de'] as const;
 export const PREFIXOS_HORA = ['as'] as const;
