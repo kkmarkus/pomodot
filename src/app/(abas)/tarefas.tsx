@@ -1,5 +1,160 @@
-import { TelaProvisoria } from '../../componentes/TelaProvisoria';
+import { useEffect, useMemo, useState } from 'react';
+import { router } from 'expo-router';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AvisoComDesfazer } from '../../componentes/AvisoComDesfazer';
+import { BotaoFlutuante } from '../../componentes/BotaoFlutuante';
+import { Card } from '../../componentes/Card';
+import { Chip } from '../../componentes/Chip';
+import { FolhaDeConfirmacao } from '../../componentes/FolhaDeConfirmacao';
+import { LinhaDeTarefa } from '../../componentes/LinhaDeTarefa';
+import { SecaoDeConcluidas } from '../../componentes/SecaoDeConcluidas';
+import type { Tarefa } from '../../dados/tarefasRepositorio';
+import { useListaDeTarefas } from '../../hooks/useListaDeTarefas';
+import { useTravarArrastoDasAbas } from '../../hooks/useTravarArrastoDasAbas';
+import { AJUSTES_PADRAO } from '../../regras/ajustes';
+import { agruparTarefas, atrasada, contagemDeHoje, FILTROS, mensagemVazia, secoesDoFiltro, type Filtro } from '../../regras/tarefas';
+import { cores } from '../../tema/cores';
+import { fontes } from '../../tema/tipografia';
+import { hojeDe } from '../../utils/datas';
+
+const TEMPO_DO_AVISO_MS = 5000;
 
 export default function Tarefas() {
-  return <TelaProvisoria nome="TAREFAS" irPara={[{ rotulo: "NOVA TAREFA", rota: "/nova-tarefa" }]} />;
+  const insets = useSafeAreaInsets();
+  const { dados, concluir, desfazerConclusao, reabrir } = useListaDeTarefas();
+  const { aoTocarNaFaixa, aoArrastarNaFaixa } = useTravarArrastoDasAbas();
+  const [filtro, setFiltro] = useState<Filtro>('todas');
+  const [concluidasAbertas, setConcluidasAbertas] = useState(false);
+  const [confirmar, setConfirmar] = useState<Tarefa | null>(null);
+  const [recemConcluida, setRecemConcluida] = useState<number | null>(null);
+
+  // O aviso DESFAZER some sozinho depois de 5 s; concluir outra tarefa reinicia a contagem.
+  useEffect(() => {
+    if (recemConcluida === null) return;
+    const id = setTimeout(() => setRecemConcluida(null), TEMPO_DO_AVISO_MS);
+    return () => clearTimeout(id);
+  }, [recemConcluida]);
+
+  const grupos = useMemo(() => (dados ? agruparTarefas(dados.tarefas, dados.agora) : null), [dados]);
+
+  const hojeFeito = dados ? contagemDeHoje(dados.tarefas, dados.agora) : null;
+  const cabecalho = (
+    <View style={[estilos.cabecalho, { paddingTop: insets.top + 20 }]}>
+      <Text style={estilos.titulo}>TAREFAS</Text>
+      {hojeFeito && <Text style={estilos.subtitulo}>{hojeFeito.feitas} / {hojeFeito.total} FEITAS HOJE</Text>}
+    </View>
+  );
+
+  if (!dados || !grupos) return <View style={estilos.tela}>{cabecalho}</View>;
+
+  const hoje = hojeDe(dados.agora);
+  const secoes = secoesDoFiltro(grupos, filtro);
+  const semPendentes = grupos.hoje.length + grupos.proximos.length + grupos.semPrazo.length === 0;
+  const algumaSecao = secoes.some((s) => s.tarefas.length > 0);
+
+  const linha = (t: Tarefa) => (
+    <LinhaDeTarefa
+      key={t.id}
+      tarefa={t}
+      feitas={dados.sessoesPorTarefa.get(t.id) ?? 0}
+      hoje={hoje}
+      estaAtrasada={atrasada(t, dados.agora)}
+      aoConcluir={async () => {
+        await concluir(t);
+        setRecemConcluida(t.id);
+      }}
+      aoAbrir={() => router.push({ pathname: '/nova-tarefa', params: { id: String(t.id) } })}
+      aoIniciarFoco={() => setConfirmar(t)}
+    />
+  );
+
+  return (
+    <View style={estilos.tela}>
+      {cabecalho}
+
+      {/* Faixa protegida: enquanto o dedo está aqui, as abas não trocam por arrasto. */}
+      <View style={estilos.faixaDosFiltros} {...aoTocarNaFaixa}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.conteudoDosFiltros} {...aoArrastarNaFaixa}>
+          {FILTROS.map((f) => (
+            <Chip key={f.chave} rotulo={f.rotulo} selecionado={filtro === f.chave} aoPressionar={() => setFiltro(f.chave)} />
+          ))}
+        </ScrollView>
+      </View>
+
+      <ScrollView style={estilos.rolagem} contentContainerStyle={[estilos.lista, { paddingBottom: 90 }]}>
+        {secoes.map((s) =>
+          s.tarefas.length === 0 ? null : s.chave === 'concluidas' ? (
+            <SecaoDeConcluidas key={s.chave} tarefas={s.tarefas} agora={dados.agora} aberta semCabecalho aoAlternar={() => {}} aoReabrir={reabrir} />
+          ) : (
+            <View key={s.chave} style={estilos.secao}>
+              <Text style={estilos.rotuloDaSecao}>{s.titulo}</Text>
+              {s.tarefas.map(linha)}
+            </View>
+          ),
+        )}
+
+        {!algumaSecao && filtro === 'todas' && semPendentes && (
+          <Card estilo={estilos.vazio}>
+            <Text style={estilos.rotuloDaSecao}>NENHUMA TAREFA PENDENTE</Text>
+            <Text style={estilos.textoVazio}>Toque no + e escreva do seu jeito. Uma linha por tarefa cria várias de uma vez.</Text>
+          </Card>
+        )}
+        {!algumaSecao && filtro !== 'todas' && <Text style={estilos.mensagemVazia}>{mensagemVazia(filtro)}</Text>}
+
+        {filtro === 'todas' && (
+          <SecaoDeConcluidas
+            tarefas={grupos.concluidas}
+            agora={dados.agora}
+            aberta={concluidasAbertas}
+            aoAlternar={() => setConcluidasAbertas((v) => !v)}
+            aoReabrir={reabrir}
+          />
+        )}
+      </ScrollView>
+
+      <BotaoFlutuante rotulo="Nova tarefa" aoPressionar={() => router.push('/nova-tarefa')} />
+
+      {recemConcluida !== null && (
+        <AvisoComDesfazer
+          mensagem="Tarefa concluída"
+          aoDesfazer={async () => {
+            const id = recemConcluida;
+            setRecemConcluida(null);
+            await desfazerConclusao(id);
+          }}
+        />
+      )}
+
+      <FolhaDeConfirmacao
+        visivel={confirmar !== null}
+        rotulo={`INICIAR FOCO · ${AJUSTES_PADRAO.focoMin} MIN`}
+        titulo={confirmar?.titulo ?? ''}
+        textoDoConfirmar="INICIAR"
+        aoCancelar={() => setConfirmar(null)}
+        aoConfirmar={() => {
+          const id = confirmar?.id;
+          setConfirmar(null);
+          if (id !== undefined) router.push({ pathname: '/foco', params: { tarefaId: String(id) } });
+        }}
+      />
+    </View>
+  );
 }
+
+const estilos = StyleSheet.create({
+  tela: { flex: 1, backgroundColor: cores.fundo },
+  cabecalho: { paddingHorizontal: 16, paddingBottom: 12, gap: 2 },
+  titulo: { fontFamily: fontes.textoNegrito, fontSize: 18, letterSpacing: 1, color: cores.creme },
+  subtitulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
+  faixaDosFiltros: { flexGrow: 0, paddingVertical: 6 }, // zona protegida um pouco maior que os chips
+  conteudoDosFiltros: { paddingHorizontal: 16, paddingVertical: 4, gap: 6 },
+  rolagem: { flex: 1 },
+  lista: { paddingHorizontal: 16, paddingTop: 12, gap: 16 },
+  secao: { gap: 8 },
+  rotuloDaSecao: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
+  vazio: { gap: 12, paddingVertical: 20 },
+  textoVazio: { fontFamily: fontes.texto, fontSize: 14, lineHeight: 20, color: cores.creme },
+  mensagemVazia: { fontFamily: fontes.texto, fontSize: 13, color: cores.textoSecundario, paddingHorizontal: 4, paddingTop: 8 },
+});

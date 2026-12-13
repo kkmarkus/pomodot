@@ -1,5 +1,5 @@
 import {
-  comparar, diaDaSemana, diasNoMes, ehValida, enesimoDiaDaSemana, formatarDia, paraIso, proximaDataAnual,
+  comparar, dataLocalDe, deIso, diaDaSemana, diasNoMes, ehValida, enesimoDiaDaSemana, formatarDia, paraIso, proximaDataAnual,
   proximoDiaDaSemana, proximoDiaDoMes, somarDias, somarMeses,
 } from './datas';
 
@@ -70,5 +70,17 @@ describe('datas', () => {
     expect(enesimoDiaDaSemana(2026, 8, -1, 1)).toEqual({ ano: 2026, mes: 8, dia: 31 }); // última segunda
     expect(enesimoDiaDaSemana(2026, 8, 5, 1)).toEqual({ ano: 2026, mes: 8, dia: 31 }); // agosto tem 5 segundas
     expect(enesimoDiaDaSemana(2026, 9, 5, 1)).toBeNull(); // setembro só tem 4
+  });
+
+  it('deIso lê AAAA-MM-DD e recusa o resto', () => {
+    expect(deIso('2026-08-05')).toEqual({ ano: 2026, mes: 8, dia: 5 });
+    expect(() => deIso('2026-02-30')).toThrow('Data inválida');
+    expect(() => deIso('05/08/2026')).toThrow('Data inválida');
+  });
+
+  it('dataLocalDe usa o dia do aparelho, não o do fuso UTC', () => {
+    // 23h30 locais de 11/08: em UTC já pode ser dia 12, mas para o usuário ainda é dia 11.
+    expect(dataLocalDe(new Date(2026, 7, 11, 23, 30).toISOString())).toEqual({ ano: 2026, mes: 8, dia: 11 });
+    expect(dataLocalDe(new Date(2026, 7, 11, 0, 5).toISOString())).toEqual({ ano: 2026, mes: 8, dia: 11 });
   });
 });

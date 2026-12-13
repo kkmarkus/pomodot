@@ -93,4 +93,23 @@ describe('sessoesRepositorio', () => {
     const s = await repo.iniciar({ tarefaId: tarefa.id, fase: 'foco', duracaoPlanejadaSeg: 1500 }, T0);
     await expect(repo.salvar({ ...s, id: 999 })).rejects.toThrow(/não encontrada/);
   });
+
+  it('listarPorTarefas busca várias tarefas de uma vez, sem as descartadas', async () => {
+    const { repo, tarefa, tarefas } = await preparar();
+    const b = await tarefas.criar({ titulo: 'B' }, T0);
+    const c = await tarefas.criar({ titulo: 'C' }, T0);
+    const nova = (tarefaId: number) => ({ tarefaId, fase: 'foco' as const, duracaoPlanejadaSeg: 1500 });
+    const s1 = await repo.iniciar(nova(tarefa.id), '2026-12-12T10:00:00.000Z');
+    await repo.salvar(fechar(s1));
+    const s2 = await repo.iniciar(nova(b.id), '2026-12-12T11:00:00.000Z');
+    await repo.salvar(fechar(s2, { estado: 'descartada' }));
+    const s3 = await repo.iniciar(nova(b.id), '2026-12-12T12:00:00.000Z');
+    await repo.salvar(fechar(s3));
+    const s4 = await repo.iniciar(nova(c.id), '2026-12-12T13:00:00.000Z');
+    await repo.salvar(fechar(s4));
+
+    const lista = await repo.listarPorTarefas([tarefa.id, b.id]);
+    expect(lista.map((s) => s.id)).toEqual([s1.id, s3.id]);
+    expect(await repo.listarPorTarefas([])).toEqual([]);
+  });
 });

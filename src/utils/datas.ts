@@ -95,3 +95,16 @@ export function enesimoDiaDaSemana(ano: number, mes: number, n: number, diaSeman
   const dia = primeiro + (n - 1) * 7;
   return dia <= total ? { ano, mes, dia } : null;
 }
+
+export function deIso(iso: string): Data {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  const data = m ? { ano: Number(m[1]), mes: Number(m[2]), dia: Number(m[3]) } : null;
+  if (!data || !ehValida(data)) throw new Error(`Data inválida: ${iso}`);
+  return data;
+}
+
+// Um instante guardado em UTC (ex.: concluida_em) vira o dia que o usuário viu no aparelho.
+export function dataLocalDe(instanteIso: string): Data {
+  const d = new Date(instanteIso);
+  return { ano: d.getFullYear(), mes: d.getMonth() + 1, dia: d.getDate() };
+}

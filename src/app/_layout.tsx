@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts, Doto_800ExtraBold } from '@expo-google-fonts/doto';
 import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
 
+import { BancoProvider, useAbrirBanco } from '../contexto/BancoContexto';
 import { cores } from '../tema/cores';
 
 // Segura a abertura até as fontes carregarem, senão o texto aparece primeiro na fonte
@@ -13,15 +14,17 @@ SplashScreen.preventAutoHideAsync();
 
 export default function LayoutRaiz() {
   const [fontesProntas, erroFontes] = useFonts({ Doto_800ExtraBold, SpaceMono_400Regular, SpaceMono_700Bold });
+  const banco = useAbrirBanco();
+  const pronto = (fontesProntas || erroFontes) && banco !== null;
 
   useEffect(() => {
-    if (fontesProntas || erroFontes) SplashScreen.hideAsync();
-  }, [fontesProntas, erroFontes]);
+    if (pronto) SplashScreen.hideAsync();
+  }, [pronto]);
 
-  if (!fontesProntas && !erroFontes) return null;
+  if (!pronto) return null;
 
   return (
-    <>
+    <BancoProvider value={banco}>
       <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cores.fundo } }}>
         <Stack.Screen name="(abas)" />
@@ -30,6 +33,6 @@ export default function LayoutRaiz() {
         <Stack.Screen name="resumo" />
         <Stack.Screen name="galeria" />
       </Stack>
-    </>
+    </BancoProvider>
   );
 }

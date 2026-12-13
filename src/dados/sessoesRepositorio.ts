@@ -95,6 +95,9 @@ export function criarSessoesRepositorio(banco: Banco) {
     },
 
     listarPorTarefa: (tarefaId: number) => listar('tarefa_id = ?', tarefaId),
+    // Uma consulta para a lista inteira (a tela conta os pontos de cada tarefa).
+    listarPorTarefas: (tarefaIds: number[]) =>
+      tarefaIds.length === 0 ? Promise.resolve([]) : listar(`tarefa_id IN (${tarefaIds.map(() => '?').join(', ')})`, ...tarefaIds),
     // Intervalo semiaberto [de, ate) sobre o início da sessão.
     listarEntre: (de: string, ate: string) => listar('inicio >= ? AND inicio < ?', de, ate),
   };

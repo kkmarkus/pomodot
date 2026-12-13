@@ -8,6 +8,10 @@ export const cores = {
   bordaForte: '#2E2E36',
   trilho: '#24242C',
   pontoApagado: '#141418',
+  // ponto de progresso ainda por fazer
+  pontoVazio: '#2A2A30',
+  // fundo escurecido atrás de folhas e diálogos
+  veu: 'rgba(0, 0, 0, 0.72)',
   // aro do dial de pontos: só decoração, sem texto por cima
   anel: '#3A3A40',
 

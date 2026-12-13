@@ -120,4 +120,47 @@ describe('tarefasRepositorio', () => {
     await expect(repo.concluir(999, T0, { titulo: 'x' })).rejects.toThrow(/não encontrada/);
     expect(await repo.listar({ incluirConcluidasDesde: '0' })).toEqual([]);
   });
+
+  describe('desfazerConclusao (DESFAZER do aviso de concluída)', () => {
+    it('reabre a tarefa e apaga a próxima ocorrência que a conclusão tinha criado', async () => {
+      const { repo } = await preparar();
+      const t = await repo.criar({ titulo: 'Aula', prazoData: '2026-08-11' }, T0);
+      await repo.concluir(t.id, T0, { titulo: 'Aula', prazoData: '2026-08-18' });
+      await repo.desfazerConclusao(t.id, T0);
+      const lista = await repo.listar({ incluirConcluidasDesde: '0' });
+      expect(lista.map((x) => [x.id, x.concluidaEm])).toEqual([[t.id, null]]);
+    });
+
+    it('depois de desfazer, concluir de novo gera a próxima de novo (sem duplicar)', async () => {
+      const { repo } = await preparar();
+      const t = await repo.criar({ titulo: 'Aula' }, T0);
+      await repo.concluir(t.id, T0, { titulo: 'Aula' });
+      await repo.desfazerConclusao(t.id, T0);
+      await repo.concluir(t.id, T0, { titulo: 'Aula' });
+      expect(await repo.listar({ incluirConcluidasDesde: '0' })).toHaveLength(2);
+    });
+
+    it('não mexe na próxima ocorrência que já foi concluída', async () => {
+      const { repo } = await preparar();
+      const t = await repo.criar({ titulo: 'Aula' }, T0);
+      await repo.concluir(t.id, T0, { titulo: 'Aula' });
+      const filha = (await repo.listar({ incluirConcluidasDesde: '0' }))[1];
+      await repo.concluir(filha.id, T0);
+      await repo.desfazerConclusao(t.id, T0);
+      expect((await repo.buscarPorId(filha.id))!.excluidaEm).toBeNull();
+    });
+
+    it('tarefa sem recorrência: só reabre', async () => {
+      const { repo } = await preparar();
+      const t = await repo.criar({ titulo: 'a' }, T0);
+      await repo.concluir(t.id, T0);
+      await repo.desfazerConclusao(t.id, T0);
+      expect((await repo.buscarPorId(t.id))!.concluidaEm).toBeNull();
+    });
+
+    it('tarefa inexistente falha', async () => {
+      const { repo } = await preparar();
+      await expect(repo.desfazerConclusao(999, T0)).rejects.toThrow(/não encontrada/);
+    });
+  });
 });

@@ -116,6 +116,19 @@ export function criarTarefasRepositorio(banco: Banco) {
     },
 
     reabrir: (id: number) => marcar('concluida_em', id, null),
+
+    // DESFAZER logo após concluir: reabre e apaga a próxima ocorrência que a conclusão criou,
+    // senão sobraria uma tarefa a mais na lista. Só apaga se ela ainda estiver pendente.
+    async desfazerConclusao(id: number, agora: string): Promise<void> {
+      await banco.withTransactionAsync(async () => {
+        await marcar('concluida_em', id, null);
+        await banco.runAsync(
+          'UPDATE tarefas SET excluida_em = ? WHERE origem_id = ? AND concluida_em IS NULL AND excluida_em IS NULL',
+          agora,
+          id,
+        );
+      });
+    },
     excluir: (id: number, agora: string) => marcar('excluida_em', id, agora),
     restaurar: (id: number) => marcar('excluida_em', id, null),
   };

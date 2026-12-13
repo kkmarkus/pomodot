@@ -10,13 +10,15 @@ interface Props {
   nome: string;
   irPara?: { rotulo: string; rota: Href }[];
   voltar?: boolean;
+  detalhe?: string; // mostra o que a tela recebeu pela rota, para conferir a navegação
 }
 
-export function TelaProvisoria({ nome, irPara = [], voltar }: Props) {
+export function TelaProvisoria({ nome, irPara = [], voltar, detalhe }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[estilos.tela, { paddingTop: insets.top + 24 }]}>
       <Text style={estilos.rotulo}>{nome}</Text>
+      {detalhe !== undefined && <Text style={estilos.texto}>{detalhe}</Text>}
       {irPara.map((d) => (
         <Pressable key={d.rotulo} style={estilos.botao} onPress={() => router.push(d.rota)}>
           <Text style={estilos.texto}>{d.rotulo}</Text>

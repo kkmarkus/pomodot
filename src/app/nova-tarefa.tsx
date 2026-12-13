@@ -1,5 +1,8 @@
+import { useLocalSearchParams } from 'expo-router';
+
 import { TelaProvisoria } from '../componentes/TelaProvisoria';
 
 export default function NovaTarefa() {
-  return <TelaProvisoria nome="NOVA TAREFA" voltar />;
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  return <TelaProvisoria nome={id ? 'EDITAR TAREFA' : 'NOVA TAREFA'} detalhe={id ? `tarefa ${id}` : 'nova'} voltar />;
 }
