@@ -43,3 +43,5 @@ yarn-error.*
 # ferramentas de IA (ficam só na máquina)
 .claude/
 AGENTS.md
+docs/
+.omc/
