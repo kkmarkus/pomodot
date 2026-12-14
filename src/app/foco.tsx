@@ -8,6 +8,7 @@ import { BotaoPrincipal } from '../componentes/BotaoPrincipal';
 import { DialDePontos } from '../componentes/DialDePontos';
 import { EscolhaDaTarefa } from '../componentes/EscolhaDaTarefa';
 import { IconePixel } from '../componentes/IconePixel';
+import { TempoPixel } from '../componentes/TempoPixel';
 import { useSessaoDeFoco } from '../hooks/useSessaoDeFoco';
 import { AJUSTES_EM_USO } from '../provisorio/ajustesEmUso';
 import { duracaoDaFase, formatarTempo, NOME_DA_FASE, posicaoNoCiclo, proximaPausa, restanteSeg } from '../regras/pomodoro';
@@ -68,7 +69,10 @@ export default function Foco() {
           {NOME_DA_FASE[sessao.fase]} · {posicaoNoCiclo(doDia, sessao, AJUSTES_EM_USO)}/{AJUSTES_EM_USO.ciclosAteALonga}
         </Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Voltar; o tempo continua" onPress={voltar} style={estilos.redondo}>
-          <IconePixel nome="anterior" cor={cores.creme} ponto={3} />
+          {/* A ponta é fina e o peso fica do lado aberto: um pouco à esquerda, a seta parece no meio. */}
+          <View style={estilos.seta}>
+            <IconePixel nome="voltar" cor={cores.creme} ponto={3} />
+          </View>
         </Pressable>
       </View>
 
@@ -95,9 +99,15 @@ export default function Foco() {
           </Pressable>
         )}
       </View>
-      <Text style={[estilos.tempo, pausada && estilos.tempoPausado]} accessibilityLabel={`${formatarTempo(restante)}${pausada ? ', pausado' : ''}`}>
-        {formatarTempo(restante)}
-      </Text>
+      <View style={estilos.tempo}>
+        <TempoPixel
+          tempo={formatarTempo(restante)}
+          tamanho={56}
+          centrado
+          cor={pausada ? cores.decorativo : cores.creme}
+          rotulo={`${formatarTempo(restante)}${pausada ? ', pausado' : ''}`}
+        />
+      </View>
 
       <View style={estilos.rodape}>
         {foco.falha && <Text style={estilos.erro} accessibilityRole="alert">Não deu para salvar; tente de novo.</Text>}
@@ -138,8 +148,8 @@ const estilos = StyleSheet.create({
   tarefa: { alignItems: 'center', gap: 4 },
   titulo: { fontFamily: fontes.texto, fontSize: 20, lineHeight: 27, textAlign: 'center', color: cores.creme },
   espacoDoDial: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  tempo: { fontFamily: fontes.numero, fontSize: 56, textAlign: 'center', color: cores.creme },
-  tempoPausado: { color: cores.decorativo },
+  tempo: { alignItems: 'center' },
+  seta: { marginRight: 4 },
   rodape: { gap: 10 },
   textosDaChamada: { gap: 2 },
   botoesDaChamada: { flexDirection: 'row', gap: 10 },

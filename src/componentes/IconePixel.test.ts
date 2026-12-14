@@ -13,6 +13,12 @@ describe('desenhos dos ícones de pontos', () => {
     expect(DESENHOS[nome][0]).toHaveLength(7);
   });
 
+  it('a seta de voltar é uma grade 3x5, sem colunas sobrando', () => {
+    expect(DESENHOS.voltar).toHaveLength(5);
+    expect(DESENHOS.voltar.map((l) => l.length)).toEqual([3, 3, 3, 3, 3]);
+    expect(DESENHOS.voltar.map((l) => l.indexOf('#'))).toEqual([2, 1, 0, 1, 2]);
+  });
+
   it('o play é um triângulo 7x5 de bordas a 45°, com a borda esquerda reta e uma coluna vazia antes', () => {
     const play = DESENHOS.play;
     expect(play).toHaveLength(7);

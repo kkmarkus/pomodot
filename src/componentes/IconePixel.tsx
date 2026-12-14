@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 // Ícones 7x7 em pontos, o mesmo desenho dos widgets de matriz da demo.
-export type NomeIcone = 'inicio' | 'tarefas' | 'estatisticas' | 'ajustes' | 'play' | 'mais' | 'menos' | 'fechar' | 'anterior' | 'proximo';
+export type NomeIcone = 'inicio' | 'tarefas' | 'estatisticas' | 'ajustes' | 'play' | 'mais' | 'menos' | 'fechar' | 'anterior' | 'proximo' | 'voltar';
 
 export const DESENHOS: Record<NomeIcone, string[]> = {
   inicio: ['..###..', '.#...#.', '#.....#', '#..#..#', '#.....#', '.#...#.', '..###..'],
@@ -16,6 +16,7 @@ export const DESENHOS: Record<NomeIcone, string[]> = {
   mais: ['...#...', '...#...', '...#...', '#######', '...#...', '...#...', '...#...'],
   menos: ['.......', '.......', '.......', '#######', '.......', '.......', '.......'],
   anterior: ['....#..', '...#...', '..#....', '.#.....', '..#....', '...#...', '....#..'],
+  voltar: ['..#', '.#.', '#..', '.#.', '..#'],
   proximo: ['..#....', '...#...', '....#..', '.....#.', '....#..', '...#...', '..#....'],
   fechar: ['#.....#', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#...#.', '#.....#'],
 };

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BotaoPrincipal } from '../componentes/BotaoPrincipal';
 import { Card } from '../componentes/Card';
 import { FolhaDeConfirmacao } from '../componentes/FolhaDeConfirmacao';
+import { TempoPixel } from '../componentes/TempoPixel';
 import { useBanco } from '../contexto/BancoContexto';
 import { criarSessoesRepositorio } from '../dados/sessoesRepositorio';
 import { criarTarefasRepositorio, type Tarefa } from '../dados/tarefasRepositorio';
@@ -107,7 +108,7 @@ export default function Resumo() {
         <Card variante="destaque" estilo={estilos.tempo}>
           <View style={estilos.colunaDoTempo}>
             <Text style={estilos.rotuloNoDestaque}>TEMPO FOCADO</Text>
-            <Text style={estilos.numeroGrande}>{formatarTempo(focadoSeg)}</Text>
+            <TempoPixel tempo={formatarTempo(focadoSeg)} tamanho={52} cor={cores.creme} />
           </View>
           <Text style={estilos.rotuloNoDestaque}>/ {formatarTempo(planejadoSeg)}</Text>
         </Card>
@@ -185,7 +186,6 @@ const estilos = StyleSheet.create({
   tempo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   colunaDoTempo: { gap: 10 },
   rotuloNoDestaque: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.creme },
-  numeroGrande: { fontFamily: fontes.numero, fontSize: 52, color: cores.creme },
   grade: { flexDirection: 'row', gap: 10 },
   indicador: { flex: 1, gap: 8 },
   valor: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
