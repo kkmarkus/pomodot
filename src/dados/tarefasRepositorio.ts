@@ -74,6 +74,13 @@ export function criarTarefasRepositorio(banco: Banco) {
       return (await buscarPorId(r.lastInsertRowId))!;
     },
 
+    // Tudo ou nada: "SALVAR 4 TAREFAS" não pode deixar metade salva.
+    async criarVarias(varias: DadosTarefa[], agora: string): Promise<void> {
+      await banco.withTransactionAsync(async () => {
+        for (const d of varias) await inserir(d, agora, null);
+      });
+    },
+
     // Pendentes + concluídas a partir de `incluirConcluidasDesde` (o filtro das 72h
     // é só uma consulta: os dados concluídos continuam no banco). Excluídas nunca vêm.
     async listar(opcoes: { incluirConcluidasDesde?: string } = {}): Promise<Tarefa[]> {

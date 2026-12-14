@@ -61,5 +61,13 @@ export function useListaDeTarefas() {
     [tarefasRepo, recarregar],
   );
 
-  return { dados, concluir, desfazerConclusao, reabrir };
+  const restaurar = useCallback(
+    async (id: number) => {
+      await tarefasRepo.restaurar(id);
+      await recarregar();
+    },
+    [tarefasRepo, recarregar],
+  );
+
+  return { dados, concluir, desfazerConclusao, reabrir, restaurar };
 }

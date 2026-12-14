@@ -19,6 +19,14 @@ describe('tarefasRepositorio', () => {
     expect(await repo.buscarPorId(999)).toBeNull();
   });
 
+  it('cria várias de uma vez, ou nenhuma', async () => {
+    const { repo } = await preparar();
+    await expect(repo.criarVarias([{ titulo: 'a' }, { titulo: 'b', prazoHora: '19:00' }], T0)).rejects.toThrow();
+    expect(await repo.listar()).toEqual([]);
+    await repo.criarVarias([{ titulo: 'a' }, { titulo: 'b' }], T0);
+    expect((await repo.listar()).map((t) => t.titulo)).toEqual(['a', 'b']);
+  });
+
   it('aceita lembrete (estimativa 0) e recusa estimativa negativa', async () => {
     const { repo } = await preparar();
     expect((await repo.criar({ titulo: 'Pagar luz', estimativa: 0 }, T0)).estimativa).toBe(0);

@@ -13,11 +13,11 @@ import { extrairIntervalo } from './intervalo';
 import { normalizar, separarLinhas } from './normalizacao';
 import { extrairRecorrenciaTexto } from './recorrenciaTexto';
 import { estenderPrefixos, montarTitulo } from './titulo';
-import type { Aviso, Interpretacao, Marca, OpcoesInterpretacao, TarefaInterpretada, TipoMarca } from './tipos';
+import type { Aviso, CampoDoTexto, Interpretacao, Marca, OpcoesInterpretacao, TarefaInterpretada, TipoMarca } from './tipos';
 import type { Trecho } from './trechos';
 import { PREFIXOS_DATA, PREFIXOS_HORA } from './vocabulario';
 
-export type { Aviso, Interpretacao, Marca, OpcoesInterpretacao, TarefaInterpretada } from './tipos';
+export type { Aviso, CampoDoTexto, Interpretacao, Marca, OpcoesInterpretacao, TarefaInterpretada } from './tipos';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const MINUTOS_POR_POMODORO_PADRAO = 30;
@@ -46,10 +46,12 @@ function interpretarLinha(linha: string, inicioNoTexto: number, agora: Date, min
 
   // `tipo` nulo = trecho que parecia data/hora mas era inválido: sai do título e
   // gera aviso, mas não aparece como "reconhecido".
-  const registrar = (trecho: Trecho, prefixos: readonly string[], tipo: TipoMarca | null) => {
+  const trechos: TarefaInterpretada['trechos'] = [];
+  const registrar = (campo: CampoDoTexto, trecho: Trecho, prefixos: readonly string[], tipo: TipoMarca | null) => {
     ocupados.push(trecho);
     const estendido = estenderPrefixos(n, trecho, prefixos, ocupados.slice(0, -1));
     removidos.push(estendido);
+    trechos.push({ ...estendido, campo });
     if (tipo) marcas.push({ ...estendido, tipo });
   };
 
@@ -62,10 +64,10 @@ function interpretarLinha(linha: string, inicioNoTexto: number, agora: Date, min
   }
 
   const rec = extrairRecorrenciaTexto(n, hoje, ocupados);
-  if (rec) registrar(rec.trecho, [], 'recorrencia');
+  if (rec) registrar('recorrencia', rec.trecho, [], 'recorrencia');
 
   const dataLida: ResultadoData | null = extrairIntervalo(n, hoje, ocupados) ?? extrairData(n, hoje, ocupados);
-  if (dataLida) registrar(dataLida.trecho, PREFIXOS_DATA, dataLida.tipo === 'ok' ? 'data' : null);
+  if (dataLida) registrar('data', dataLida.trecho, PREFIXOS_DATA, dataLida.tipo === 'ok' ? 'data' : null);
 
   // Duração ("estudar 2h") fica no título, é só destacada, e vira a estimativa. Vem antes
   // da hora para "2h" não ser lido como 02:00.
@@ -76,7 +78,7 @@ function interpretarLinha(linha: string, inicioNoTexto: number, agora: Date, min
   }
 
   const horaLida = extrairHora(n, ocupados);
-  if (horaLida) horaLida.trechos.forEach((t) => registrar(t, PREFIXOS_HORA, horaLida.invalida ? null : 'hora'));
+  if (horaLida) horaLida.trechos.forEach((t) => registrar('hora', t, PREFIXOS_HORA, horaLida.invalida ? null : 'hora'));
 
   const hora = horaLida && !horaLida.invalida ? horaLida : null;
   const minutoDaHora = hora ? hora.hora * 60 + hora.minuto : null;
@@ -155,5 +157,6 @@ function interpretarLinha(linha: string, inicioNoTexto: number, agora: Date, min
     estimativa: duracao ? Math.max(1, Math.ceil(duracao.minutos / minutosPorPomodoro)) : null,
     avisos,
     marcas,
+    trechos,
   };
 }

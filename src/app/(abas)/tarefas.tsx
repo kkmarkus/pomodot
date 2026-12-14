@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -21,21 +21,43 @@ import { hojeDe } from '../../utils/datas';
 
 const TEMPO_DO_AVISO_MS = 5000;
 
+interface Aviso {
+  mensagem: string;
+  desfazer?: { acao: 'concluir' | 'excluir'; id: number };
+}
+
 export default function Tarefas() {
   const insets = useSafeAreaInsets();
-  const { dados, concluir, desfazerConclusao, reabrir } = useListaDeTarefas();
+  const { dados, concluir, desfazerConclusao, reabrir, restaurar } = useListaDeTarefas();
   const { aoTocarNaFaixa, aoArrastarNaFaixa } = useTravarArrastoDasAbas();
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [concluidasAbertas, setConcluidasAbertas] = useState(false);
   const [confirmar, setConfirmar] = useState<Tarefa | null>(null);
-  const [recemConcluida, setRecemConcluida] = useState<number | null>(null);
+  // Um aviso por vez, no pé da tela. `desfazer` é o que o DESFAZER reverte, quando há o que reverter.
+  const [avisoNaTela, setAvisoNaTela] = useState<Aviso | null>(null);
 
-  // O aviso DESFAZER some sozinho depois de 5 s; concluir outra tarefa reinicia a contagem.
+  // Some sozinho depois de 5 s; um aviso novo reinicia a contagem.
   useEffect(() => {
-    if (recemConcluida === null) return;
-    const id = setTimeout(() => setRecemConcluida(null), TEMPO_DO_AVISO_MS);
+    if (avisoNaTela === null) return;
+    const id = setTimeout(() => setAvisoNaTela(null), TEMPO_DO_AVISO_MS);
     return () => clearTimeout(id);
-  }, [recemConcluida]);
+  }, [avisoNaTela]);
+
+  // Aviso vindo de outra tela (ex.: "Tarefa criada"). Sai logo da rota DESTA tela (router.setParams
+  // mexe na que estiver em foco), e assim uma mensagem igual aparece de novo.
+  const { aviso, excluida } = useLocalSearchParams<{ aviso?: string; excluida?: string }>();
+  const navegacao = useNavigation<{ setParams: (p: { aviso?: string; excluida?: string }) => void }>();
+  // Ajuste durante a renderização (e não num efeito), como o React recomenda para copiar uma prop.
+  const [avisoVisto, setAvisoVisto] = useState<string>();
+  if (aviso !== avisoVisto) {
+    setAvisoVisto(aviso);
+    if (aviso) {
+      setAvisoNaTela({ mensagem: aviso, desfazer: excluida ? { acao: 'excluir', id: Number(excluida) } : undefined });
+    }
+  }
+  useEffect(() => {
+    if (aviso) navegacao.setParams({ aviso: undefined, excluida: undefined });
+  }, [aviso, navegacao]);
 
   const grupos = useMemo(() => (dados ? agruparTarefas(dados.tarefas, dados.agora) : null), [dados]);
 
@@ -63,7 +85,7 @@ export default function Tarefas() {
       estaAtrasada={atrasada(t, dados.agora)}
       aoConcluir={async () => {
         await concluir(t);
-        setRecemConcluida(t.id);
+        setAvisoNaTela({ mensagem: 'Tarefa concluída', desfazer: { acao: 'concluir', id: t.id } });
       }}
       aoAbrir={() => router.push({ pathname: '/nova-tarefa', params: { id: String(t.id) } })}
       aoIniciarFoco={() => setConfirmar(t)}
@@ -116,14 +138,17 @@ export default function Tarefas() {
 
       <BotaoFlutuante rotulo="Nova tarefa" aoPressionar={() => router.push('/nova-tarefa')} />
 
-      {recemConcluida !== null && (
+      {avisoNaTela && (
         <AvisoComDesfazer
-          mensagem="Tarefa concluída"
-          aoDesfazer={async () => {
-            const id = recemConcluida;
-            setRecemConcluida(null);
-            await desfazerConclusao(id);
-          }}
+          mensagem={avisoNaTela.mensagem}
+          aoDesfazer={
+            avisoNaTela.desfazer &&
+            (async () => {
+              const { acao, id } = avisoNaTela.desfazer!;
+              setAvisoNaTela(null);
+              await (acao === 'concluir' ? desfazerConclusao(id) : restaurar(id));
+            })
+          }
         />
       )}
 

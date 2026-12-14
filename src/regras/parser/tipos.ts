@@ -36,7 +36,12 @@ export interface TarefaInterpretada {
   estimativa: number | null;
   avisos: Aviso[];
   marcas: Marca[];
+  // Tudo que foi lido como data, hora ou repetição, inclusive o inválido. É o que a tela
+  // troca quando a pessoa edita um card.
+  trechos: { inicio: number; fim: number; campo: CampoDoTexto }[];
 }
+
+export type CampoDoTexto = 'data' | 'hora' | 'recorrencia';
 
 export interface OpcoesInterpretacao {
   // Minutos de um pomodoro completo (foco + pausa curta). Padrão 30: "1h" = 2 pomodoros.

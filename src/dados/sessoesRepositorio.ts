@@ -94,6 +94,12 @@ export function criarSessoesRepositorio(banco: Banco) {
       if (r.changes === 0) throw new Error(`Sessão ${s.id} não encontrada`);
     },
 
+    // "Descartar" do histórico: fica registrada, mas sai de todas as contas. A ativa não entra.
+    async descartar(id: number): Promise<void> {
+      const r = await banco.runAsync("UPDATE sessoes SET estado = 'descartada' WHERE id = ? AND estado <> 'ativa'", id);
+      if (r.changes === 0) throw new Error(`Sessão ${id} não pode ser descartada`);
+    },
+
     listarPorTarefa: (tarefaId: number) => listar('tarefa_id = ?', tarefaId),
     // Uma consulta para a lista inteira (a tela conta os pontos de cada tarefa).
     listarPorTarefas: (tarefaIds: number[]) =>

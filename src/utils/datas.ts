@@ -108,3 +108,17 @@ export function dataLocalDe(instanteIso: string): Data {
   const d = new Date(instanteIso);
   return { ano: d.getFullYear(), mes: d.getMonth() + 1, dia: d.getDate() };
 }
+
+export const horaDe = (d: Date): string => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+// Mês para o calendário, de domingo a sábado; null = casa vazia. São sempre 6 semanas (o máximo
+// que um mês ocupa), para o quadro não mudar de altura de um mês para outro.
+export function gradeDoMes(ano: number, mes: number): (Data | null)[][] {
+  const vazias = diaDaSemana({ ano, mes, dia: 1 });
+  const casas: (Data | null)[] = [
+    ...Array<null>(vazias).fill(null),
+    ...Array.from({ length: diasNoMes(ano, mes) }, (_, i) => ({ ano, mes, dia: i + 1 })),
+  ];
+  while (casas.length < 42) casas.push(null);
+  return Array.from({ length: 6 }, (_, i) => casas.slice(i * 7, i * 7 + 7));
+}

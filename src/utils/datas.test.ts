@@ -1,5 +1,5 @@
 import {
-  comparar, dataLocalDe, deIso, diaDaSemana, diasNoMes, ehValida, enesimoDiaDaSemana, formatarDia, paraIso, proximaDataAnual,
+  comparar, dataLocalDe, deIso, diaDaSemana, diasNoMes, ehValida, enesimoDiaDaSemana, formatarDia, gradeDoMes, paraIso, proximaDataAnual,
   proximoDiaDaSemana, proximoDiaDoMes, somarDias, somarMeses,
 } from './datas';
 
@@ -82,5 +82,20 @@ describe('datas', () => {
     // 23h30 locais de 11/08: em UTC já pode ser dia 12, mas para o usuário ainda é dia 11.
     expect(dataLocalDe(new Date(2026, 7, 11, 23, 30).toISOString())).toEqual({ ano: 2026, mes: 8, dia: 11 });
     expect(dataLocalDe(new Date(2026, 7, 11, 0, 5).toISOString())).toEqual({ ano: 2026, mes: 8, dia: 11 });
+  });
+});
+
+describe('gradeDoMes', () => {
+  it('todo mês tem 6 semanas: o calendário não muda de altura', () => {
+    for (const mes of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) expect(gradeDoMes(2026, mes)).toHaveLength(6);
+    expect(gradeDoMes(2026, 2).flat().filter(Boolean)).toHaveLength(28); // fevereiro de 4 semanas exatas
+  });
+
+  it('começa no dia da semana certo e fecha semanas inteiras', () => {
+    const dezembro = gradeDoMes(2026, 12); // 1º de dezembro de 2026 é terça
+    expect(dezembro[0].map((d) => d?.dia ?? null)).toEqual([null, null, 1, 2, 3, 4, 5]);
+    expect(dezembro.every((s) => s.length === 7)).toBe(true);
+    expect(dezembro.flat().filter(Boolean)).toHaveLength(31);
+    expect(gradeDoMes(2028, 2).flat().filter(Boolean)).toHaveLength(29);
   });
 });

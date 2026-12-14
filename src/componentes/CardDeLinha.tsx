@@ -1,0 +1,48 @@
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import type { DadosTarefa } from '../dados/tarefasRepositorio';
+import { descricaoDoPrazo } from '../regras/tarefas';
+import { cores } from '../tema/cores';
+import { destaquePadrao } from '../tema/paletas';
+import { fontes } from '../tema/tipografia';
+import type { Data } from '../utils/datas';
+import { Card } from './Card';
+
+interface Props {
+  rascunho: Required<DadosTarefa>;
+  hoje: Data;
+  aberto: boolean;
+  aoAlternar: () => void;
+}
+
+// Uma linha da revisão, fechada: o que vai ser salvo, em duas linhas de texto.
+export function CardDeLinha({ rascunho, hoje, aberto, aoAlternar }: Props) {
+  const { texto: prazo } = descricaoDoPrazo(rascunho, hoje);
+  const { titulo, prazoHora, estimativa } = rascunho;
+  const resumo = [
+    prazo === '—' ? 'SEM PRAZO' : prazo,
+    prazoHora,
+    estimativa === 0 ? 'LEMBRETE' : `${estimativa} POMODORO${estimativa > 1 ? 'S' : ''}`,
+  ].filter(Boolean).join(' · ');
+
+  return (
+    <Pressable accessibilityRole="button" accessibilityState={{ expanded: aberto }} onPress={aoAlternar}>
+      <Card estilo={[estilos.card, aberto && estilos.aberto]}>
+        <View style={estilos.textos}>
+          <Text style={estilos.titulo}>{titulo || 'Falta dizer o que fazer'}</Text>
+          <Text style={estilos.resumo}>{resumo}</Text>
+        </View>
+        <Text style={estilos.acao}>{aberto ? 'FECHAR' : 'EDITAR'}</Text>
+      </Card>
+    </Pressable>
+  );
+}
+
+const estilos = StyleSheet.create({
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  aberto: { borderColor: destaquePadrao },
+  textos: { flex: 1, gap: 4 },
+  titulo: { fontFamily: fontes.texto, fontSize: 16, color: cores.creme },
+  resumo: { fontFamily: fontes.texto, fontSize: 10, letterSpacing: 1, color: cores.textoSecundario },
+  acao: { fontFamily: fontes.textoNegrito, fontSize: 10, letterSpacing: 1, color: cores.textoSecundario },
+});

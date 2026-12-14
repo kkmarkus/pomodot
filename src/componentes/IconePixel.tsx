@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 // Ícones 7x7 em pontos, o mesmo desenho dos widgets de matriz da demo.
-export type NomeIcone = 'inicio' | 'tarefas' | 'estatisticas' | 'ajustes' | 'play' | 'mais';
+export type NomeIcone = 'inicio' | 'tarefas' | 'estatisticas' | 'ajustes' | 'play' | 'mais' | 'menos' | 'fechar' | 'anterior' | 'proximo';
 
 export const DESENHOS: Record<NomeIcone, string[]> = {
   inicio: ['..###..', '.#...#.', '#.....#', '#..#..#', '#.....#', '.#...#.', '..###..'],
@@ -14,6 +14,10 @@ export const DESENHOS: Record<NomeIcone, string[]> = {
   // esquerda põe o centro do triângulo, e não o da caixa, no meio do botão.
   play: ['.#...', '.##..', '.###.', '.####', '.###.', '.##..', '.#...'],
   mais: ['...#...', '...#...', '...#...', '#######', '...#...', '...#...', '...#...'],
+  menos: ['.......', '.......', '.......', '#######', '.......', '.......', '.......'],
+  anterior: ['....#..', '...#...', '..#....', '.#.....', '..#....', '...#...', '....#..'],
+  proximo: ['..#....', '...#...', '....#..', '.....#.', '....#..', '...#...', '..#....'],
+  fechar: ['#.....#', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#...#.', '#.....#'],
 };
 
 // Ícones de silhueta cheia (quadrados sem espaço), em vez de pontos redondos.

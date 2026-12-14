@@ -20,7 +20,7 @@ export function FolhaDeConfirmacao({ visivel, rotulo, titulo, textoDoConfirmar, 
   return (
     <Modal visible={visivel} transparent animationType="fade" statusBarTranslucent onRequestClose={aoCancelar}>
       <Pressable accessibilityLabel="Fechar" style={[StyleSheet.absoluteFill, estilos.fundo]} onPress={aoCancelar} />
-      <View style={[estilos.folha, { paddingBottom: 28 + insets.bottom }]} accessibilityViewIsModal>
+      <View style={[estilos.folha, { paddingBottom: Math.max(insets.bottom, 20) }]} accessibilityViewIsModal>
         <Text style={estilos.rotulo}>{rotulo}</Text>
         <Text style={estilos.titulo}>{titulo}</Text>
         <View style={estilos.botoes}>

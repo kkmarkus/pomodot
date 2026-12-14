@@ -148,7 +148,7 @@ const ORDINAIS: Record<number, string> = { 1: 'PRIMEIRA', 2: 'SEGUNDA', 3: 'TERC
 
 const listaComE = (itens: string[]) => (itens.length < 2 ? itens.join('') : `${itens.slice(0, -1).join(', ')} E ${itens[itens.length - 1]}`);
 
-function textoDaRecorrencia(r: Recorrencia): string {
+export function textoDaRecorrencia(r: Recorrencia): string {
   if (r.frequencia === 'mensal') return `TODO DIA ${r.diaDoMes}`;
   if (r.frequencia === 'nesimo') return `${ORDINAIS[r.n]} ${NOMES_DOS_DIAS[r.dia]} DO MÊS`;
   if (r.dias.length === 7) return 'TODO DIA';
@@ -158,7 +158,7 @@ function textoDaRecorrencia(r: Recorrencia): string {
 
 // A recorrência vale mais que a data do prazo (que é só a próxima ocorrência). A hora vai
 // separada porque a tela a mostra com o sininho.
-export function descricaoDoPrazo(t: TarefaDaLista, hoje: Data): { texto: string; hora: string | null } {
+export function descricaoDoPrazo(t: Pick<TarefaDaLista, 'prazoData' | 'prazoHora' | 'recorrencia'>, hoje: Data): { texto: string; hora: string | null } {
   if (t.recorrencia) return { texto: textoDaRecorrencia(t.recorrencia), hora: t.prazoHora };
   if (!t.prazoData) return { texto: '—', hora: t.prazoHora };
   if (t.prazoData === paraIso(hoje)) return { texto: 'HOJE', hora: t.prazoHora };

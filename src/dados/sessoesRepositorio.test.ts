@@ -112,4 +112,16 @@ describe('sessoesRepositorio', () => {
     expect(lista.map((s) => s.id)).toEqual([s1.id, s3.id]);
     expect(await repo.listarPorTarefas([])).toEqual([]);
   });
+
+  it('descarta uma sessão fechada, que sai das listas; a ativa não pode ser descartada', async () => {
+    const { repo, tarefa } = await preparar();
+    const nova = { tarefaId: tarefa.id, fase: 'foco' as const, duracaoPlanejadaSeg: 1500 };
+    const primeira = await repo.iniciar(nova, T0);
+    await repo.salvar(fechar(primeira));
+    const ativa = await repo.iniciar(nova, T0);
+
+    await repo.descartar(primeira.id);
+    expect((await repo.listarPorTarefa(tarefa.id)).map((s) => s.id)).toEqual([ativa.id]);
+    await expect(repo.descartar(ativa.id)).rejects.toThrow();
+  });
 });
