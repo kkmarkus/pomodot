@@ -8,6 +8,7 @@ export interface Tarefa {
   prazoHora: string | null; // HH:MM
   recorrencia: Recorrencia | null;
   estimativa: number; // 0 = lembrete
+  estimativaInicial: number | null; // fixada pelo banco no primeiro foco; null = ainda sem foco
   concluidaEm: string | null; // instantes em ISO 8601 UTC
   criadaEm: string;
   excluidaEm: string | null;
@@ -25,6 +26,7 @@ export interface DadosTarefa {
 interface Linha {
   id: number; titulo: string; prazo_data: string | null; prazo_hora: string | null;
   recorrencia: string | null; estimativa: number; concluida_em: string | null;
+  estimativa_inicial: number | null;
   criada_em: string; excluida_em: string | null; origem_id: number | null;
 }
 
@@ -35,6 +37,7 @@ const paraTarefa = (l: Linha): Tarefa => ({
   prazoHora: l.prazo_hora,
   recorrencia: lerRecorrencia(l.recorrencia),
   estimativa: l.estimativa,
+  estimativaInicial: l.estimativa_inicial,
   concluidaEm: l.concluida_em,
   criadaEm: l.criada_em,
   excluidaEm: l.excluida_em,

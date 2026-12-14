@@ -55,4 +55,23 @@ export const migracoes: Migracao[] = [
       );
     `,
   },
+  {
+    versao: 2,
+    descricao: 'estimativa original das tarefas',
+    // Editar a estimativa depois de começar faria o app contar o estouro como acerto.
+    // O gatilho fixa o valor no primeiro foco; lembrete (0) não tem o que comparar.
+    // Tarefas que já tinham foco recebem a estimativa atual, a melhor que restou.
+    sql: `
+      ALTER TABLE tarefas ADD COLUMN estimativa_inicial INTEGER;
+
+      UPDATE tarefas SET estimativa_inicial = estimativa
+        WHERE estimativa > 0 AND id IN (SELECT tarefa_id FROM sessoes WHERE fase = 'foco');
+
+      CREATE TRIGGER tg_sessoes_estimativa_inicial AFTER INSERT ON sessoes WHEN NEW.fase = 'foco'
+      BEGIN
+        UPDATE tarefas SET estimativa_inicial = estimativa
+          WHERE id = NEW.tarefa_id AND estimativa_inicial IS NULL AND estimativa > 0;
+      END;
+    `,
+  },
 ];

@@ -39,6 +39,20 @@ describe('migrar', () => {
     expect(await b.getFirstAsync('SELECT x, y FROM a')).toEqual({ x: 'dado', y: null });
   });
 
+  it('a versão 2 preenche a estimativa original só de quem já tinha foco', async () => {
+    const b = criarBancoDeTeste();
+    await migrar(b, migracoes.slice(0, 1));
+    await b.execAsync(`
+      INSERT INTO tarefas (id, titulo, estimativa, criada_em) VALUES (1, 'com foco', 3, 'x'), (2, 'sem foco', 2, 'x');
+      INSERT INTO sessoes (tarefa_id, fase, estado, inicio, duracao_planejada_seg) VALUES (1, 'foco', 'ativa', 'x', 1500);
+    `);
+    await migrar(b);
+    expect(await b.getAllAsync('SELECT id, estimativa_inicial FROM tarefas ORDER BY id')).toEqual([
+      { id: 1, estimativa_inicial: 3 },
+      { id: 2, estimativa_inicial: null },
+    ]);
+  });
+
   it('migração com erro desfaz tudo e mantém a versão', async () => {
     const b = criarBancoDeTeste();
     await migrar(b, [m1]);

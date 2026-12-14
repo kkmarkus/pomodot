@@ -24,6 +24,31 @@ describe('sessoesRepositorio', () => {
     expect(await repo.buscarAtiva()).toEqual(s);
   });
 
+  it('fixa a estimativa original no primeiro foco, mesmo que a tarefa mude depois', async () => {
+    const { repo, tarefas, tarefa } = await preparar();
+    const nova = { tarefaId: tarefa.id, fase: 'foco' as const, duracaoPlanejadaSeg: 1500 };
+    const inicial = async () => (await tarefas.buscarPorId(tarefa.id))!.estimativaInicial;
+
+    await tarefas.atualizar(tarefa.id, { titulo: 'Estudar', estimativa: 2 }); // antes de começar, vale
+    expect(await inicial()).toBeNull();
+    await repo.salvar(fechar(await repo.iniciar(nova, T0)));
+    await tarefas.atualizar(tarefa.id, { titulo: 'Estudar', estimativa: 5 });
+    await repo.iniciar(nova, T0);
+
+    expect(await inicial()).toBe(2);
+    expect((await tarefas.buscarPorId(tarefa.id))!.estimativa).toBe(5);
+  });
+
+  it('pausa e lembrete não fixam estimativa original', async () => {
+    const { repo, tarefas, tarefa } = await preparar();
+    await repo.salvar(fechar(await repo.iniciar({ tarefaId: tarefa.id, fase: 'pausa_curta', duracaoPlanejadaSeg: 300 }, T0)));
+    const lembrete = await tarefas.criar({ titulo: 'Pagar luz', estimativa: 0 }, T0);
+    await repo.iniciar({ tarefaId: lembrete.id, fase: 'foco', duracaoPlanejadaSeg: 1500 }, T0);
+
+    expect((await tarefas.buscarPorId(tarefa.id))!.estimativaInicial).toBeNull();
+    expect((await tarefas.buscarPorId(lembrete.id))!.estimativaInicial).toBeNull();
+  });
+
   it('recusa a segunda sessão ativa', async () => {
     const { repo, tarefa } = await preparar();
     const nova = { tarefaId: tarefa.id, fase: 'foco' as const, duracaoPlanejadaSeg: 1500 };

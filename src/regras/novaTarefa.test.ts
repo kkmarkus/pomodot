@@ -71,7 +71,7 @@ describe('prazo, repetição e edição', () => {
   });
 
   it('monta o rascunho de uma tarefa existente', () => {
-    expect(paraEdicao({ ...base, id: 1, concluidaEm: null, criadaEm: 'z', excluidaEm: null, origemId: null })).toEqual(base);
+    expect(paraEdicao({ ...base, id: 1, concluidaEm: null, criadaEm: 'z', excluidaEm: null, origemId: null, estimativaInicial: null })).toEqual(base);
   });
 
   it('chips de prazo e minutos estimados', () => {
