@@ -81,6 +81,11 @@ export function criarSessoesRepositorio(banco: Banco) {
       return l ? paraSessao(l) : null;
     },
 
+    async buscar(id: number): Promise<Sessao | null> {
+      const l = await banco.getFirstAsync<Linha>('SELECT * FROM sessoes WHERE id = ?', id);
+      return l ? paraSessao(l) : null;
+    },
+
     // As transições (pausar, retomar, encerrar, descartar) são regras puras que
     // devolvem a sessão nova; aqui só gravamos o resultado.
     async salvar(s: Sessao): Promise<void> {

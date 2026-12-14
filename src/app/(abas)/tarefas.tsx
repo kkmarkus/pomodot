@@ -13,7 +13,8 @@ import { SecaoDeConcluidas } from '../../componentes/SecaoDeConcluidas';
 import type { Tarefa } from '../../dados/tarefasRepositorio';
 import { useListaDeTarefas } from '../../hooks/useListaDeTarefas';
 import { useTravarArrastoDasAbas } from '../../hooks/useTravarArrastoDasAbas';
-import { AJUSTES_PADRAO } from '../../regras/ajustes';
+import { AJUSTES_EM_USO } from '../../provisorio/ajustesEmUso';
+import { venceu } from '../../regras/pomodoro';
 import { agruparTarefas, atrasada, contagemDeHoje, FILTROS, mensagemVazia, secoesDoFiltro, type Filtro } from '../../regras/tarefas';
 import { cores } from '../../tema/cores';
 import { fontes } from '../../tema/tipografia';
@@ -45,18 +46,24 @@ export default function Tarefas() {
 
   // Aviso vindo de outra tela (ex.: "Tarefa criada"). Sai logo da rota DESTA tela (router.setParams
   // mexe na que estiver em foco), e assim uma mensagem igual aparece de novo.
-  const { aviso, excluida } = useLocalSearchParams<{ aviso?: string; excluida?: string }>();
-  const navegacao = useNavigation<{ setParams: (p: { aviso?: string; excluida?: string }) => void }>();
+  type Vindos = { aviso?: string; excluida?: string; concluida?: string };
+  const { aviso, excluida, concluida } = useLocalSearchParams<Vindos>();
+  const navegacao = useNavigation<{ setParams: (p: Vindos) => void }>();
   // Ajuste durante a renderização (e não num efeito), como o React recomenda para copiar uma prop.
   const [avisoVisto, setAvisoVisto] = useState<string>();
   if (aviso !== avisoVisto) {
     setAvisoVisto(aviso);
     if (aviso) {
-      setAvisoNaTela({ mensagem: aviso, desfazer: excluida ? { acao: 'excluir', id: Number(excluida) } : undefined });
+      const desfazer: Aviso['desfazer'] = excluida
+        ? { acao: 'excluir', id: Number(excluida) }
+        : concluida
+          ? { acao: 'concluir', id: Number(concluida) }
+          : undefined;
+      setAvisoNaTela({ mensagem: aviso, desfazer });
     }
   }
   useEffect(() => {
-    if (aviso) navegacao.setParams({ aviso: undefined, excluida: undefined });
+    if (aviso) navegacao.setParams({ aviso: undefined, excluida: undefined, concluida: undefined });
   }, [aviso, navegacao]);
 
   const grupos = useMemo(() => (dados ? agruparTarefas(dados.tarefas, dados.agora) : null), [dados]);
@@ -88,7 +95,13 @@ export default function Tarefas() {
         setAvisoNaTela({ mensagem: 'Tarefa concluída', desfazer: { acao: 'concluir', id: t.id } });
       }}
       aoAbrir={() => router.push({ pathname: '/nova-tarefa', params: { id: String(t.id) } })}
-      aoIniciarFoco={() => setConfirmar(t)}
+      emFoco={dados.ativa?.tarefaId === t.id}
+      aoIniciarFoco={() => {
+        const { ativa } = dados;
+        if (!ativa || venceu(ativa, new Date())) setConfirmar(t);
+        else if (ativa.tarefaId === t.id) router.push('/foco');
+        else setAvisoNaTela({ mensagem: 'Já existe um pomodoro ativo.' });
+      }}
     />
   );
 
@@ -154,7 +167,7 @@ export default function Tarefas() {
 
       <FolhaDeConfirmacao
         visivel={confirmar !== null}
-        rotulo={`INICIAR FOCO · ${AJUSTES_PADRAO.focoMin} MIN`}
+        rotulo={`INICIAR FOCO · ${AJUSTES_EM_USO.focoMin} MIN`}
         titulo={confirmar?.titulo ?? ''}
         textoDoConfirmar="INICIAR"
         aoCancelar={() => setConfirmar(null)}

@@ -5,7 +5,8 @@ import { destaquePadrao } from '../tema/paletas';
 import { fontes } from '../tema/tipografia';
 
 // principal: a ação da tela (creme) · secundario: cancelar e afins (só contorno) · destaque: ação com a cor do app
-export type VarianteDoBotao = 'principal' | 'secundario' | 'destaque';
+// sobreCreme: o secundário dentro de um card creme
+export type VarianteDoBotao = 'principal' | 'secundario' | 'destaque' | 'sobreCreme';
 
 interface Props {
   rotulo: string;
@@ -39,10 +40,12 @@ const botoes = StyleSheet.create({
   principal: { height: 56, borderRadius: 28, backgroundColor: cores.creme },
   secundario: { height: 52, borderRadius: 26, borderWidth: 1, borderColor: cores.bordaForte },
   destaque: { height: 52, borderRadius: 26, backgroundColor: destaquePadrao },
+  sobreCreme: { height: 52, borderRadius: 26, borderWidth: 1, borderColor: cores.textoSobreCreme },
 });
 
 const textos = StyleSheet.create({
   principal: { fontFamily: fontes.textoNegrito, fontSize: 14, color: cores.textoSobreCreme },
   secundario: { fontFamily: fontes.texto, fontSize: 13, color: cores.creme },
   destaque: { fontFamily: fontes.textoNegrito, fontSize: 13, color: cores.creme },
+  sobreCreme: { fontFamily: fontes.texto, fontSize: 13, color: cores.textoSobreCreme },
 });

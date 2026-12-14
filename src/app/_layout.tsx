@@ -29,7 +29,7 @@ export default function LayoutRaiz() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cores.fundo } }}>
         <Stack.Screen name="(abas)" />
         <Stack.Screen name="nova-tarefa" />
-        <Stack.Screen name="foco" />
+        <Stack.Screen name="foco" options={{ animation: 'fade' }} />
         <Stack.Screen name="resumo" />
         <Stack.Screen name="galeria" />
       </Stack>

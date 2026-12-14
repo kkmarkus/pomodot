@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 
 import { useBanco } from '../contexto/BancoContexto';
-import { criarSessoesRepositorio } from '../dados/sessoesRepositorio';
+import { criarSessoesRepositorio, type Sessao } from '../dados/sessoesRepositorio';
 import { criarTarefasRepositorio, type Tarefa } from '../dados/tarefasRepositorio';
 import { contarSessoesPorTarefa, desdeConcluidas, proximaAoConcluir } from '../regras/tarefas';
 import { hojeDe } from '../utils/datas';
@@ -10,6 +10,7 @@ import { hojeDe } from '../utils/datas';
 interface Dados {
   tarefas: Tarefa[]; // pendentes + concluídas das últimas 72h
   sessoesPorTarefa: Map<number, number>; // só as que contam (foco com 5 min ou mais)
+  ativa: Sessao | null; // pomodoro em andamento
   agora: Date; // o "agora" desta carga: toda a tela usa o mesmo instante
 }
 
@@ -26,7 +27,8 @@ export function useListaDeTarefas() {
     const tarefas = await tarefasRepo.listar({ incluirConcluidasDesde: desdeConcluidas(agora) });
     const pendentes = tarefas.filter((t) => t.concluidaEm === null).map((t) => t.id);
     const sessoes = await sessoesRepo.listarPorTarefas(pendentes);
-    setDados({ tarefas, sessoesPorTarefa: contarSessoesPorTarefa(sessoes), agora });
+    const ativa = await sessoesRepo.buscarAtiva();
+    setDados({ tarefas, sessoesPorTarefa: contarSessoesPorTarefa(sessoes), ativa, agora });
   }, [tarefasRepo, sessoesRepo]);
 
   useFocusEffect(
