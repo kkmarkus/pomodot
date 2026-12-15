@@ -9,17 +9,20 @@ import { cores } from '../tema/cores';
 import { fontes } from '../tema/tipografia';
 import { BotaoPrincipal } from './BotaoPrincipal';
 import { Card } from './Card';
+import { CardDeComeco } from './CardDeComeco';
 import { DialDePontos } from './DialDePontos';
 import { NumeroPixel } from './NumeroPixel';
 
 interface Props {
   sessoes: Sessao[];
   titulo: string; // da tarefa do pomodoro em andamento, ou do que espera a pausa
+  comeco: { primeiraVez: boolean } | null; // não há tarefa para focar
+  aoCriar: (texto?: string) => void;
   aoIniciarPausa: (tarefaId: number) => void;
   aoAbrir: () => void; // leva ao Foco, com ou sem sessão
 }
 
-export function CardDoPomodoro({ sessoes, titulo, aoIniciarPausa, aoAbrir }: Props) {
+export function CardDoPomodoro({ sessoes, titulo, comeco, aoCriar, aoIniciarPausa, aoAbrir }: Props) {
   const ativa = sessoes.find((s) => s.estado === 'ativa');
   const [agora, setAgora] = useState(() => new Date());
   const rodando = !!ativa && !ativa.pausadoDesde;
@@ -52,6 +55,8 @@ export function CardDoPomodoro({ sessoes, titulo, aoIniciarPausa, aoAbrir }: Pro
       </Card>
     );
   }
+
+  if (!ativa && comeco) return <CardDeComeco primeiraVez={comeco.primeiraVez} aoCriar={aoCriar} />;
 
   if (!ativa) {
     return (

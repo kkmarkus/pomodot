@@ -11,7 +11,7 @@ import { useInicio } from '../../hooks/useInicio';
 import { useTravarArrastoDasAbas } from '../../hooks/useTravarArrastoDasAbas';
 import { AJUSTES_EM_USO } from '../../provisorio/ajustesEmUso';
 import { avisoDeAtrasadas, avisoFoiDispensado, cabecalho, emHoras, semanaDeFoco, sequenciaDeDias } from '../../regras/inicio';
-import { contagemDeHoje, descricaoDoPrazo } from '../../regras/tarefas';
+import { contagemDeHoje, descricaoDoPrazo, tarefasParaFoco } from '../../regras/tarefas';
 import { cores } from '../../tema/cores';
 import { destaquePadrao } from '../../tema/paletas';
 import { fontes } from '../../tema/tipografia';
@@ -27,7 +27,7 @@ export default function Inicio() {
 
   if (!dados) return <View style={estilos.tela} />;
 
-  const { agora, tarefas, sessoes, titulo } = dados;
+  const { agora, tarefas, sessoes, titulo, temHistorico } = dados;
   const hoje = hojeDe(agora);
   const { data, saudacao } = cabecalho(agora);
   const feitas = contagemDeHoje(tarefas, agora);
@@ -39,100 +39,104 @@ export default function Inicio() {
   const mostrarAviso = aviso !== null && !avisoFoiDispensado(dispensadas, aviso.ids);
 
   return (
-    <ScrollView style={estilos.tela} contentContainerStyle={[estilos.conteudo, { paddingTop: insets.top + 20 }]}>
-      <View>
-        <Text style={estilos.rotulo}>{data}</Text>
-        <Text style={estilos.saudacao}>{saudacao}</Text>
-      </View>
-
-      {mostrarAviso && (
-        <CardDeAtraso
-          key={aviso.ids.join()}
-          titulo={`${aviso.quantidade} TAREFA${aviso.quantidade > 1 ? 'S ATRASADAS' : ' ATRASADA'}`}
-          detalhe={`${aviso.maisUrgente.titulo} · venceu ${descricaoDoPrazo({ ...aviso.maisUrgente, recorrencia: null, prazoHora: null }, hoje).texto.toLowerCase()}`}
-          aoAbrir={() => router.navigate('/tarefas')}
-          aoDispensar={() => dispensarAviso(aviso.ids)}
-          travaDasAbas={aoTocarNaFaixa}
-        />
-      )}
-
-      <View style={estilos.grade}>
-        <Card variante="destaque" estilo={estilos.indicador} rotulo={`Foco de hoje: ${emHoras(focoHoje)} de ${AJUSTES_EM_USO.metaHorasDia} horas; abrir estatísticas`} aoPressionar={() => router.navigate('/estatisticas')}>
-          <Text style={[estilos.rotulo, { color: corDoTextoNoCard.destaque }]}>FOCO HOJE</Text>
-          <View style={estilos.valor}>
-            <NumeroPixel valor={emHoras(focoHoje)} tamanho={44} cor={corDoTextoNoCard.destaque} />
-            <Text style={[estilos.unidade, { color: corDoTextoNoCard.destaque }]}>/ {AJUSTES_EM_USO.metaHorasDia}H</Text>
-          </View>
-        </Card>
-        <Card estilo={estilos.indicador} rotulo={`Tarefas de hoje: ${feitas.feitas} de ${feitas.total} feitas; abrir a lista`} aoPressionar={() => router.navigate('/tarefas')}>
-          <Text style={estilos.rotulo}>TAREFAS</Text>
-          <View style={estilos.valor}>
-            <Text style={estilos.numero}>{feitas.feitas}</Text>
-            <Text style={estilos.unidade}>/ {feitas.total}</Text>
-          </View>
-        </Card>
-      </View>
-
-      <CardDoPomodoro
-        sessoes={sessoes}
-        titulo={titulo}
-        aoAbrir={() => router.push('/foco')}
-        aoIniciarPausa={(tarefaId) => void iniciarPausa(tarefaId).then(() => router.push('/foco'), (erro) => console.error(erro))}
-      />
-
-      <View style={estilos.grade}>
-        <Card estilo={estilos.indicador}>
-          <Text style={estilos.rotulo}>SEQUÊNCIA</Text>
-          <View style={estilos.valor}>
-            <Text style={estilos.numero}>{sequencia}</Text>
-            <Text style={estilos.unidade}>{sequencia === 1 ? 'DIA' : 'DIAS'}</Text>
-          </View>
-        </Card>
-        <Card variante="creme" estilo={estilos.indicador} rotulo="Nova tarefa" aoPressionar={() => router.push('/nova-tarefa')}>
-          <View style={estilos.mais}>
-            <IconePixel nome="mais" cor={cores.creme} />
-          </View>
-          <Text style={estilos.novaTarefa}>NOVA{'\n'}TAREFA</Text>
-        </Card>
-      </View>
-
-      <Card estilo={estilos.semana}>
-        <View style={estilos.totalDaSemana}>
-          <Text style={estilos.rotulo}>ESTA SEMANA</Text>
-          <View style={estilos.total}>
-            <NumeroPixel valor={emHoras(semana.reduce((total, d) => total + d.segundos, 0))} tamanho={40} cor={cores.creme} />
-            <Text style={estilos.unidade}>/ {AJUSTES_EM_USO.metaHorasDia * 5}H</Text>
-          </View>
+    <View style={estilos.tela}>
+      <ScrollView style={[estilos.tela, { marginTop: insets.top }]} contentContainerStyle={estilos.conteudo}>
+        <View>
+          <Text style={estilos.rotulo}>{data}</Text>
+          <Text style={estilos.saudacao}>{saudacao}</Text>
         </View>
-        <View style={estilos.barras}>
-          {semana.map((d) => (
-            <View key={d.iso} style={estilos.coluna} accessible accessibilityLabel={`${d.iso}: ${emHoras(d.segundos)} horas`}>
-              <View
-                style={[
-                  estilos.barra,
-                  { height: Math.max(4, Math.round((d.segundos / escala) * ALTURA_DAS_BARRAS)) },
-                  d.segundos > 0 && estilos.barraComFoco,
-                  d.ehHoje && estilos.barraDeHoje,
-                ]}
-              />
-              <Text style={estilos.letra}>{d.letra}</Text>
+
+        {mostrarAviso && (
+          <CardDeAtraso
+            key={aviso.ids.join()}
+            titulo={`${aviso.quantidade} TAREFA${aviso.quantidade > 1 ? 'S ATRASADAS' : ' ATRASADA'}`}
+            detalhe={`${aviso.maisUrgente.titulo} · venceu ${descricaoDoPrazo({ ...aviso.maisUrgente, recorrencia: null, prazoHora: null }, hoje).texto.toLowerCase()}`}
+            aoAbrir={() => router.navigate('/tarefas')}
+            aoDispensar={() => dispensarAviso(aviso.ids)}
+            travaDasAbas={aoTocarNaFaixa}
+          />
+        )}
+
+        <View style={estilos.grade}>
+          <Card variante="destaque" estilo={estilos.indicador} rotulo={`Foco de hoje: ${emHoras(focoHoje)} de ${AJUSTES_EM_USO.metaHorasDia} horas; abrir estatísticas`} aoPressionar={() => router.navigate('/estatisticas')}>
+            <Text style={[estilos.rotulo, { color: corDoTextoNoCard.destaque }]}>FOCO HOJE</Text>
+            <View style={estilos.valor}>
+              <NumeroPixel valor={emHoras(focoHoje)} tamanho={44} cor={corDoTextoNoCard.destaque} />
+              <Text style={[estilos.unidade, { color: corDoTextoNoCard.destaque }]}>/ {AJUSTES_EM_USO.metaHorasDia}H</Text>
             </View>
-          ))}
+          </Card>
+          <Card estilo={estilos.indicador} rotulo={`Tarefas de hoje: ${feitas.feitas} de ${feitas.total} feitas; abrir a lista`} aoPressionar={() => router.navigate('/tarefas')}>
+            <Text style={estilos.rotulo}>TAREFAS</Text>
+            <View style={estilos.valor}>
+              <Text style={estilos.numero}>{feitas.feitas}</Text>
+              <Text style={estilos.unidade}>/ {feitas.total}</Text>
+            </View>
+          </Card>
         </View>
-      </Card>
 
-      {__DEV__ && (
-        <Pressable accessibilityRole="button" onPress={() => router.push('/galeria')} style={estilos.galeria}>
-          <Text style={estilos.rotulo}>GALERIA DE COMPONENTES</Text>
-        </Pressable>
-      )}
-    </ScrollView>
+        <CardDoPomodoro
+          sessoes={sessoes}
+          titulo={titulo}
+          comeco={tarefasParaFoco(tarefas, agora).length === 0 ? { primeiraVez: !temHistorico } : null}
+          aoCriar={(texto) => router.push({ pathname: '/nova-tarefa', params: texto ? { texto } : {} })}
+          aoAbrir={() => router.push('/foco')}
+          aoIniciarPausa={(tarefaId) => void iniciarPausa(tarefaId).then(() => router.push('/foco'), (erro) => console.error(erro))}
+        />
+
+        <View style={estilos.grade}>
+          <Card estilo={estilos.indicador}>
+            <Text style={estilos.rotulo}>SEQUÊNCIA</Text>
+            <View style={estilos.valor}>
+              <Text style={estilos.numero}>{sequencia}</Text>
+              <Text style={estilos.unidade}>{sequencia === 1 ? 'DIA' : 'DIAS'}</Text>
+            </View>
+          </Card>
+          <Card variante="creme" estilo={estilos.indicador} rotulo="Nova tarefa" aoPressionar={() => router.push('/nova-tarefa')}>
+            <View style={estilos.mais}>
+              <IconePixel nome="mais" cor={cores.creme} />
+            </View>
+            <Text style={estilos.novaTarefa}>NOVA{'\n'}TAREFA</Text>
+          </Card>
+        </View>
+
+        <Card estilo={estilos.semana}>
+          <View style={estilos.totalDaSemana}>
+            <Text style={estilos.rotulo}>ESTA SEMANA</Text>
+            <View style={estilos.total}>
+              <NumeroPixel valor={emHoras(semana.reduce((total, d) => total + d.segundos, 0))} tamanho={40} cor={cores.creme} />
+              <Text style={estilos.unidade}>/ {AJUSTES_EM_USO.metaHorasDia * 5}H</Text>
+            </View>
+          </View>
+          <View style={estilos.barras}>
+            {semana.map((d) => (
+              <View key={d.iso} style={estilos.coluna} accessible accessibilityLabel={`${d.iso}: ${emHoras(d.segundos)} horas`}>
+                <View
+                  style={[
+                    estilos.barra,
+                    { height: Math.max(4, Math.round((d.segundos / escala) * ALTURA_DAS_BARRAS)) },
+                    d.segundos > 0 && estilos.barraComFoco,
+                    d.ehHoje && estilos.barraDeHoje,
+                  ]}
+                />
+                <Text style={estilos.letra}>{d.letra}</Text>
+              </View>
+            ))}
+          </View>
+        </Card>
+
+        {__DEV__ && (
+          <Pressable accessibilityRole="button" onPress={() => router.push('/galeria')} style={estilos.galeria}>
+            <Text style={estilos.rotulo}>GALERIA DE COMPONENTES</Text>
+          </Pressable>
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
+  conteudo: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16, gap: 12 },
   rotulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
   saudacao: { fontFamily: fontes.textoNegrito, fontSize: 18, letterSpacing: 1, color: cores.creme },
   grade: { flexDirection: 'row', gap: 10 },

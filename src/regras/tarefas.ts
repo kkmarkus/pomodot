@@ -61,6 +61,12 @@ export function agruparTarefas<T extends TarefaDaLista>(tarefas: T[], agora: Dat
 
 export const atrasada = (t: TarefaDaLista, agora: Date): boolean => estaAtrasada(t, paraIso(hojeDe(agora)));
 
+// Quem pode receber um foco, na ordem em que aparece para escolher. Lembretes ficam de fora.
+export function tarefasParaFoco<T extends TarefaDaLista>(tarefas: T[], agora: Date): T[] {
+  const g = agruparTarefas(tarefas, agora);
+  return [...g.hoje, ...g.proximos, ...g.semPrazo].filter((t) => !ehLembrete(t));
+}
+
 type ChaveDoGrupo = keyof Grupos;
 const TITULOS: Record<ChaveDoGrupo, string> = {
   hoje: 'HOJE',

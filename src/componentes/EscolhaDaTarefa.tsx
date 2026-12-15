@@ -5,7 +5,7 @@ import { useBanco } from '../contexto/BancoContexto';
 import { criarSessoesRepositorio } from '../dados/sessoesRepositorio';
 import { criarTarefasRepositorio, type Tarefa } from '../dados/tarefasRepositorio';
 import { AJUSTES_EM_USO } from '../provisorio/ajustesEmUso';
-import { agruparTarefas, contarSessoesPorTarefa, ehLembrete } from '../regras/tarefas';
+import { contarSessoesPorTarefa, tarefasParaFoco } from '../regras/tarefas';
 import { cores } from '../tema/cores';
 import { destaquePadrao } from '../tema/paletas';
 import { fontes } from '../tema/tipografia';
@@ -27,8 +27,7 @@ export function EscolhaDaTarefa({ aoEscolher, aoCancelar }: Props) {
   useEffect(() => {
     let vivo = true;
     void (async () => {
-      const grupos = agruparTarefas(await tarefasRepo.listar(), new Date());
-      const tarefas = [...grupos.hoje, ...grupos.proximos, ...grupos.semPrazo].filter((t) => !ehLembrete(t));
+      const tarefas = tarefasParaFoco(await tarefasRepo.listar(), new Date());
       const feitas = contarSessoesPorTarefa(await sessoesRepo.listarPorTarefas(tarefas.map((t) => t.id)));
       if (!vivo) return;
       setLista({ tarefas, feitas });

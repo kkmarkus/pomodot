@@ -14,6 +14,7 @@ interface Dados {
   agora: Date;
   tarefas: Tarefa[];
   sessoes: Sessao[]; // todas as que contam, com a ativa
+  temHistorico: boolean; // alguma tarefa já existiu
   titulo: string; // da tarefa do pomodoro em andamento, ou do que espera a pausa
 }
 
@@ -37,7 +38,8 @@ export function useInicio() {
     const sessoes = await sessoesRepo.listarEntre('0', '9999');
     const emPauta = sessoes.find((s) => s.estado === 'ativa') ?? focoEsperandoPausa(sessoes, agora);
     const titulo = emPauta ? ((await tarefasRepo.buscarPorId(emPauta.tarefaId))?.titulo ?? '') : '';
-    setDados({ agora, tarefas, sessoes, titulo });
+    const temHistorico = (await tarefasRepo.listarTodas()).length > 0;
+    setDados({ agora, tarefas, sessoes, titulo, temHistorico });
   }, [tarefasRepo, sessoesRepo]);
 
   useFocusEffect(

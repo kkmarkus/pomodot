@@ -95,6 +95,11 @@ export function criarTarefasRepositorio(banco: Banco) {
       return linhas.map(paraTarefa);
     },
 
+    // Para as estatísticas: o tempo de tarefa excluída ou concluída há muito continua contando.
+    async listarTodas(): Promise<Tarefa[]> {
+      return (await banco.getAllAsync<Linha>('SELECT * FROM tarefas ORDER BY id')).map(paraTarefa);
+    },
+
     async atualizar(id: number, d: DadosTarefa): Promise<void> {
       const r = await banco.runAsync(
         `UPDATE tarefas SET titulo = ?, prazo_data = ?, prazo_hora = ?, recorrencia = ?, estimativa = ?

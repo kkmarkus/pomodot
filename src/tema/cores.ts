@@ -22,6 +22,13 @@ export const cores = {
   // só para ícones inativos e decoração; reprova como texto pequeno (~4:1)
   decorativo: '#6E6D67',
   textoSobreCreme: '#101015',
+
+  // atividades nas estatísticas: as 5 com mais foco; as demais ficam em textoSecundario
+  atividade1: '#7E95BE',
+  atividade2: '#7FA37D',
+  atividade3: '#C98463',
+  atividade4: '#9C82B0',
+  atividade5: '#D9625A',
 } as const;
 
 export type NomeCor = keyof typeof cores;

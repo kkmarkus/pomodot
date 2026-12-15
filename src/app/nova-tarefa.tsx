@@ -24,15 +24,15 @@ import { fontes } from '../tema/tipografia';
 import { hojeDe } from '../utils/datas';
 
 export default function NovaTarefa() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, texto } = useLocalSearchParams<{ id?: string; texto?: string }>();
   if (id) return <EditarTarefa id={Number(id)} />;
-  return <Criar />;
+  return <Criar textoInicial={texto} />;
 }
 
-function Criar() {
+function Criar({ textoInicial = '' }: { textoInicial?: string }) {
   const banco = useBanco();
   const repo = useMemo(() => criarTarefasRepositorio(banco), [banco]);
-  const [texto, setTexto] = useState('');
+  const [texto, setTexto] = useState(textoInicial);
   const [escolhas, setEscolhas] = useState<Escolhas>(SEM_ESCOLHAS);
   const [falhou, setFalhou] = useState(false);
   const [naoEscreveu, setNaoEscreveu] = useState(false);

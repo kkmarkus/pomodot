@@ -1,6 +1,7 @@
 import {
   agruparTarefas, contagemDeHoje, contarSessoesPorTarefa, desdeConcluidas, descricaoDoPrazo, ehLembrete,
-  mensagemVazia, modeloDePontos, proximaAoConcluir, secoesDoFiltro, sessaoContaNaTarefa, tempoDesde, type TarefaDaLista,
+  mensagemVazia, modeloDePontos, proximaAoConcluir, secoesDoFiltro, sessaoContaNaTarefa, tarefasParaFoco, tempoDesde,
+  type TarefaDaLista,
 } from './tarefas';
 
 // Terça-feira, 11/08/2026, 10:30
@@ -12,6 +13,14 @@ const t = (id: number, extra: Partial<TarefaDaLista> = {}): TarefaDaLista => ({
 });
 const ids = (lista: TarefaDaLista[]) => lista.map((x) => x.id);
 const local = (a: number, m: number, d: number, h = 12) => new Date(a, m - 1, d, h).toISOString();
+
+describe('tarefasParaFoco', () => {
+  it('deixa de fora lembretes e concluídas', () => {
+    const lista = [t(1), t(2, { estimativa: 0 }), t(3, { concluidaEm: local(2026, 8, 11) }), t(4, { prazoData: '2026-08-09' })];
+    expect(ids(tarefasParaFoco(lista, AGORA))).toEqual([4, 1]);
+    expect(tarefasParaFoco([t(2, { estimativa: 0 })], AGORA)).toEqual([]);
+  });
+});
 
 describe('agruparTarefas', () => {
   const tarefas = [

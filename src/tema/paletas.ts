@@ -1,3 +1,5 @@
+import { cores } from './cores';
+
 // Opções de cor de destaque. Fundo, cards e creme não mudam; só o destaque troca,
 // por isso cada opção precisa manter o texto creme legível por cima (teste em contraste.test.ts).
 export const paletas = [
@@ -15,3 +17,6 @@ export const paletaPadrao: IdPaleta = 'azul';
 
 // Cor de destaque em uso. Os componentes leem daqui; a Etapa 9 troca por a escolhida nos Ajustes.
 export const destaquePadrao: string = paletas.find((p) => p.id === paletaPadrao)!.destaque;
+
+// Cores das atividades nas estatísticas, na ordem de quem teve mais foco.
+export const coresDasAtividades: readonly string[] = [cores.atividade1, cores.atividade2, cores.atividade3, cores.atividade4, cores.atividade5];
