@@ -10,6 +10,7 @@ export interface Ajustes {
   pausaAutomatica: boolean;
   metaHorasDia: number;
   avisos: boolean; // o card de tarefas atrasadas no Início
+  standby: boolean; // deitar o celular com um pomodoro ativo
   corDeDestaque: IdPaleta;
 }
 
@@ -21,6 +22,7 @@ export const AJUSTES_PADRAO: Ajustes = {
   pausaAutomatica: false,
   metaHorasDia: 4,
   avisos: true,
+  standby: true,
   corDeDestaque: paletaPadrao,
 };
 
@@ -33,7 +35,7 @@ export const LIMITES = {
 } as const;
 
 export type AjusteNumerico = keyof typeof LIMITES;
-export type AjusteDeLigar = 'pausaAutomatica' | 'avisos';
+export type AjusteDeLigar = 'pausaAutomatica' | 'avisos' | 'standby';
 
 export const CHAVES: Record<keyof Ajustes, string> = {
   focoMin: 'foco_min',
@@ -43,6 +45,7 @@ export const CHAVES: Record<keyof Ajustes, string> = {
   pausaAutomatica: 'pausa_automatica',
   metaHorasDia: 'meta_horas_dia',
   avisos: 'avisos',
+  standby: 'standby',
   corDeDestaque: 'cor_de_destaque',
 };
 
@@ -65,6 +68,7 @@ export function lerAjustes(salvos: Record<string, string>): Ajustes {
     pausaAutomatica: ligado('pausaAutomatica'),
     metaHorasDia: numero('metaHorasDia'),
     avisos: ligado('avisos'),
+    standby: ligado('standby'),
     corDeDestaque: paletas.find((p) => p.id === salvos[CHAVES.corDeDestaque])?.id ?? AJUSTES_PADRAO.corDeDestaque,
   };
 }

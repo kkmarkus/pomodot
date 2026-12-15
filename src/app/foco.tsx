@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BotaoPrincipal } from '../componentes/BotaoPrincipal';
@@ -9,8 +9,12 @@ import { DialDePontos } from '../componentes/DialDePontos';
 import { EscolhaDaTarefa } from '../componentes/EscolhaDaTarefa';
 import { IconePixel } from '../componentes/IconePixel';
 import { NumeroPixel } from '../componentes/NumeroPixel';
+import { TelaDeStandby } from '../componentes/TelaDeStandby';
 import { useSessaoDeFoco } from '../hooks/useSessaoDeFoco';
 import { duracaoDaFase, formatarTempo, NOME_DA_FASE, posicaoNoCiclo, proximaPausa, restanteSeg } from '../regras/pomodoro';
+import { podeEntrarEmStandby } from '../regras/standby';
+import { usePosicaoDoCelular } from '../servicos/standby/sensor';
+import { useTelaDeStandby } from '../servicos/standby/tela';
 import { cores } from '../tema/cores';
 import { fontes } from '../tema/tipografia';
 import { useAjustes } from '../contexto/AjustesContexto';
@@ -19,17 +23,38 @@ export default function Foco() {
   const insets = useSafeAreaInsets();
   const { ajustes } = useAjustes();
   const [espaco, setEspaco] = useState({ largura: 0, altura: 0 }); // o que sobra para o dial
-  const { tarefaId } = useLocalSearchParams<{ tarefaId?: string }>();
+  const { tarefaId, standby } = useLocalSearchParams<{ tarefaId?: string; standby?: string }>();
   const [pedida] = useState(() => (tarefaId ? Number(tarefaId) : null));
   const foco = useSessaoDeFoco(pedida);
   const moldura = [estilos.tela, { paddingTop: insets.top + 20, paddingBottom: Math.max(insets.bottom, 20) }];
-  // Tela acesa só com o pomodoro em andamento (pausado conta); acabou, ela pode apagar.
-  const emAndamento = foco.estado?.sessao?.estado === 'ativa';
+  // `standby=1`: o celular já foi deitado em outra tela.
+  const [emStandby, setEmStandby] = useState(standby === '1');
+  const sairDoStandby = useCallback(() => setEmStandby(false), []);
+  const sessaoAtual = foco.estado?.sessao ?? null;
+  const emAndamento = sessaoAtual?.estado === 'ativa';
+  // Durante o Standby o sensor continua mesmo com a fase acabada, para o retrato ainda tirar dele.
+  usePosicaoDoCelular(ajustes.standby && (emAndamento || emStandby), emStandby ? 'paisagem' : 'retrato', (posicao) => {
+    if (posicao === 'retrato') sairDoStandby();
+    else if (podeEntrarEmStandby(ajustes.standby, sessaoAtual)) setEmStandby(true);
+  });
+  const mostrandoStandby = emStandby && sessaoAtual !== null;
+  // Tela acesa com o pomodoro em andamento (pausado conta) e sempre no Standby; acabou, ela pode apagar.
+  const acesa = emAndamento || mostrandoStandby;
   useEffect(() => {
-    if (!emAndamento) return;
+    if (!acesa) return;
     void activateKeepAwakeAsync('foco');
     return () => void deactivateKeepAwake('foco');
-  }, [emAndamento]);
+  }, [acesa]);
+  useTelaDeStandby(mostrandoStandby, sairDoStandby);
+  // O voltar do Android sai do Standby antes de sair da tela.
+  useEffect(() => {
+    if (!mostrandoStandby) return;
+    const inscricao = BackHandler.addEventListener('hardwareBackPress', () => {
+      sairDoStandby();
+      return true;
+    });
+    return () => inscricao.remove();
+  }, [mostrandoStandby, sairDoStandby]);
   const voltar = () => (router.canGoBack() ? router.back() : router.replace('/tarefas'));
 
   if (!foco.estado) {
@@ -63,12 +88,49 @@ export default function Foco() {
     router.replace(id === null ? '/tarefas' : { pathname: '/resumo', params: { sessaoId: String(id) } });
   };
 
+  const fase = `${NOME_DA_FASE[sessao.fase]} · ${posicaoNoCiclo(doDia, sessao, ajustes)}/${ajustes.ciclosAteALonga}`;
+  const chamada = acabou ? (
+    <View style={estilos.chamada} accessibilityRole="alert">
+      <View style={estilos.textosDaChamada}>
+        <Text style={estilos.tituloDaChamada}>{emFoco ? 'FOCO CONCLUÍDO' : 'PAUSA CONCLUÍDA'}</Text>
+        <Text style={estilos.textoDaChamada}>
+          {emFoco ? `Hora da ${NOME_DA_FASE[pausa].toLowerCase()} de ${duracaoDaFase(pausa, ajustes) / 60} min.` : 'Próximo pomodoro nesta tarefa?'}
+        </Text>
+      </View>
+      <View style={estilos.botoesDaChamada}>
+        <View style={estilos.botao}>
+          <BotaoPrincipal rotulo="ENCERRAR" variante="sobreCreme" aoPressionar={encerrar} />
+        </View>
+        <View style={estilos.botao}>
+          <BotaoPrincipal
+            rotulo={emFoco ? 'INICIAR PAUSA' : 'INICIAR FOCO'}
+            variante="destaque"
+            aoPressionar={() => (emFoco ? foco.iniciarPausa(sessao.tarefaId) : foco.iniciarFoco(sessao.tarefaId))}
+          />
+        </View>
+      </View>
+    </View>
+  ) : null;
+
+  if (mostrandoStandby) {
+    return (
+      <TelaDeStandby
+        titulo={titulo}
+        fase={fase}
+        restanteSeg={restante}
+        duracaoSeg={sessao.duracaoPlanejadaSeg}
+        pausada={pausada}
+        chamada={chamada}
+        aoAlternar={foco.alternarPausa}
+        aoSair={sairDoStandby}
+      />
+    );
+  }
+
   return (
     <View style={moldura}>
       <View style={estilos.cabecalho}>
-        <Text style={estilos.rotulo}>
-          {NOME_DA_FASE[sessao.fase]} · {posicaoNoCiclo(doDia, sessao, ajustes)}/{ajustes.ciclosAteALonga}
-        </Text>
+        <Text style={estilos.rotulo}>{fase}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Voltar; o tempo continua" onPress={voltar} style={estilos.redondo}>
           {/* A ponta é fina e o peso fica do lado aberto: um pouco à esquerda, a seta parece no meio. */}
           <View style={estilos.seta}>
@@ -112,28 +174,7 @@ export default function Foco() {
 
       <View style={estilos.rodape}>
         {foco.falha && <Text style={estilos.erro} accessibilityRole="alert">Não deu para salvar; tente de novo.</Text>}
-        {acabou && (
-          <View style={estilos.chamada} accessibilityRole="alert">
-            <View style={estilos.textosDaChamada}>
-              <Text style={estilos.tituloDaChamada}>{emFoco ? 'FOCO CONCLUÍDO' : 'PAUSA CONCLUÍDA'}</Text>
-              <Text style={estilos.textoDaChamada}>
-                {emFoco ? `Hora da ${NOME_DA_FASE[pausa].toLowerCase()} de ${duracaoDaFase(pausa, ajustes) / 60} min.` : 'Próximo pomodoro nesta tarefa?'}
-              </Text>
-            </View>
-            <View style={estilos.botoesDaChamada}>
-              <View style={estilos.botao}>
-                <BotaoPrincipal rotulo="ENCERRAR" variante="sobreCreme" aoPressionar={encerrar} />
-              </View>
-              <View style={estilos.botao}>
-                <BotaoPrincipal
-                  rotulo={emFoco ? 'INICIAR PAUSA' : 'INICIAR FOCO'}
-                  variante="destaque"
-                  aoPressionar={() => (emFoco ? foco.iniciarPausa(sessao.tarefaId) : foco.iniciarFoco(sessao.tarefaId))}
-                />
-              </View>
-            </View>
-          </View>
-        )}
+        {chamada}
         {!emFoco && !acabou && <BotaoPrincipal rotulo="PULAR PAUSA" variante="secundario" aoPressionar={() => foco.pularPausa(sessao.tarefaId)} />}
         {!acabou && <BotaoPrincipal rotulo="ENCERRAR" variante="secundario" aoPressionar={encerrar} />}
       </View>

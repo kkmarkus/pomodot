@@ -53,6 +53,8 @@ export default function Ajustes() {
 
         <Secao titulo="CICLO">{chave('pausaAutomatica', 'Pausa automática', 'Começa a pausa assim que o foco termina.')}</Secao>
 
+        <Secao titulo="STANDBY">{chave('standby', 'Modo standby', 'Liga ao deitar o celular em paisagem com um pomodoro ativo.')}</Secao>
+
         <Secao titulo="INÍCIO">{chave('avisos', 'Avisos', 'Card das tarefas atrasadas.')}</Secao>
 
         <Secao titulo="APARÊNCIA">

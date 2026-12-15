@@ -7,6 +7,8 @@ import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/spac
 
 import { AjustesProvider, useAjustesSalvos } from '../contexto/AjustesContexto';
 import { BancoProvider, useAbrirBanco } from '../contexto/BancoContexto';
+import { GatilhoDoStandby } from '../servicos/standby/GatilhoDoStandby';
+import { restaurarTela } from '../servicos/standby/tela';
 import { cores } from '../tema/cores';
 
 // Segura a abertura até as fontes carregarem, senão o texto aparece primeiro na fonte
@@ -18,6 +20,8 @@ export default function LayoutRaiz() {
   const banco = useAbrirBanco();
   const ajustes = useAjustesSalvos(banco);
   const pronto = (fontesProntas || erroFontes) && banco !== null && ajustes !== null;
+
+  useEffect(() => restaurarTela(), []);
 
   useEffect(() => {
     if (pronto) SplashScreen.hideAsync();
@@ -37,6 +41,7 @@ export default function LayoutRaiz() {
           <Stack.Screen name="licencas" />
           <Stack.Screen name="galeria" />
         </Stack>
+        <GatilhoDoStandby />
       </AjustesProvider>
     </BancoProvider>
   );
