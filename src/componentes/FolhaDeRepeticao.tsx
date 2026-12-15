@@ -5,11 +5,20 @@ import type { Recorrencia } from '../regras/recorrencia';
 import { textoDaRecorrencia } from '../regras/tarefas';
 import { cores } from '../tema/cores';
 import { fontes } from '../tema/tipografia';
-import { Chip } from './Chip';
+import { useDestaque } from '../contexto/AjustesContexto';
+import { Alternador } from './Alternador';
 import { FolhaInferior } from './FolhaInferior';
 import { IconePixel } from './IconePixel';
 
 const DIAS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+const DIAS_POR_EXTENSO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+type Tipo = 'nao' | 'semanal' | 'mensal';
+const TIPOS: { valor: Tipo; rotulo: string }[] = [
+  { valor: 'nao', rotulo: 'NÃO' },
+  { valor: 'semanal', rotulo: 'SEMANAL' },
+  { valor: 'mensal', rotulo: 'MENSAL' },
+];
 
 interface Props {
   atual: Recorrencia | null;
@@ -22,10 +31,22 @@ interface Props {
 export function FolhaDeRepeticao({ atual, diaSugerido, aoCancelar, aoConfirmar }: Props) {
   const [r, setR] = useState<Recorrencia | null>(atual);
   const dias = r?.frequencia === 'semanal' ? r.dias : [];
+  const destaque = useDestaque();
+  // "Toda última sexta do mês" (só vem do texto) é mensal: fica nessa aba, o título já a descreve.
+  const tipo: Tipo = r === null ? 'nao' : r.frequencia === 'semanal' ? 'semanal' : 'mensal';
+
+  const escolherTipo = (t: Tipo) => {
+    if (t === tipo) return;
+    if (t === 'nao') setR(null);
+    else if (t === 'semanal') setR({ frequencia: 'semanal', dias: [diaSugerido.daSemana] });
+    else setR({ frequencia: 'mensal', diaDoMes: diaSugerido.doMes });
+  };
 
   const alternarDia = (d: number) => {
+    // O último dia marcado não sai: para não repetir, é a aba NÃO.
+    if (dias.includes(d) && dias.length === 1) return;
     const novos = dias.includes(d) ? dias.filter((x) => x !== d) : [...dias, d].sort((a, b) => a - b);
-    setR(novos.length ? { frequencia: 'semanal', dias: novos } : null);
+    setR({ frequencia: 'semanal', dias: novos });
   };
   const passo = (diaDoMes: number, delta: number, rotulo: string, icone: 'mais' | 'menos') => (
     <Pressable
@@ -41,44 +62,47 @@ export function FolhaDeRepeticao({ atual, diaSugerido, aoCancelar, aoConfirmar }
   return (
     <FolhaInferior rotulo="REPETIÇÃO" aoCancelar={aoCancelar} aoConfirmar={() => aoConfirmar(r)}>
         <Text style={estilos.titulo}>{r ? textoDaRecorrencia(r) : 'NÃO REPETE'}</Text>
-        <View style={estilos.chips}>
-          <Chip rotulo="NÃO" selecionado={r === null} aoPressionar={() => setR(null)} />
-          <Chip
-            rotulo="SEMANAL"
-            selecionado={r?.frequencia === 'semanal'}
-            aoPressionar={() => {
-              if (r?.frequencia !== 'semanal') setR({ frequencia: 'semanal', dias: [diaSugerido.daSemana] });
-            }}
-          />
-          <Chip
-            rotulo="MENSAL"
-            selecionado={r?.frequencia === 'mensal'}
-            aoPressionar={() => {
-              if (r?.frequencia !== 'mensal') setR({ frequencia: 'mensal', diaDoMes: diaSugerido.doMes });
-            }}
-          />
+        <Alternador rotulo="Repetição" opcoes={TIPOS} valor={tipo} aoMudar={escolherTipo} cheio />
+        <View style={estilos.detalhe}>
+          {r?.frequencia === 'semanal' && (
+            <View style={estilos.dias}>
+              {DIAS.map((nome, d) => {
+                const marcado = dias.includes(d);
+                return (
+                  <Pressable
+                    key={nome}
+                    accessibilityRole="button"
+                    accessibilityLabel={DIAS_POR_EXTENSO[d]}
+                    accessibilityState={{ selected: marcado }}
+                    onPress={() => alternarDia(d)}
+                    style={[estilos.dia, marcado && { backgroundColor: destaque, borderColor: destaque }]}
+                  >
+                    <Text style={[estilos.diaRotulo, marcado && estilos.diaMarcado]}>{nome}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+          {r?.frequencia === 'mensal' && (
+            <View style={estilos.linha}>
+              {passo(r.diaDoMes, -1, 'Dia anterior', 'menos')}
+              <Text style={estilos.numero} accessibilityLabel={`Dia ${r.diaDoMes} do mês`}>{r.diaDoMes}</Text>
+              {passo(r.diaDoMes, 1, 'Próximo dia', 'mais')}
+            </View>
+          )}
         </View>
-        {r?.frequencia === 'semanal' && (
-          <View style={estilos.chips}>
-            {DIAS.map((nome, d) => (
-              <Chip key={nome} rotulo={nome} selecionado={dias.includes(d)} aoPressionar={() => alternarDia(d)} />
-            ))}
-          </View>
-        )}
-        {r?.frequencia === 'mensal' && (
-          <View style={estilos.linha}>
-            {passo(r.diaDoMes, -1, 'Dia anterior', 'menos')}
-            <Text style={estilos.numero} accessibilityLabel={`Dia ${r.diaDoMes} do mês`}>{r.diaDoMes}</Text>
-            {passo(r.diaDoMes, 1, 'Próximo dia', 'mais')}
-          </View>
-        )}
     </FolhaInferior>
   );
 }
 
 const estilos = StyleSheet.create({
   titulo: { fontFamily: fontes.texto, fontSize: 18, color: cores.creme },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  // Altura fixa: a folha não pula ao trocar entre NÃO, SEMANAL e MENSAL.
+  detalhe: { minHeight: 44, justifyContent: 'center' },
+  dias: { flexDirection: 'row', gap: 6 },
+  dia: { flex: 1, height: 44, borderRadius: 22, borderWidth: 1, borderColor: cores.bordaForte, alignItems: 'center', justifyContent: 'center' },
+  diaRotulo: { fontFamily: fontes.textoNegrito, fontSize: 10, letterSpacing: 0.5, color: cores.textoSecundario },
+  diaMarcado: { color: cores.creme },
   linha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   passo: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: cores.bordaForte, alignItems: 'center', justifyContent: 'center' },
   numero: { fontFamily: fontes.numero, fontSize: 26, color: cores.creme },
