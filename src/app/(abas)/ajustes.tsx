@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useReservaDaNavegacao } from '../../componentes/Navegacao';
 import { BotaoPrincipal } from '../../componentes/BotaoPrincipal';
 import { Interruptor } from '../../componentes/Interruptor';
 import { LinhaDeNumero } from '../../componentes/LinhaDeNumero';
@@ -27,6 +28,7 @@ const NUMEROS: { chave: AjusteNumerico; nome: string; unidade: string }[] = [
 
 export default function Ajustes() {
   const insets = useSafeAreaInsets();
+  const reserva = useReservaDaNavegacao();
   const { ajustes, mudar } = useAjustes();
   const cor = paletas.find((p) => p.id === ajustes.corDeDestaque)!;
 
@@ -42,7 +44,7 @@ export default function Ajustes() {
 
   return (
     <View style={estilos.tela}>
-      <ScrollView style={[estilos.tela, { marginTop: insets.top }]} contentContainerStyle={estilos.conteudo}>
+      <ScrollView style={[estilos.tela, { marginTop: insets.top }]} contentContainerStyle={[estilos.conteudo, { paddingBottom: 16 + reserva }]}>
         <Text style={estilos.titulo}>AJUSTES</Text>
 
         <Secao titulo="POMODORO">

@@ -3,6 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useReservaDaNavegacao } from '../../componentes/Navegacao';
 import { Alternador } from '../../componentes/Alternador';
 import { Balao, type AlvoDoBalao } from '../../componentes/Balao';
 import { Card, corDoTextoNoCard } from '../../componentes/Card';
@@ -32,6 +33,7 @@ const COMO_SE_CALCULA = [
 
 export default function Estatisticas() {
   const insets = useSafeAreaInsets();
+  const reserva = useReservaDaNavegacao();
   const { ajustes } = useAjustes();
   const dados = useEstatisticas();
   const [periodo, setPeriodo] = useState<Periodo>('semana');
@@ -80,7 +82,7 @@ export default function Estatisticas() {
 
   return (
     <View ref={tela} collapsable={false} style={estilos.tela}>
-      <ScrollView style={[estilos.tela, { marginTop: insets.top }]} contentContainerStyle={estilos.conteudo}>
+      <ScrollView style={[estilos.tela, { marginTop: insets.top }]} contentContainerStyle={[estilos.conteudo, { paddingBottom: 16 + reserva }]}>
         <View style={estilos.cabecalho}>
           <Text style={estilos.titulo}>ESTATÍSTICAS</Text>
           <Alternador rotulo="Período" opcoes={PERIODOS} valor={periodo} aoMudar={setPeriodo} />

@@ -119,7 +119,7 @@ export default function Resumo() {
           <Card estilo={estilos.indicador}>
             <Text style={estilos.rotulo}>SESSÕES</Text>
             <View style={estilos.valor}>
-              <Text style={estilos.numero}>{feitas}</Text>
+              <NumeroPixel valor={String(feitas)} tamanho={40} cor={cores.creme} />
               <Text style={estilos.rotulo}>DE {tarefa.estimativa}</Text>
             </View>
             <Text style={estilos.nota}>{textoDoQueFalta(feitas, tarefa.estimativa)}</Text>
@@ -191,7 +191,6 @@ const estilos = StyleSheet.create({
   grade: { flexDirection: 'row', gap: 10 },
   indicador: { flex: 1, gap: 8 },
   valor: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  numero: { fontFamily: fontes.numero, fontSize: 40, color: cores.creme },
   nota: { fontFamily: fontes.texto, fontSize: 11, color: cores.textoSecundario },
   hoje: { gap: 14 },
   linhaDeHoje: { flexDirection: 'row', justifyContent: 'space-between' },

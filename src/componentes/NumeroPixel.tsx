@@ -18,6 +18,13 @@ const SINAIS: Record<string, { colunas: number; pontos: [number, number][] }> = 
   ',': { colunas: 2, pontos: [[1, 0], [0, -1]] },
 };
 
+// O 0 da fonte sai com cantos pesados; este é desenhado na mesma grade (5 colunas × 7 linhas), com
+// os cantos tirados. Cada ponto é [coluna, linha], a linha 0 sendo a de baixo.
+const ZERO = ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'];
+const PONTOS_DO_ZERO: [number, number][] = ZERO.flatMap((linha, i) =>
+  [...linha].flatMap((c, coluna): [number, number][] => (c === '#' ? [[coluna, ZERO.length - 1 - i]] : [])),
+);
+
 interface Props {
   valor: string; // números com ":" ou ",", como "18:50" e "4,6"
   tamanho: number; // tamanho da fonte dos números
@@ -36,8 +43,9 @@ export function NumeroPixel({ valor, tamanho, cor, rotulo = valor, centrado = fa
       accessible
       accessibilityLabel={rotulo}
     >
-      {valor.split(/([:,])/).map((trecho, i) => {
-        const sinal = SINAIS[trecho];
+      {valor.split(/([:,0])/).map((trecho, i) => {
+        if (trecho === '') return null;
+        const sinal = trecho === '0' ? { colunas: 5, pontos: PONTOS_DO_ZERO } : SINAIS[trecho];
         if (!sinal) {
           return (
             <Text key={i} style={numero} allowFontScaling={false}>

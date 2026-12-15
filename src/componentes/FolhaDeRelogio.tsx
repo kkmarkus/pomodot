@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import {
   ANEIS, desvioNoGiro, destinoDoImpulso, DURACAO_DO_IMPULSO_MS, posicaoNoImpulso, quadroDoToque, valorCircular, type Anel,
 } from '../regras/relogio';
 import { cores } from '../tema/cores';
-import { fontes } from '../tema/tipografia';
 import { AneisDoRelogio } from './AneisDoRelogio';
 import { FolhaInferior } from './FolhaInferior';
+import { NumeroPixel } from './NumeroPixel';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -110,7 +110,7 @@ export function FolhaDeRelogio({ inicial, aoCancelar, aoConfirmar }: Props) {
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => andar(anel, e.nativeEvent.actionName === 'increment' ? 1 : -1)}
     >
-      <Text style={estilos.mostrador}>{pad(valor)}</Text>
+      <NumeroPixel valor={pad(valor)} tamanho={48} cor={cores.creme} />
     </View>
   );
 
@@ -118,7 +118,7 @@ export function FolhaDeRelogio({ inicial, aoCancelar, aoConfirmar }: Props) {
     <FolhaInferior rotulo="AVISAR ÀS" aoCancelar={aoCancelar}>
       <View style={estilos.linha}>
         {digitos('hora', h, 'Hora')}
-        <Text style={estilos.mostrador}>:</Text>
+        <NumeroPixel valor=":" tamanho={48} cor={cores.creme} />
         {digitos('minuto', m, 'Minuto')}
       </View>
       <View style={estilos.aneis}>
@@ -145,6 +145,5 @@ export function FolhaDeRelogio({ inicial, aoCancelar, aoConfirmar }: Props) {
 
 const estilos = StyleSheet.create({
   linha: { flexDirection: 'row', justifyContent: 'center', gap: 4 },
-  mostrador: { fontFamily: fontes.numero, fontSize: 48, color: cores.creme },
   aneis: { alignSelf: 'flex-end', marginRight: -16 }, // desfaz a margem da folha
 });

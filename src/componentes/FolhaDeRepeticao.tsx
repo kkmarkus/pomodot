@@ -9,6 +9,7 @@ import { useDestaque } from '../contexto/AjustesContexto';
 import { Alternador } from './Alternador';
 import { FolhaInferior } from './FolhaInferior';
 import { IconePixel } from './IconePixel';
+import { NumeroPixel } from './NumeroPixel';
 
 const DIAS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
 const DIAS_POR_EXTENSO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -86,7 +87,7 @@ export function FolhaDeRepeticao({ atual, diaSugerido, aoCancelar, aoConfirmar }
           {r?.frequencia === 'mensal' && (
             <View style={estilos.linha}>
               {passo(r.diaDoMes, -1, 'Dia anterior', 'menos')}
-              <Text style={estilos.numero} accessibilityLabel={`Dia ${r.diaDoMes} do mês`}>{r.diaDoMes}</Text>
+              <NumeroPixel valor={String(r.diaDoMes)} tamanho={26} cor={cores.creme} centrado rotulo={`Dia ${r.diaDoMes} do mês`} />
               {passo(r.diaDoMes, 1, 'Próximo dia', 'mais')}
             </View>
           )}
@@ -105,5 +106,4 @@ const estilos = StyleSheet.create({
   diaMarcado: { color: cores.creme },
   linha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   passo: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: cores.bordaForte, alignItems: 'center', justifyContent: 'center' },
-  numero: { fontFamily: fontes.numero, fontSize: 26, color: cores.creme },
 });

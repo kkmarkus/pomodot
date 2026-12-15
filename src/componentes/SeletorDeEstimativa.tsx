@@ -5,6 +5,7 @@ import { cores } from '../tema/cores';
 import { fontes } from '../tema/tipografia';
 import { CardDeCampo } from './CardDeCampo';
 import { IconePixel } from './IconePixel';
+import { NumeroPixel } from './NumeroPixel';
 import { useAjustes } from '../contexto/AjustesContexto';
 
 export function SeletorDeEstimativa({ valor, aoMudar }: { valor: number; aoMudar: (n: number) => void }) {
@@ -30,7 +31,7 @@ export function SeletorDeEstimativa({ valor, aoMudar }: { valor: number; aoMudar
       <View style={estilos.linha}>
         {passo(-1, 'Menos um pomodoro', 'menos')}
         <View style={estilos.centro} accessibilityLiveRegion="polite">
-          <Text style={estilos.numero} accessibilityLabel={`${valor} de ${ESTIMATIVA_MAXIMA} pomodoros`}>{valor}</Text>
+          <NumeroPixel valor={String(valor)} tamanho={26} cor={cores.creme} centrado rotulo={`${valor} de ${ESTIMATIVA_MAXIMA} pomodoros`} />
           <Text style={estilos.detalhe}>{valor ? `≈ ${minutosEstimados(valor, ajustes.focoMin)} MIN` : 'SÓ LEMBRETE'}</Text>
         </View>
         {passo(1, 'Mais um pomodoro', 'mais')}
@@ -44,6 +45,5 @@ const estilos = StyleSheet.create({
   passo: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: cores.bordaForte, alignItems: 'center', justifyContent: 'center' },
   desabilitado: { opacity: 0.35 },
   centro: { alignItems: 'center', gap: 2 },
-  numero: { fontFamily: fontes.numero, fontSize: 26, color: cores.creme },
   detalhe: { fontFamily: fontes.texto, fontSize: 10, color: cores.textoSecundario },
 });

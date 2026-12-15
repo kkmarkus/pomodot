@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useReservaDaNavegacao } from '../../componentes/Navegacao';
 import { CardDeAtraso } from '../../componentes/CardDeAtraso';
 import { CardDoPomodoro } from '../../componentes/CardDoPomodoro';
 import { Card, corDoTextoNoCard } from '../../componentes/Card';
@@ -21,6 +22,7 @@ const PISO_DA_ESCALA_SEG = 2 * 3600; // um dia curto não vira uma barra cheia
 
 export default function Inicio() {
   const insets = useSafeAreaInsets();
+  const reserva = useReservaDaNavegacao();
   const { ajustes } = useAjustes();
   const destaque = useDestaque();
   const { dados, dispensadas, dispensarAviso, iniciarPausa } = useInicio();
@@ -41,7 +43,7 @@ export default function Inicio() {
 
   return (
     <View style={estilos.tela}>
-      <ScrollView style={[estilos.tela, { marginTop: insets.top }]} contentContainerStyle={estilos.conteudo}>
+      <ScrollView style={[estilos.tela, { marginTop: insets.top }]} contentContainerStyle={[estilos.conteudo, { paddingBottom: 16 + reserva }]}>
         <View>
           <Text style={estilos.rotulo}>{data}</Text>
           <Text style={estilos.saudacao}>{saudacao}</Text>
@@ -69,7 +71,7 @@ export default function Inicio() {
           <Card estilo={estilos.indicador} rotulo={`Tarefas de hoje: ${feitas.feitas} de ${feitas.total} feitas; abrir a lista`} aoPressionar={() => router.navigate('/tarefas')}>
             <Text style={estilos.rotulo}>TAREFAS</Text>
             <View style={estilos.valor}>
-              <Text style={estilos.numero}>{feitas.feitas}</Text>
+              <NumeroPixel valor={String(feitas.feitas)} tamanho={44} cor={cores.creme} />
               <Text style={estilos.unidade}>/ {feitas.total}</Text>
             </View>
           </Card>
@@ -88,7 +90,7 @@ export default function Inicio() {
           <Card estilo={estilos.indicador}>
             <Text style={estilos.rotulo}>SEQUÊNCIA</Text>
             <View style={estilos.valor}>
-              <Text style={estilos.numero}>{sequencia}</Text>
+              <NumeroPixel valor={String(sequencia)} tamanho={44} cor={cores.creme} />
               <Text style={estilos.unidade}>{sequencia === 1 ? 'DIA' : 'DIAS'}</Text>
             </View>
           </Card>
@@ -143,7 +145,6 @@ const estilos = StyleSheet.create({
   grade: { flexDirection: 'row', gap: 10 },
   indicador: { flex: 1, height: 112, justifyContent: 'space-between' },
   valor: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  numero: { fontFamily: fontes.numero, fontSize: 44, color: cores.creme },
   unidade: { fontFamily: fontes.texto, fontSize: 12, color: cores.textoSecundario },
   mais: { alignSelf: 'flex-end', width: 28, height: 28, borderRadius: 14, backgroundColor: cores.textoSobreCreme, alignItems: 'center', justifyContent: 'center' },
   novaTarefa: { fontFamily: fontes.textoNegrito, fontSize: 16, lineHeight: 19, color: cores.textoSobreCreme },

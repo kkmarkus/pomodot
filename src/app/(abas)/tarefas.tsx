@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AvisoComDesfazer } from '../../componentes/AvisoComDesfazer';
 import { BotaoFlutuante } from '../../componentes/BotaoFlutuante';
+import { useReservaDaNavegacao } from '../../componentes/Navegacao';
 import { Card } from '../../componentes/Card';
 import { Chip } from '../../componentes/Chip';
 import { FolhaDeConfirmacao } from '../../componentes/FolhaDeConfirmacao';
@@ -30,6 +31,7 @@ interface Aviso {
 export default function Tarefas() {
   const { ajustes } = useAjustes();
   const insets = useSafeAreaInsets();
+  const reserva = useReservaDaNavegacao();
   const { dados, concluir, desfazerConclusao, reabrir, restaurar } = useListaDeTarefas();
   const { aoTocarNaFaixa, aoArrastarNaFaixa } = useTravarArrastoDasAbas();
   const [filtro, setFiltro] = useState<Filtro>('todas');
@@ -119,7 +121,7 @@ export default function Tarefas() {
         </ScrollView>
       </View>
 
-      <ScrollView style={estilos.rolagem} contentContainerStyle={[estilos.lista, { paddingBottom: 90 }]}>
+      <ScrollView style={estilos.rolagem} contentContainerStyle={[estilos.lista, { paddingBottom: 90 + reserva }]}>
         {secoes.map((s) =>
           s.tarefas.length === 0 ? null : s.chave === 'concluidas' ? (
             <SecaoDeConcluidas key={s.chave} tarefas={s.tarefas} agora={dados.agora} aberta semCabecalho aoAlternar={() => {}} aoReabrir={reabrir} />

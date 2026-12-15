@@ -135,7 +135,7 @@ export function AneisDoRelogio({ lado, posicao, desvio, aoTocar, aoPegar, aoArra
         onPress={aoConfirmar}
         style={[estilos.confirmar, { width: botao, height: botao, borderTopLeftRadius: botao }]}
       >
-        <IconePixel nome="tarefas" cor={cores.textoSobreCreme} ponto={5} />
+        <IconePixel nome="confirmar" cor={cores.textoSobreCreme} ponto={5} />
       </Pressable>
     </View>
   );

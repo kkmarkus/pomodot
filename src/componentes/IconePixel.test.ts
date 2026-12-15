@@ -8,18 +8,23 @@ describe('desenhos dos ícones de pontos', () => {
     expect(linhas.every((l) => /^[.#]+$/.test(l))).toBe(true);
   });
 
-  it.each(ICONES_DA_CAPSULA)('%s é uma grade 7x7, como os da navegação', (nome) => {
-    expect(DESENHOS[nome]).toHaveLength(7);
-    expect(DESENHOS[nome][0]).toHaveLength(7);
+  it.each(ICONES_DA_CAPSULA)('%s é uma grade 5x5, como os da navegação', (nome) => {
+    expect(DESENHOS[nome]).toHaveLength(5);
+    expect(DESENHOS[nome][0]).toHaveLength(5);
   });
 
-  it.each((Object.keys(DESENHOS) as NomeIcone[]).filter((n) => !ICONES_DA_CAPSULA.includes(n)))(
+  it.each((Object.keys(DESENHOS) as NomeIcone[]).filter((n) => !ICONES_DA_CAPSULA.includes(n) && n !== 'confirmar'))(
     '%s é um ícone de ação: 5 linhas e até 5 colunas',
     (nome) => {
       expect(DESENHOS[nome]).toHaveLength(5);
       expect(DESENHOS[nome][0].length).toBeLessThanOrEqual(5);
     },
   );
+
+  it('o visto do botão de confirmar mantém a grade 7x7 de antes', () => {
+    expect(DESENHOS.confirmar).toHaveLength(7);
+    expect(DESENHOS.confirmar[0]).toHaveLength(7);
+  });
 
   it('o play é um triângulo de bordas a 45°, com a borda esquerda reta e uma coluna vazia antes', () => {
     const play = DESENHOS.play;

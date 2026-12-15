@@ -2,15 +2,18 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-// Ícones em pontos: os da navegação em 7x7, o mesmo desenho dos widgets da demo; os de ação em
-// até 5x5. Todos com o ponto do mesmo tamanho (3), salvo o botão flutuante.
-export type NomeIcone = 'inicio' | 'tarefas' | 'estatisticas' | 'ajustes' | 'play' | 'mais' | 'menos' | 'fechar' | 'anterior' | 'proximo';
+// Ícones em pontos, todos em até 5x5: os da navegação (ponto 4) e os de ação (ponto 3).
+export type NomeIcone = 'inicio' | 'tarefas' | 'estatisticas' | 'ajustes' | 'confirmar' | 'play' | 'mais' | 'menos' | 'fechar' | 'anterior' | 'proximo';
 
 export const DESENHOS: Record<NomeIcone, string[]> = {
-  inicio: ['..###..', '.#...#.', '#.....#', '#..#..#', '#.....#', '.#...#.', '..###..'],
-  tarefas: ['.......', '......#', '.....#.', '#...#..', '.#.#...', '..#....', '.......'],
-  estatisticas: ['...#...', '...#...', '...#.#.', '.#.#.#.', '.#.#.#.', '.#.#.#.', '.#.#.#.'],
-  ajustes: ['....#..', '#######', '....#..', '.......', '..#....', '#######', '..#....'],
+  inicio: ['.###.', '#...#', '#.#.#', '#...#', '.###.'],
+  tarefas: ['.....', '....#', '...#.', '#.#..', '.#...'],
+  estatisticas: ['..#..', '..#..', '..#.#', '#.#.#', '#.#.#'],
+  // Ajustes: uma roda. Outras ideias que ficaram de fora: engrenagem ['.#.#.', '#####', '##.##', '#####', '.#.#.']
+  // e controles com vão ['##.##', '.....', '#.###', '.....', '###.#'].
+  ajustes: ['#.#.#', '.###.', '##.##', '.###.', '#.#.#'],
+  // O visto grande do botão de confirmar do relógio, em 7x7 e com ponto 5.
+  confirmar: ['.......', '......#', '.....#.', '#...#..', '.#.#...', '..#....', '.......'],
   // Triângulo de bordas a 45° (1-2-3-2-1), desenhado cheio (ver ICONES_SOLIDOS). A coluna vazia à
   // esquerda põe o centro do triângulo, e não o da caixa, no meio do botão.
   play: ['.#..', '.##.', '.###', '.##.', '.#..'],

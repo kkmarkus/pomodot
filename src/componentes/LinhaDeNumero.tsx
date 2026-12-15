@@ -5,6 +5,7 @@ import { LIMITES, somarPasso, type AjusteNumerico } from '../regras/ajustes';
 import { cores } from '../tema/cores';
 import { fontes } from '../tema/tipografia';
 import { IconePixel } from './IconePixel';
+import { NumeroPixel } from './NumeroPixel';
 
 interface Props {
   chave: AjusteNumerico;
@@ -53,17 +54,14 @@ export function LinhaDeNumero({ chave, nome, unidade, valor, aoMudar }: Props) {
       <View style={estilos.controle}>
         {botao(-1)}
         <View style={estilos.valor} accessible accessibilityLiveRegion="polite" accessibilityLabel={`${nome}: ${valor} ${unidade}`}>
-          <Animated.Text
-            style={[
-              estilos.numero,
-              {
-                opacity: desloca.interpolate({ inputRange: [0, 1], outputRange: [1, 0.2] }),
-                transform: [{ translateY: desloca.interpolate({ inputRange: [0, 1], outputRange: [0, sentido * 10] }) }],
-              },
-            ]}
+          <Animated.View
+            style={{
+              opacity: desloca.interpolate({ inputRange: [0, 1], outputRange: [1, 0.2] }),
+              transform: [{ translateY: desloca.interpolate({ inputRange: [0, 1], outputRange: [0, sentido * 10] }) }],
+            }}
           >
-            {valor}
-          </Animated.Text>
+            <NumeroPixel valor={String(valor)} tamanho={22} cor={cores.creme} />
+          </Animated.View>
           <Text style={estilos.unidade}>{unidade}</Text>
         </View>
         {botao(1)}
@@ -79,6 +77,5 @@ const estilos = StyleSheet.create({
   passo: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   parado: { opacity: 0.3 },
   valor: { width: 72, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 4, overflow: 'hidden' },
-  numero: { fontFamily: fontes.numero, fontSize: 22, color: cores.creme },
   unidade: { fontFamily: fontes.texto, fontSize: 10, color: cores.textoSecundario },
 });
