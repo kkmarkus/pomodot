@@ -73,6 +73,17 @@ export function proximoDiaDoMes(aPartirDe: Data, dia: number): Data | null {
   return null;
 }
 
+// Próximo dia `dia` do mês para recorrência mensal (hoje conta). Mês sem esse dia usa o último dia
+// dele: "todo dia 31" cai em 28/02, 29/02 nos bissextos, 30/04. Sempre acha uma data.
+export function proximoDiaDoMesOuUltimo(aPartirDe: Data, dia: number): Data {
+  for (let i = 0; i < 2; i++) {
+    const m = somarMeses({ ano: aPartirDe.ano, mes: aPartirDe.mes, dia: 1 }, i);
+    const d = Math.min(dia, diasNoMes(m.ano, m.mes));
+    if (i > 0 || d >= aPartirDe.dia) return { ano: m.ano, mes: m.mes, dia: d };
+  }
+  throw new Error('inalcançável: o mês seguinte sempre tem um dia candidato');
+}
+
 // Próxima vez que dia/mes acontece (hoje conta). Procura até 8 anos à frente
 // para achar o próximo 29/02; devolve null se a data nunca existe (31/04).
 export function proximaDataAnual(dia: number, mes: number, hoje: Data): Data | null {

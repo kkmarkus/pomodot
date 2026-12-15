@@ -1,6 +1,6 @@
 import {
   comparar, dataLocalDe, deIso, diaDaSemana, diasNoMes, ehValida, enesimoDiaDaSemana, formatarDia, gradeDoMes, paraIso, proximaDataAnual,
-  proximoDiaDaSemana, proximoDiaDoMes, somarDias, somarMeses,
+  proximoDiaDaSemana, proximoDiaDoMes, proximoDiaDoMesOuUltimo, somarDias, somarMeses,
 } from './datas';
 
 describe('datas', () => {
@@ -51,6 +51,15 @@ describe('datas', () => {
     expect(proximoDiaDoMes({ ano: 2026, mes: 4, dia: 10 }, 31)).toEqual({ ano: 2026, mes: 5, dia: 31 });
     expect(proximoDiaDoMes({ ano: 2026, mes: 8, dia: 11 }, 11)).toEqual({ ano: 2026, mes: 8, dia: 11 });
     expect(proximoDiaDoMes({ ano: 2026, mes: 8, dia: 11 }, 5)).toEqual({ ano: 2026, mes: 9, dia: 5 });
+  });
+
+  it('proximoDiaDoMesOuUltimo usa o último dia do mês quando o dia não existe', () => {
+    expect(proximoDiaDoMesOuUltimo({ ano: 2026, mes: 4, dia: 10 }, 31)).toEqual({ ano: 2026, mes: 4, dia: 30 });
+    expect(proximoDiaDoMesOuUltimo({ ano: 2027, mes: 2, dia: 1 }, 30)).toEqual({ ano: 2027, mes: 2, dia: 28 });
+    expect(proximoDiaDoMesOuUltimo({ ano: 2028, mes: 2, dia: 1 }, 31)).toEqual({ ano: 2028, mes: 2, dia: 29 });
+    expect(proximoDiaDoMesOuUltimo({ ano: 2026, mes: 4, dia: 30 }, 31)).toEqual({ ano: 2026, mes: 4, dia: 30 }); // hoje conta
+    expect(proximoDiaDoMesOuUltimo({ ano: 2026, mes: 12, dia: 31 }, 15)).toEqual({ ano: 2027, mes: 1, dia: 15 }); // vira o ano
+    expect(proximoDiaDoMesOuUltimo({ ano: 2026, mes: 8, dia: 11 }, 5)).toEqual({ ano: 2026, mes: 9, dia: 5 });
   });
 
   it('proximaDataAnual rola o ano, acha o 29/02 e rejeita dia que nunca existe', () => {

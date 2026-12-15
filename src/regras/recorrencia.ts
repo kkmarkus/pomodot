@@ -1,4 +1,4 @@
-import { comparar, enesimoDiaDaSemana, proximoDiaDaSemana, proximoDiaDoMes, somarMeses, type Data } from '../utils/datas';
+import { comparar, enesimoDiaDaSemana, proximoDiaDaSemana, proximoDiaDoMesOuUltimo, somarMeses, type Data } from '../utils/datas';
 
 // dias: 0 = domingo ... 6 = sábado, igual ao getDay() do JavaScript.
 export type Recorrencia =
@@ -48,7 +48,7 @@ export function proximaOcorrencia(recorrencia: Recorrencia, aPartirDe: Data): Da
     }
     throw new Error('Recorrência sem próxima ocorrência');
   }
-  const data = proximoDiaDoMes(aPartirDe, recorrencia.diaDoMes);
-  if (!data) throw new Error(`Dia do mês inválido: ${recorrencia.diaDoMes}`);
-  return data;
+  if (!(recorrencia.diaDoMes >= 1 && recorrencia.diaDoMes <= 31)) throw new Error(`Dia do mês inválido: ${recorrencia.diaDoMes}`);
+  // Dia 29, 30 ou 31 em mês mais curto vira o último dia do mês, em vez de pular o mês.
+  return proximoDiaDoMesOuUltimo(aPartirDe, recorrencia.diaDoMes);
 }

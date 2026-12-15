@@ -144,6 +144,8 @@ export function FolhaDeRelogio({ inicial, aoCancelar, aoConfirmar }: Props) {
 }
 
 const estilos = StyleSheet.create({
-  linha: { flexDirection: 'row', justifyContent: 'center', gap: 4 },
+  // Pela linha de base: horas e minutos são NumeroPixel separados, e os 0 e os ":" desenhados na grade
+  // (View) ficariam acima dos números da fonte (Text) se a linha só alinhasse pelo topo.
+  linha: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 4 },
   aneis: { alignSelf: 'flex-end', marginRight: -16 }, // desfaz a margem da folha
 });
