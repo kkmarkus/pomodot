@@ -58,7 +58,7 @@ export function LinhaDeTarefa({ tarefa, feitas, hoje, estaAtrasada, emFoco, aoCo
       ) : (
         <>
           <PontosDeProgresso estimativa={tarefa.estimativa} feitas={feitas} />
-          <Pressable accessibilityRole="button" accessibilityLabel={`Iniciar foco em ${tarefa.titulo}`} onPress={aoIniciarFoco} style={estilos.alvo}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Iniciar foco em ${tarefa.titulo}`} onPress={aoIniciarFoco} style={estilos.alvoDoPlay}>
             <IconePixel nome="play" cor={cores.creme} ponto={3} />
           </Pressable>
         </>
@@ -80,6 +80,8 @@ const estilos = StyleSheet.create({
     borderRadius: 20,
   },
   alvo: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  // O ▶ fica alinhado ao círculo da esquerda: a mesma distância da borda do card.
+  alvoDoPlay: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -4 },
   circulo: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: cores.anel },
   texto: { flex: 1, minHeight: 44, justifyContent: 'center' },
   titulo: { fontFamily: fontes.texto, fontSize: 14, lineHeight: 18, color: cores.creme },
@@ -88,5 +90,5 @@ const estilos = StyleSheet.create({
   textoDoPrazo: { fontFamily: fontes.texto, fontSize: 11, color: cores.textoSecundario },
   selo: { backgroundColor: cores.creme, borderRadius: 4, paddingVertical: 2, paddingHorizontal: 5 },
   textoDoSelo: { fontFamily: fontes.textoNegrito, fontSize: 9, color: cores.textoSobreCreme },
-  lembrete: { fontFamily: fontes.texto, fontSize: 9, letterSpacing: 1.5, color: cores.textoSecundario, paddingRight: 14 },
+  lembrete: { fontFamily: fontes.texto, fontSize: 9, letterSpacing: 1.5, color: cores.textoSecundario, paddingRight: 12 },
 });

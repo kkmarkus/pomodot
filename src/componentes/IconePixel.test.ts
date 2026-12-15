@@ -8,8 +8,9 @@ describe('desenhos dos ícones de pontos', () => {
     expect(linhas.every((l) => /^[.#]+$/.test(l))).toBe(true);
   });
 
-  it.each(ICONES_DA_CAPSULA)('%s é uma grade 5x5, como os da navegação', (nome) => {
-    expect(DESENHOS[nome]).toHaveLength(5);
+  it.each(ICONES_DA_CAPSULA)('%s cabe numa grade de até 5x5, com 5 colunas, como os da navegação', (nome) => {
+    expect(DESENHOS[nome].length).toBeGreaterThanOrEqual(4);
+    expect(DESENHOS[nome].length).toBeLessThanOrEqual(5);
     expect(DESENHOS[nome][0]).toHaveLength(5);
   });
 

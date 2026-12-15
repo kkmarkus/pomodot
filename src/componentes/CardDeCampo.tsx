@@ -39,7 +39,7 @@ export function CardDeCampo({ rotulo, vazio = false, largo = false, estilo, chil
 }
 
 const estilos = StyleSheet.create({
-  card: { gap: 8, paddingVertical: 12, paddingHorizontal: 14 },
+  card: { gap: 8, paddingVertical: 12, paddingHorizontal: 16 },
   largo: { width: '100%' },
   meio: { flexBasis: '45%', flexGrow: 1 },
   preenche: { flexGrow: 1 },

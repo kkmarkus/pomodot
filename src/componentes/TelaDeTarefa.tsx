@@ -1,10 +1,11 @@
 import { useEffect, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { router } from 'expo-router';
-import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cores } from '../tema/cores';
-import { fontes } from '../tema/tipografia';
+import { espaco } from '../tema/espaco';
+import { CabecalhoDeTela } from './CabecalhoDeTela';
 import { IconePixel } from './IconePixel';
 
 // Moldura das telas Nova e Editar tarefa: cabeçalho, rolagem e rodapé preso acima do teclado.
@@ -32,11 +33,15 @@ export function TelaDeTarefa({ titulo, rodape, children, refDaRolagem }: Props) 
   return (
     // No Android em tela cheia a janela não encolhe com o teclado; o padding é nosso.
     <KeyboardAvoidingView behavior="padding" style={estilos.tela}>
-      <View style={[estilos.cabecalho, { paddingTop: insets.top + 12 }]}>
-        <Text style={estilos.titulo}>{titulo}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={() => router.back()} style={estilos.fechar}>
-          <IconePixel nome="fechar" cor={cores.creme} />
-        </Pressable>
+      <View style={[estilos.cabecalho, { paddingTop: insets.top }]}>
+        <CabecalhoDeTela
+          titulo={titulo}
+          direita={
+            <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={() => router.back()} style={estilos.fechar}>
+              <IconePixel nome="fechar" cor={cores.creme} />
+            </Pressable>
+          }
+        />
       </View>
       <ScrollView ref={refDaRolagem} style={estilos.rolagem} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">
         {children}
@@ -48,10 +53,10 @@ export function TelaDeTarefa({ titulo, rodape, children, refDaRolagem }: Props) 
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  cabecalho: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingBottom: 8 },
-  titulo: { fontFamily: fontes.textoNegrito, fontSize: 18, letterSpacing: 1, color: cores.creme },
-  fechar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  cabecalho: { paddingHorizontal: espaco.tela, paddingBottom: espaco.baixoDoCabecalho },
+  // O X tem 19 dp de desenho no meio de uma área de 44: a margem negativa leva o desenho à margem de 16.
+  fechar: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -12 },
   rolagem: { flex: 1 },
-  conteudo: { paddingHorizontal: 16, paddingBottom: 12, gap: 12 },
-  rodape: { paddingHorizontal: 16, paddingTop: 12, gap: 8 },
+  conteudo: { paddingHorizontal: espaco.tela, paddingBottom: 12, gap: espaco.entreCards },
+  rodape: { paddingHorizontal: espaco.tela, paddingTop: 12, gap: 8 },
 });

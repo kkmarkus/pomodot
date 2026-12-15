@@ -38,7 +38,8 @@ export function Interruptor({ rotulo, ligado, aoMudar }: Props) {
 }
 
 const estilos = StyleSheet.create({
-  area: { width: 52, height: 44, alignItems: 'center', justifyContent: 'center' },
+  // A área de toque (52 dp) passa 4 dp da margem do card: o desenho fica alinhado às outras ações da linha.
+  area: { width: 52, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -4 },
   trilho: { width: 44, height: 26, borderRadius: 13, padding: 3, backgroundColor: cores.pontoVazio },
   bolinha: { width: 20, height: 20, borderRadius: 10, backgroundColor: cores.decorativo },
   bolinhaLigada: { backgroundColor: cores.creme },

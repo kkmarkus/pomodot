@@ -33,8 +33,9 @@ export function gradeDoDial(): readonly PontoDoDial[] {
 
 export const limitarFracao = (fracao: number): number => (Number.isFinite(fracao) ? Math.min(1, Math.max(0, fracao)) : 0);
 
-// `fracao` é a parte que ainda resta (1 = tempo cheio). O dial se apaga no sentido horário
-// a partir do topo; o ponto do centro só apaga quando o tempo acaba.
+// `fracao` é a parte que ainda resta (1 = tempo cheio). Fica aceso o arco que vai do topo, no sentido
+// horário, até `fracao` de volta; o que se apaga é o fim dele, que recua pelo lado esquerdo do topo
+// (a mesma regra da demo). O ponto do centro só apaga quando o tempo acaba.
 export function pontoAceso(ponto: PontoDoDial, fracao: number): boolean {
   const f = limitarFracao(fracao);
   if (ponto.dx === 0 && ponto.dy === 0) return f > 0;

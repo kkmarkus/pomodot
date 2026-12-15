@@ -105,7 +105,7 @@ export function AneisDoRelogio({ lado, posicao, desvio, aoTocar, aoPegar, aoArra
   const marcador = (rotulo: string, raio: number) => {
     const p = pontoNoAnel(ANGULO_DO_MARCADOR, raio * lado, lado);
     return (
-      <View style={[estilos.marcador, { backgroundColor: destaque, left: p.x - 20, top: p.y - 13 }]}>
+      <View style={[estilos.marcador, { backgroundColor: destaque, left: p.x - 22, top: p.y - 13 }]}>
         <Text style={estilos.textoDoMarcador}>{rotulo}</Text>
       </View>
     );
@@ -145,10 +145,10 @@ const estilos = StyleSheet.create({
   casa: { position: 'absolute', width: CASA_DO_NUMERO, height: CASA_DO_NUMERO, borderRadius: CASA_DO_NUMERO / 2, alignItems: 'center', justifyContent: 'center' },
   numero: { fontFamily: fontes.texto, fontSize: 17, color: cores.creme },
   marcador: {
-    position: 'absolute', width: 40, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center',
+    position: 'absolute', width: 44, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center',
     transform: [{ rotate: '-45deg' }],
   },
-  textoDoMarcador: { fontFamily: fontes.textoNegrito, fontSize: 11, color: cores.creme },
+  textoDoMarcador: { fontFamily: fontes.textoNegrito, fontSize: 12, letterSpacing: 1, color: cores.creme },
   confirmar: {
     position: 'absolute', right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center',
     paddingTop: 12, paddingLeft: 12, backgroundColor: cores.creme,

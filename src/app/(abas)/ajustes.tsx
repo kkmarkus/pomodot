@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReservaDaNavegacao } from '../../componentes/Navegacao';
 import { BotaoPrincipal } from '../../componentes/BotaoPrincipal';
+import { CabecalhoDeTela } from '../../componentes/CabecalhoDeTela';
+import { DegradeDaNavegacao } from '../../componentes/Degrades';
 import { Interruptor } from '../../componentes/Interruptor';
 import { LinhaDeNumero } from '../../componentes/LinhaDeNumero';
 import { SecaoDeBackup } from '../../componentes/SecaoDeBackup';
@@ -15,6 +17,7 @@ import { useBanco } from '../../contexto/BancoContexto';
 import { apagarTudo, criarExemplos } from '../../provisorio/exemplos';
 import type { AjusteDeLigar, AjusteNumerico } from '../../regras/ajustes';
 import { cores } from '../../tema/cores';
+import { espaco } from '../../tema/espaco';
 import { paletas } from '../../tema/paletas';
 import { fontes } from '../../tema/tipografia';
 
@@ -45,7 +48,7 @@ export default function Ajustes() {
   return (
     <View style={estilos.tela}>
       <ScrollView style={[estilos.tela, { marginTop: insets.top }]} contentContainerStyle={[estilos.conteudo, { paddingBottom: 16 + reserva }]}>
-        <Text style={estilos.titulo}>AJUSTES</Text>
+        <CabecalhoDeTela titulo="AJUSTES" estilo={estilos.cabecalho} />
 
         <Secao titulo="POMODORO">
           {NUMEROS.map((n) => (
@@ -53,7 +56,7 @@ export default function Ajustes() {
           ))}
         </Secao>
 
-        <Secao titulo="CICLO">{chave('pausaAutomatica', 'Pausa automática', 'Começa a pausa assim que o foco termina.')}</Secao>
+        <Secao titulo="CICLO">{chave('pausaAutomatica', 'Pausa automática', 'Começa a pausa assim que o foco\u00A0termina.')}</Secao>
 
         <Secao titulo="STANDBY">{chave('standby', 'Modo standby', 'Liga ao deitar o celular em paisagem com um pomodoro ativo.')}</Secao>
 
@@ -86,6 +89,7 @@ export default function Ajustes() {
 
         {__DEV__ && <BotoesDeTeste />}
       </ScrollView>
+      <DegradeDaNavegacao />
     </View>
   );
 }
@@ -125,8 +129,9 @@ function BotoesDeTeste() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16, gap: 16 },
-  titulo: { fontFamily: fontes.textoNegrito, fontSize: 18, letterSpacing: 1, color: cores.creme },
+  conteudo: { paddingHorizontal: espaco.tela, paddingTop: 0, paddingBottom: 16, gap: espaco.entreSecoes },
+  // 8 dp sob a linha do título: o gap entre seções (16) é maior, então a diferença sai com margem negativa.
+  cabecalho: { marginBottom: espaco.baixoDoCabecalho - espaco.entreSecoes },
   secao: { gap: 8 },
   rotulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
   caixa: { borderRadius: 20, borderWidth: 1, borderColor: cores.borda, backgroundColor: cores.card, paddingVertical: 4 },

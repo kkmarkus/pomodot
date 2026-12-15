@@ -28,7 +28,7 @@ describe('gradeDoDial', () => {
   });
 });
 
-describe('pontoAceso: o dial se apaga no sentido horário a partir do topo', () => {
+describe('pontoAceso: o arco aceso vai do topo, no sentido horário, e recua pelo lado esquerdo', () => {
   const acesos = (fracao: number) => gradeDoDial().filter((p) => pontoAceso(p, fracao));
 
   it('fração 0: tudo apagado (inclusive o centro); fração 1: tudo aceso', () => {

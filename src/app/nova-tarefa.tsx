@@ -203,7 +203,7 @@ const estilos = StyleSheet.create({
   cardDoCampo: { gap: 8 },
   rotulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
   campo: { minHeight: 112, padding: 0, paddingBottom: 32, textAlignVertical: 'top', fontFamily: fontes.texto, fontSize: 18, lineHeight: 27, color: cores.creme },
-  pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, minHeight: 26 },
   pilula: {
     overflow: 'hidden', borderRadius: 13, paddingHorizontal: 10, paddingVertical: 5,
     fontFamily: fontes.textoNegrito, fontSize: 10, color: cores.creme,

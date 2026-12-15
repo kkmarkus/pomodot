@@ -56,12 +56,12 @@ export function TelaDeStandby({ titulo, fase, restanteSeg, duracaoSeg, pausada, 
           <View style={estilos.textos} pointerEvents="box-none">
             <Text style={estilos.rotulo}>TAREFA ATUAL</Text>
             <Text style={estilos.titulo} numberOfLines={3}>{titulo}</Text>
-            <Text style={[estilos.rotulo, estilos.fase]}>{fase}</Text>
+            <Text style={[estilos.rotulo, estilos.fase]}>{pausada ? `${fase} · PAUSADO` : fase}</Text>
             {chamada ?? (
               <View style={estilos.tempo}>
                 <NumeroPixel
                   valor={formatarTempo(restanteSeg)}
-                  tamanho={40}
+                  tamanho={56}
                   cor={pausada ? cores.decorativo : destaque}
                   rotulo={`${formatarTempo(restanteSeg)}${pausada ? ', pausado' : ''}`}
                 />
@@ -81,8 +81,9 @@ export function TelaDeStandby({ titulo, fase, restanteSeg, duracaoSeg, pausada, 
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 48 },
-  textos: { flex: 1, gap: 6 },
+  // O par dial + texto fica no meio da tela, em vez de colado à esquerda.
+  conteudo: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 56 },
+  textos: { flexShrink: 1, maxWidth: 360, gap: 6 },
   rotulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
   titulo: { fontFamily: fontes.texto, fontSize: 26, lineHeight: 34, color: cores.textoClaro },
   fase: { marginTop: 18 },

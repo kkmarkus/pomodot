@@ -71,7 +71,7 @@ export function LinhaDeNumero({ chave, nome, unidade, valor, aoMudar }: Props) {
 }
 
 const estilos = StyleSheet.create({
-  linha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 56, paddingLeft: 16, paddingRight: 8 },
+  linha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 56, paddingLeft: 16, paddingRight: 4 },
   nome: { flex: 1, fontFamily: fontes.texto, fontSize: 13, color: cores.creme },
   controle: { flexDirection: 'row', alignItems: 'center' },
   passo: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

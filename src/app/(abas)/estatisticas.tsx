@@ -5,8 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReservaDaNavegacao } from '../../componentes/Navegacao';
 import { Alternador } from '../../componentes/Alternador';
+import { CabecalhoDeTela } from '../../componentes/CabecalhoDeTela';
 import { Balao, type AlvoDoBalao } from '../../componentes/Balao';
 import { Card, corDoTextoNoCard } from '../../componentes/Card';
+import { DegradeDaNavegacao } from '../../componentes/Degrades';
 import { CardSemDados } from '../../componentes/CardSemDados';
 import { MapaDeFoco } from '../../componentes/MapaDeFoco';
 import { NumeroPixel } from '../../componentes/NumeroPixel';
@@ -15,6 +17,7 @@ import { montarEstatisticas, textoDaComparacao, type Periodo } from '../../regra
 import { emHoras } from '../../regras/inicio';
 import { tarefasParaFoco } from '../../regras/tarefas';
 import { cores } from '../../tema/cores';
+import { espaco } from '../../tema/espaco';
 import { coresDasAtividades } from '../../tema/paletas';
 import { fontes } from '../../tema/tipografia';
 import { useAjustes } from '../../contexto/AjustesContexto';
@@ -61,10 +64,8 @@ export default function Estatisticas() {
     const rodando = dados.sessoes.some((s) => s.estado === 'ativa');
     const temTarefa = tarefasParaFoco(dados.tarefas.filter((t) => t.excluidaEm === null), dados.agora).length > 0;
     return (
-      <View style={[estilos.tela, estilos.conteudo, { paddingTop: insets.top + 20 }]}>
-        <View style={estilos.cabecalho}>
-          <Text style={estilos.titulo}>ESTATÍSTICAS</Text>
-        </View>
+      <View style={[estilos.tela, estilos.conteudo, { paddingTop: insets.top }]}>
+        <CabecalhoDeTela titulo="ESTATÍSTICAS" estilo={estilos.cabecalho} />
         <CardSemDados
           semanas={e.mapa}
           rotuloDoBotao={rodando ? 'ABRIR FOCO' : temTarefa ? 'INICIAR FOCO' : 'CRIAR TAREFA'}
@@ -83,15 +84,16 @@ export default function Estatisticas() {
   return (
     <View ref={tela} collapsable={false} style={estilos.tela}>
       <ScrollView style={[estilos.tela, { marginTop: insets.top }]} contentContainerStyle={[estilos.conteudo, { paddingBottom: 16 + reserva }]}>
-        <View style={estilos.cabecalho}>
-          <Text style={estilos.titulo}>ESTATÍSTICAS</Text>
-          <Alternador rotulo="Período" opcoes={PERIODOS} valor={periodo} aoMudar={setPeriodo} />
-        </View>
+        <CabecalhoDeTela
+          titulo="ESTATÍSTICAS"
+          estilo={estilos.cabecalho}
+          direita={<Alternador rotulo="Período" opcoes={PERIODOS} valor={periodo} aoMudar={setPeriodo} compacto />}
+        />
 
         <Card variante="destaque" estilo={estilos.bloco}>
           <Text style={[estilos.rotulo, { color: corDoTextoNoCard.destaque }]}>FOCO {textos.no}</Text>
           <View style={estilos.valor}>
-            <NumeroPixel valor={emHoras(e.focoSeg)} tamanho={44} cor={corDoTextoNoCard.destaque} />
+            <NumeroPixel valor={emHoras(e.focoSeg)} tamanho={44} cor={corDoTextoNoCard.destaque} semDescendente />
             <Text style={[estilos.unidade, { color: corDoTextoNoCard.destaque }]}>/ {e.metaSeg / 3600}H</Text>
           </View>
           <View style={estilos.comparacao} accessible accessibilityLabel={comparacao.porExtenso}>
@@ -122,7 +124,7 @@ export default function Estatisticas() {
               </View>
               {e.estimativas ? (
                 <View style={estilos.valor}>
-                  <NumeroPixel valor={String(e.estimativas.porcento)} tamanho={40} cor={cores.creme} />
+                  <NumeroPixel valor={String(e.estimativas.porcento)} tamanho={40} cor={cores.creme} semDescendente />
                   <Text style={estilos.unidade}>% CERTAS</Text>
                 </View>
               ) : (
@@ -158,6 +160,7 @@ export default function Estatisticas() {
           ))}
         </Card>
       </ScrollView>
+      <DegradeDaNavegacao />
       {balao && (
         // A seta aponta para o "?", no canto do card da direita.
         <Balao
@@ -175,9 +178,9 @@ export default function Estatisticas() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16, gap: 12 },
-  cabecalho: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
-  titulo: { fontFamily: fontes.textoNegrito, fontSize: 18, letterSpacing: 1, color: cores.creme },
+  conteudo: { paddingHorizontal: espaco.tela, paddingTop: 0, paddingBottom: 16, gap: espaco.entreCards },
+  // 8 dp sob a linha do título: o gap do conteúdo (12) é maior, então a diferença sai com margem negativa.
+  cabecalho: { marginBottom: espaco.baixoDoCabecalho - espaco.entreCards },
   comparacao: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   etiqueta: { overflow: 'hidden', borderRadius: 11, borderWidth: 1, borderColor: cores.creme, paddingHorizontal: 8, paddingVertical: 2, fontFamily: fontes.textoNegrito, fontSize: 11 },
   etiquetaAMais: { backgroundColor: cores.creme, color: cores.textoSobreCreme },
@@ -192,7 +195,7 @@ const estilos = StyleSheet.create({
   grade: { flexDirection: 'row', gap: 10 },
   indicador: { height: 100, justifyContent: 'space-between' },
   coluna: { flex: 1 },
-  ajuda: { position: 'absolute', top: 10, right: 10, width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
+  ajuda: { position: 'absolute', top: 10, right: 6, width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
   interrogacao: { fontFamily: fontes.texto, fontSize: 13, color: cores.textoSecundario },
   semDados: { fontFamily: fontes.texto, fontSize: 14, color: cores.textoSecundario, marginBottom: 8 },
   cabecalhoDoCard: { flexDirection: 'row', justifyContent: 'space-between' },

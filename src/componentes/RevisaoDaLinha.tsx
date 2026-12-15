@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { DadosTarefa } from '../dados/tarefasRepositorio';
 import { horaSemDia, mostrarChips } from '../regras/novaTarefa';
+import { espaco } from '../tema/espaco';
 import type { TarefaInterpretada } from '../regras/parser';
 import type { Mudanca } from '../regras/textoDaTarefa';
 import { CamposDaTarefa } from './CamposDaTarefa';
@@ -34,5 +35,5 @@ export function RevisaoDaLinha({ lida, rascunho, agora, aoMudar, aoEstimar }: Pr
 }
 
 const estilos = StyleSheet.create({
-  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', rowGap: espaco.entreCards, columnGap: espaco.entreColunas },
 });

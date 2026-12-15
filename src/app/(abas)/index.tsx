@@ -5,7 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReservaDaNavegacao } from '../../componentes/Navegacao';
 import { CardDeAtraso } from '../../componentes/CardDeAtraso';
 import { CardDoPomodoro } from '../../componentes/CardDoPomodoro';
+import { CabecalhoDeTela } from '../../componentes/CabecalhoDeTela';
 import { Card, corDoTextoNoCard } from '../../componentes/Card';
+import { DegradeDaNavegacao } from '../../componentes/Degrades';
 import { IconePixel } from '../../componentes/IconePixel';
 import { NumeroPixel } from '../../componentes/NumeroPixel';
 import { useInicio } from '../../hooks/useInicio';
@@ -13,6 +15,7 @@ import { useTravarArrastoDasAbas } from '../../hooks/useTravarArrastoDasAbas';
 import { avisoDeAtrasadas, avisoFoiDispensado, cabecalho, emHoras, semanaDeFoco, sequenciaDeDias } from '../../regras/inicio';
 import { contagemDeHoje, descricaoDoPrazo, tarefasParaFoco } from '../../regras/tarefas';
 import { cores } from '../../tema/cores';
+import { espaco } from '../../tema/espaco';
 import { fontes } from '../../tema/tipografia';
 import { hojeDe } from '../../utils/datas';
 import { useAjustes, useDestaque } from '../../contexto/AjustesContexto';
@@ -44,10 +47,7 @@ export default function Inicio() {
   return (
     <View style={estilos.tela}>
       <ScrollView style={[estilos.tela, { marginTop: insets.top }]} contentContainerStyle={[estilos.conteudo, { paddingBottom: 16 + reserva }]}>
-        <View>
-          <Text style={estilos.rotulo}>{data}</Text>
-          <Text style={estilos.saudacao}>{saudacao}</Text>
-        </View>
+        <CabecalhoDeTela titulo={saudacao} estilo={estilos.cabecalho} direita={<Text style={estilos.rotulo}>{data}</Text>} />
 
         {mostrarAviso && (
           <CardDeAtraso
@@ -64,14 +64,14 @@ export default function Inicio() {
           <Card variante="destaque" estilo={estilos.indicador} rotulo={`Foco de hoje: ${emHoras(focoHoje)} de ${ajustes.metaHorasDia} horas; abrir estatísticas`} aoPressionar={() => router.navigate('/estatisticas')}>
             <Text style={[estilos.rotulo, { color: corDoTextoNoCard.destaque }]}>FOCO HOJE</Text>
             <View style={estilos.valor}>
-              <NumeroPixel valor={emHoras(focoHoje)} tamanho={44} cor={corDoTextoNoCard.destaque} />
+              <NumeroPixel valor={emHoras(focoHoje)} tamanho={44} cor={corDoTextoNoCard.destaque} semDescendente />
               <Text style={[estilos.unidade, { color: corDoTextoNoCard.destaque }]}>/ {ajustes.metaHorasDia}H</Text>
             </View>
           </Card>
           <Card estilo={estilos.indicador} rotulo={`Tarefas de hoje: ${feitas.feitas} de ${feitas.total} feitas; abrir a lista`} aoPressionar={() => router.navigate('/tarefas')}>
             <Text style={estilos.rotulo}>TAREFAS</Text>
             <View style={estilos.valor}>
-              <NumeroPixel valor={String(feitas.feitas)} tamanho={44} cor={cores.creme} />
+              <NumeroPixel valor={String(feitas.feitas)} tamanho={44} cor={cores.creme} semDescendente />
               <Text style={estilos.unidade}>/ {feitas.total}</Text>
             </View>
           </Card>
@@ -90,7 +90,7 @@ export default function Inicio() {
           <Card estilo={estilos.indicador}>
             <Text style={estilos.rotulo}>SEQUÊNCIA</Text>
             <View style={estilos.valor}>
-              <NumeroPixel valor={String(sequencia)} tamanho={44} cor={cores.creme} />
+              <NumeroPixel valor={String(sequencia)} tamanho={44} cor={cores.creme} semDescendente />
               <Text style={estilos.unidade}>{sequencia === 1 ? 'DIA' : 'DIAS'}</Text>
             </View>
           </Card>
@@ -106,7 +106,7 @@ export default function Inicio() {
           <View style={estilos.totalDaSemana}>
             <Text style={estilos.rotulo}>ESTA SEMANA</Text>
             <View style={estilos.total}>
-              <NumeroPixel valor={emHoras(semana.reduce((total, d) => total + d.segundos, 0))} tamanho={40} cor={cores.creme} />
+              <NumeroPixel valor={emHoras(semana.reduce((total, d) => total + d.segundos, 0))} tamanho={40} cor={cores.creme} semDescendente />
               <Text style={estilos.unidade}>/ {ajustes.metaHorasDia * 5}H</Text>
             </View>
           </View>
@@ -133,15 +133,17 @@ export default function Inicio() {
           </Pressable>
         )}
       </ScrollView>
+      <DegradeDaNavegacao />
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16, gap: 12 },
+  conteudo: { paddingHorizontal: espaco.tela, paddingTop: 0, paddingBottom: 16, gap: espaco.entreCards },
+  // 8 dp sob a linha do título: o gap do conteúdo (12) é maior, então a diferença sai com margem negativa.
+  cabecalho: { marginBottom: espaco.baixoDoCabecalho - espaco.entreCards },
   rotulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
-  saudacao: { fontFamily: fontes.textoNegrito, fontSize: 18, letterSpacing: 1, color: cores.creme },
   grade: { flexDirection: 'row', gap: 10 },
   indicador: { flex: 1, height: 112, justifyContent: 'space-between' },
   valor: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },

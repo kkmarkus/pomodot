@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { cores } from '../tema/cores';
 import { fontes } from '../tema/tipografia';
-import { MARGEM_DO_BOTAO, TAMANHO_DO_BOTAO } from './BotaoFlutuante';
+import { FOLGA_SOBRE_A_NAVEGACAO, MARGEM_DO_BOTAO, TAMANHO_DO_BOTAO } from './BotaoFlutuante';
 import { useReservaDaNavegacao } from './Navegacao';
 
 // Aviso curto na parte de baixo, com a ação DESFAZER. Quem o usa decide por quanto tempo
@@ -10,7 +10,7 @@ import { useReservaDaNavegacao } from './Navegacao';
 export function AvisoComDesfazer({ mensagem, aoDesfazer }: { mensagem: string; aoDesfazer?: () => void }) {
   const reserva = useReservaDaNavegacao();
   return (
-    <View style={[estilos.aviso, { bottom: MARGEM_DO_BOTAO + reserva }]} accessibilityLiveRegion="polite">
+    <View style={[estilos.aviso, { bottom: FOLGA_SOBRE_A_NAVEGACAO + reserva }]} accessibilityLiveRegion="polite">
       <Text style={estilos.mensagem}>{mensagem}</Text>
       {aoDesfazer && (
         <Pressable accessibilityRole="button" onPress={aoDesfazer} style={estilos.botao}>

@@ -10,6 +10,8 @@ const ALTURA_DO_NUMERO = 0.7;
 // ocupam colunas com as mesmas sobras, e o vão fica igual dos dois lados.
 const SOBRA_ANTES = 0.009;
 const SOBRA_DEPOIS = 0.109;
+// Descendente vazio da Doto abaixo da base dos dígitos, em fração do tamanho (medido no aparelho).
+const DESCENDENTE = 0.25;
 
 // Os ":" e a "," da Doto saem como borrões na tela; aqui são desenhados na grade dos números.
 // Cada ponto é [coluna, linha], com a linha 0 apoiada na base dos números e a -1 abaixo dela.
@@ -31,15 +33,23 @@ interface Props {
   cor: string;
   rotulo?: string; // para o leitor de tela; sem ele, lê o próprio valor
   centrado?: boolean; // o número está no meio da tela, e não encostado à esquerda
+  // Só para linhas "número + unidade": os dígitos da fonte (Text) trazem um descendente vazio abaixo
+  // da base, que levanta a base da linha em relação a um "0" (View, sem descendente). Isto tira esse
+  // espaço para a base da linha ficar igual com qualquer dígito.
+  semDescendente?: boolean;
 }
 
-export function NumeroPixel({ valor, tamanho, cor, rotulo = valor, centrado = false }: Props) {
+export function NumeroPixel({ valor, tamanho, cor, rotulo = valor, centrado = false, semDescendente = false }: Props) {
   const numero = [estilos.numero, { fontSize: tamanho, color: cor }];
 
   return (
     // Centrado: compensa a sobra desigual dos números, para o desenho (e não a caixa) ficar no meio.
     <View
-      style={[estilos.linha, centrado && { paddingLeft: tamanho * (SOBRA_DEPOIS - SOBRA_ANTES) }]}
+      style={[
+        estilos.linha,
+        centrado && { paddingLeft: tamanho * (SOBRA_DEPOIS - SOBRA_ANTES) },
+        semDescendente && /[1-9]/.test(valor) && { marginBottom: -DESCENDENTE * tamanho },
+      ]}
       accessible
       accessibilityLabel={rotulo}
     >

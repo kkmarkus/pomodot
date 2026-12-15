@@ -7,7 +7,9 @@ import { AvisoComDesfazer } from '../../componentes/AvisoComDesfazer';
 import { BotaoFlutuante } from '../../componentes/BotaoFlutuante';
 import { useReservaDaNavegacao } from '../../componentes/Navegacao';
 import { Card } from '../../componentes/Card';
+import { CabecalhoDeTela } from '../../componentes/CabecalhoDeTela';
 import { Chip } from '../../componentes/Chip';
+import { DegradeDaNavegacao, DegradeNoTopo } from '../../componentes/Degrades';
 import { FolhaDeConfirmacao } from '../../componentes/FolhaDeConfirmacao';
 import { LinhaDeTarefa } from '../../componentes/LinhaDeTarefa';
 import { SecaoDeConcluidas } from '../../componentes/SecaoDeConcluidas';
@@ -17,11 +19,13 @@ import { useTravarArrastoDasAbas } from '../../hooks/useTravarArrastoDasAbas';
 import { venceu } from '../../regras/pomodoro';
 import { agruparTarefas, atrasada, contagemDeHoje, FILTROS, mensagemVazia, secoesDoFiltro, type Filtro } from '../../regras/tarefas';
 import { cores } from '../../tema/cores';
+import { espaco } from '../../tema/espaco';
 import { fontes } from '../../tema/tipografia';
 import { hojeDe } from '../../utils/datas';
 import { useAjustes } from '../../contexto/AjustesContexto';
 
 const TEMPO_DO_AVISO_MS = 5000;
+const ALTURA_DO_DEGRADE_DA_LISTA = 12; // igual ao espaço acima do primeiro rótulo: em repouso não esmaece nada
 
 interface Aviso {
   mensagem: string;
@@ -73,9 +77,11 @@ export default function Tarefas() {
 
   const hojeFeito = dados ? contagemDeHoje(dados.tarefas, dados.agora) : null;
   const cabecalho = (
-    <View style={[estilos.cabecalho, { paddingTop: insets.top + 20 }]}>
-      <Text style={estilos.titulo}>TAREFAS</Text>
-      {hojeFeito && <Text style={estilos.subtitulo}>{hojeFeito.feitas} / {hojeFeito.total} FEITAS HOJE</Text>}
+    <View style={[estilos.cabecalho, { paddingTop: insets.top }]}>
+      <CabecalhoDeTela
+        titulo="TAREFAS"
+        direita={hojeFeito ? <Text style={estilos.rotuloDaSecao}>{hojeFeito.feitas} / {hojeFeito.total} FEITAS HOJE</Text> : undefined}
+      />
     </View>
   );
 
@@ -121,6 +127,7 @@ export default function Tarefas() {
         </ScrollView>
       </View>
 
+      <View style={estilos.rolagem}>
       <ScrollView style={estilos.rolagem} contentContainerStyle={[estilos.lista, { paddingBottom: 90 + reserva }]}>
         {secoes.map((s) =>
           s.tarefas.length === 0 ? null : s.chave === 'concluidas' ? (
@@ -151,7 +158,10 @@ export default function Tarefas() {
           />
         )}
       </ScrollView>
+      <DegradeNoTopo altura={ALTURA_DO_DEGRADE_DA_LISTA} />
+      </View>
 
+      <DegradeDaNavegacao />
       <BotaoFlutuante rotulo="Nova tarefa" aoPressionar={() => router.push('/nova-tarefa')} />
 
       {avisoNaTela && (
@@ -186,9 +196,7 @@ export default function Tarefas() {
 
 const estilos = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cores.fundo },
-  cabecalho: { paddingHorizontal: 16, paddingBottom: 12, gap: 2 },
-  titulo: { fontFamily: fontes.textoNegrito, fontSize: 18, letterSpacing: 1, color: cores.creme },
-  subtitulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
+  cabecalho: { paddingHorizontal: espaco.tela }, // os chips já têm ~10 dp de folga acima deles
   faixaDosFiltros: { flexGrow: 0, paddingVertical: 6 }, // zona protegida um pouco maior que os chips
   conteudoDosFiltros: { paddingHorizontal: 16, paddingVertical: 4, gap: 6 },
   rolagem: { flex: 1 },

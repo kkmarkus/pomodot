@@ -35,7 +35,7 @@ const ANTERIOR: Record<Periodo, { que: string; igual: string; frase: string }> =
   mes: { que: 'NO MÊS PASSADO', igual: 'AO MÊS PASSADO', frase: 'no mês passado' },
 };
 
-// Na tela, o número vai numa etiqueta e o resto completa a frase, sem sinais; o leitor de tela
+// Na tela, o número e o "a mais"/"a menos" vão na etiqueta e o resto completa a frase, sem sinais; o leitor de tela
 // ganha o "mesmo ponto". Menos de 6 minutos de diferença apareceria como "0,0H": melhor dizer
 // que está igual.
 export function textoDaComparacao(periodo: Periodo, diferencaSeg: number) {
@@ -46,7 +46,7 @@ export function textoDaComparacao(periodo: Periodo, diferencaSeg: number) {
   const mais = diferencaSeg > 0;
   const lado = mais ? 'A MAIS' : 'A MENOS';
   const horas = emHoras(Math.abs(diferencaSeg));
-  return { etiqueta: `${horas}H`, mais, resto: `${lado} QUE ${que}`, porExtenso: `${horas} horas ${lado.toLowerCase()} que no mesmo ponto ${frase}.` };
+  return { etiqueta: `${horas}H ${lado}`, mais, resto: `QUE ${que}`, porExtenso: `${horas} horas ${lado.toLowerCase()} que no mesmo ponto ${frase}.` };
 }
 
 // Uma sessão pertence ao dia em que começou.

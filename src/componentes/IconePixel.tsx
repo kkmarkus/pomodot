@@ -2,12 +2,12 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-// Ícones em pontos, todos em até 5x5: os da navegação (ponto 4) e os de ação (ponto 3).
+// Ícones em pontos, todos em até 5x5 (o visto de Tarefas tem 4 linhas, para ficar no centro): os da navegação (ponto 4) e os de ação (ponto 3).
 export type NomeIcone = 'inicio' | 'tarefas' | 'estatisticas' | 'ajustes' | 'confirmar' | 'play' | 'mais' | 'menos' | 'fechar' | 'anterior' | 'proximo';
 
 export const DESENHOS: Record<NomeIcone, string[]> = {
   inicio: ['.###.', '#...#', '#.#.#', '#...#', '.###.'],
-  tarefas: ['.....', '....#', '...#.', '#.#..', '.#...'],
+  tarefas: ['....#', '...#.', '#.#..', '.#...'], // 4 linhas: com a 5ª vazia o visto ficava abaixo do centro
   estatisticas: ['..#..', '..#..', '..#.#', '#.#.#', '#.#.#'],
   // Ajustes: uma roda. Outras ideias que ficaram de fora: engrenagem ['.#.#.', '#####', '##.##', '#####', '.#.#.']
   // e controles com vão ['##.##', '.....', '#.###', '.....', '###.#'].

@@ -14,6 +14,7 @@ import { fimDoDia, formatarTempo, inicioDoDia } from '../regras/pomodoro';
 import { montarResumo, tempoNaTarefa, textoDoQueFalta } from '../regras/resumo';
 import { proximaAoConcluir } from '../regras/tarefas';
 import { cores } from '../tema/cores';
+import { espaco } from '../tema/espaco';
 import { fontes } from '../tema/tipografia';
 import { hojeDe } from '../utils/datas';
 import { useAjustes, useDestaque } from '../contexto/AjustesContexto';
@@ -83,7 +84,7 @@ export default function Resumo() {
     }, 'Não deu para descartar; tente de novo.');
   };
 
-  const moldura = [estilos.tela, { paddingTop: insets.top + 24, paddingBottom: Math.max(insets.bottom, 20) }];
+  const moldura = [estilos.tela, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + espaco.rodape }];
 
   if (!dados) {
     return (
@@ -108,18 +109,18 @@ export default function Resumo() {
         </View>
 
         <Card variante="destaque" estilo={estilos.tempo}>
-          <View style={estilos.colunaDoTempo}>
-            <Text style={estilos.rotuloNoDestaque}>TEMPO FOCADO</Text>
+          <Text style={estilos.rotuloNoDestaque}>TEMPO FOCADO</Text>
+          <View style={estilos.valor}>
             <NumeroPixel valor={formatarTempo(focadoSeg)} tamanho={52} cor={cores.creme} />
+            <Text style={estilos.rotuloNoDestaque}>/ {formatarTempo(planejadoSeg)}</Text>
           </View>
-          <Text style={estilos.rotuloNoDestaque}>/ {formatarTempo(planejadoSeg)}</Text>
         </Card>
 
         <View style={estilos.grade}>
           <Card estilo={estilos.indicador}>
             <Text style={estilos.rotulo}>SESSÕES</Text>
             <View style={estilos.valor}>
-              <NumeroPixel valor={String(feitas)} tamanho={40} cor={cores.creme} />
+              <NumeroPixel valor={String(feitas)} tamanho={40} cor={cores.creme} semDescendente />
               <Text style={estilos.rotulo}>DE {tarefa.estimativa}</Text>
             </View>
             <Text style={estilos.nota}>{textoDoQueFalta(feitas, tarefa.estimativa)}</Text>
@@ -127,7 +128,7 @@ export default function Resumo() {
           <Card estilo={estilos.indicador}>
             <Text style={estilos.rotulo}>NESTA TAREFA</Text>
             <View style={estilos.valor}>
-              <NumeroPixel valor={naTarefa.valor} tamanho={40} cor={cores.creme} />
+              <NumeroPixel valor={naTarefa.valor} tamanho={40} cor={cores.creme} semDescendente />
               <Text style={estilos.rotulo}>{naTarefa.unidade}</Text>
             </View>
           </Card>
@@ -179,16 +180,15 @@ export default function Resumo() {
 }
 
 const estilos = StyleSheet.create({
-  tela: { flex: 1, backgroundColor: cores.fundo, paddingHorizontal: 16, gap: 10 },
+  tela: { flex: 1, backgroundColor: cores.fundo, paddingHorizontal: espaco.tela, gap: espaco.entreCards },
   rolagem: { flex: 1 },
-  conteudo: { gap: 10 },
+  conteudo: { gap: espaco.entreCards },
   cabecalho: { gap: 4, marginBottom: 2 },
   rotulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
   titulo: { fontFamily: fontes.texto, fontSize: 20, lineHeight: 27, color: cores.creme },
-  tempo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  colunaDoTempo: { gap: 10 },
+  tempo: { gap: 10 },
   rotuloNoDestaque: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.creme },
-  grade: { flexDirection: 'row', gap: 10 },
+  grade: { flexDirection: 'row', gap: espaco.entreColunas },
   indicador: { flex: 1, gap: 8 },
   valor: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   nota: { fontFamily: fontes.texto, fontSize: 11, color: cores.textoSecundario },

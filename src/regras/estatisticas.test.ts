@@ -37,8 +37,8 @@ it('a semana vai de domingo a sábado e o anterior para no mesmo dia e hora', ()
 });
 
 it('diz por extenso se foi a mais ou a menos que no período anterior', () => {
-  expect(textoDaComparacao('semana', 3.4 * 3600)).toMatchObject({ etiqueta: '3,4H', mais: true, resto: 'A MAIS QUE NA SEMANA PASSADA' });
-  expect(textoDaComparacao('mes', -1800)).toMatchObject({ etiqueta: '0,5H', mais: false, resto: 'A MENOS QUE NO MÊS PASSADO' });
+  expect(textoDaComparacao('semana', 3.4 * 3600)).toMatchObject({ etiqueta: '3,4H A MAIS', mais: true, resto: 'QUE NA SEMANA PASSADA' });
+  expect(textoDaComparacao('mes', -1800)).toMatchObject({ etiqueta: '0,5H A MENOS', mais: false, resto: 'QUE NO MÊS PASSADO' });
   expect(textoDaComparacao('mes', 200)).toMatchObject({ etiqueta: null, resto: 'IGUAL AO MÊS PASSADO' });
 });
 

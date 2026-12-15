@@ -9,6 +9,7 @@ import { criarTarefasRepositorio, type DadosTarefa } from '../dados/tarefasRepos
 import { sessoesDoHistorico, textoDaSessao } from '../regras/historico';
 import { aplicarMudanca, paraEdicao } from '../regras/novaTarefa';
 import { cores } from '../tema/cores';
+import { espaco } from '../tema/espaco';
 import { fontes } from '../tema/tipografia';
 import { hojeDe, horaDe, paraIso } from '../utils/datas';
 import { BotaoPrincipal } from './BotaoPrincipal';
@@ -188,7 +189,7 @@ const estilos = StyleSheet.create({
   cardDoTitulo: { gap: 8 },
   rotulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
   campo: { minHeight: 44, padding: 0, fontFamily: fontes.texto, fontSize: 18, color: cores.creme },
-  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', rowGap: espaco.entreCards, columnGap: espaco.entreColunas },
   vazio: { fontFamily: fontes.texto, fontSize: 13, color: cores.textoSecundario },
   sessao: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   textosDaSessao: { flexShrink: 1, gap: 4 },

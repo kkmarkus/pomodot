@@ -38,7 +38,7 @@ const estilos = StyleSheet.create({
 });
 
 const botoes = StyleSheet.create({
-  principal: { height: 56, borderRadius: 28, backgroundColor: cores.creme },
+  principal: { height: 52, borderRadius: 26, backgroundColor: cores.creme },
   secundario: { height: 52, borderRadius: 26, borderWidth: 1, borderColor: cores.bordaForte },
   destaque: { height: 52, borderRadius: 26 },
   sobreCreme: { height: 52, borderRadius: 26, borderWidth: 1, borderColor: cores.textoSobreCreme },

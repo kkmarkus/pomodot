@@ -58,7 +58,7 @@ export function EscolhaDaTarefa({ aoEscolher, aoCancelar }: Props) {
               <View style={[estilos.circulo, marcada && [estilos.circuloMarcado, { borderColor: destaque }]]} />
               <View style={estilos.textos}>
                 <Text style={estilos.titulo}>{t.titulo}</Text>
-                <Text style={estilos.detalhe}>{lista.feitas.get(t.id) ?? 0} de {t.estimativa} sessões</Text>
+                <Text style={estilos.detalhe}>{lista.feitas.get(t.id) ?? 0} de {t.estimativa} {t.estimativa === 1 ? 'sessão' : 'sessões'}</Text>
               </View>
             </Pressable>
           );

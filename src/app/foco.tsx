@@ -18,15 +18,20 @@ import { useTelaDeStandby } from '../servicos/standby/tela';
 import { cores } from '../tema/cores';
 import { fontes } from '../tema/tipografia';
 import { useAjustes } from '../contexto/AjustesContexto';
+import { espaco } from '../tema/espaco';
+
+// O número de 56 dp da Doto ocupa cerca de 1,2 vez o tamanho em altura.
+const ALTURA_DO_TEMPO = 68;
+const ESPACO_DIAL_TEMPO = 24;
 
 export default function Foco() {
   const insets = useSafeAreaInsets();
   const { ajustes } = useAjustes();
-  const [espaco, setEspaco] = useState({ largura: 0, altura: 0 }); // o que sobra para o dial
+  const [areaDoDial, setAreaDoDial] = useState({ largura: 0, altura: 0 }); // o que sobra para o dial e o tempo
   const { tarefaId, standby } = useLocalSearchParams<{ tarefaId?: string; standby?: string }>();
   const [pedida] = useState(() => (tarefaId ? Number(tarefaId) : null));
   const foco = useSessaoDeFoco(pedida);
-  const moldura = [estilos.tela, { paddingTop: insets.top + 20, paddingBottom: Math.max(insets.bottom, 20) }];
+  const moldura = [estilos.tela, { paddingTop: insets.top + 4, paddingBottom: insets.bottom + espaco.rodape }];
   // `standby=1`: o celular já foi deitado em outra tela.
   const [emStandby, setEmStandby] = useState(standby === '1');
   const sairDoStandby = useCallback(() => setEmStandby(false), []);
@@ -69,7 +74,7 @@ export default function Foco() {
   const { sessao, titulo, doDia, outraEmAndamento } = foco.estado;
   if (!sessao) {
     return (
-      <View style={moldura}>
+      <View style={[moldura, { paddingHorizontal: espaco.tela }]}>
         <EscolhaDaTarefa aoEscolher={foco.iniciarFoco} aoCancelar={voltar} />
       </View>
     );
@@ -79,7 +84,8 @@ export default function Foco() {
   const pausada = sessao.pausadoDesde !== null;
   const emFoco = sessao.fase === 'foco';
   const restante = acabou ? 0 : Math.ceil(restanteSeg(sessao, foco.agora));
-  const tamanho = Math.floor(Math.min(espaco.largura, espaco.altura, 360));
+  // O tempo fica junto do dial (24 dp abaixo, como na demo); o dial encolhe o que o tempo ocupa.
+  const tamanho = Math.floor(Math.min(areaDoDial.largura, areaDoDial.altura - ALTURA_DO_TEMPO - ESPACO_DIAL_TEMPO, 360));
   const pausa = proximaPausa(doDia, ajustes);
 
   const encerrar = async () => {
@@ -130,7 +136,7 @@ export default function Foco() {
   return (
     <View style={moldura}>
       <View style={estilos.cabecalho}>
-        <Text style={estilos.rotulo}>{fase}</Text>
+        <Text style={estilos.rotulo}>{pausada ? `${fase} · PAUSADO` : fase}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Voltar; o tempo continua" onPress={voltar} style={estilos.redondo}>
           {/* A ponta é fina e o peso fica do lado aberto: um pouco à esquerda, a seta parece no meio. */}
           <View style={estilos.seta}>
@@ -147,7 +153,7 @@ export default function Foco() {
 
       <View
         style={estilos.espacoDoDial}
-        onLayout={(e) => setEspaco({ largura: e.nativeEvent.layout.width, altura: e.nativeEvent.layout.height })}
+        onLayout={(e) => setAreaDoDial({ largura: e.nativeEvent.layout.width, altura: e.nativeEvent.layout.height })}
       >
         {tamanho > 0 && (
           <Pressable
@@ -161,36 +167,45 @@ export default function Foco() {
             <DialDePontos tamanho={tamanho} fracao={restante / sessao.duracaoPlanejadaSeg} duracaoSeg={sessao.duracaoPlanejadaSeg} apagado={pausada || acabou} />
           </Pressable>
         )}
-      </View>
-      <View style={estilos.tempo}>
-        <NumeroPixel
-          valor={formatarTempo(restante)}
-          tamanho={56}
-          centrado
-          cor={pausada ? cores.decorativo : cores.creme}
-          rotulo={`${formatarTempo(restante)}${pausada ? ', pausado' : ''}`}
-        />
+        {tamanho > 0 && (
+          <NumeroPixel
+            valor={formatarTempo(restante)}
+            tamanho={56}
+            centrado
+            cor={pausada ? cores.decorativo : cores.creme}
+            rotulo={`${formatarTempo(restante)}${pausada ? ', pausado' : ''}`}
+          />
+        )}
       </View>
 
       <View style={estilos.rodape}>
         {foco.falha && <Text style={estilos.erro} accessibilityRole="alert">Não deu para salvar; tente de novo.</Text>}
         {chamada}
-        {!emFoco && !acabou && <BotaoPrincipal rotulo="PULAR PAUSA" variante="secundario" aoPressionar={() => foco.pularPausa(sessao.tarefaId)} />}
-        {!acabou && <BotaoPrincipal rotulo="ENCERRAR" variante="secundario" aoPressionar={encerrar} />}
+        {/* Foco e pausa têm um rodapé da mesma altura (uma linha de botões): o dial não muda de tamanho ao trocar de fase. */}
+        {!acabou && !emFoco && (
+          <View style={estilos.botoesDaChamada}>
+            <View style={estilos.botao}>
+              <BotaoPrincipal rotulo="ENCERRAR" variante="secundario" aoPressionar={encerrar} />
+            </View>
+            <View style={estilos.botao}>
+              <BotaoPrincipal rotulo="PULAR PAUSA" variante="secundario" aoPressionar={() => foco.pularPausa(sessao.tarefaId)} />
+            </View>
+          </View>
+        )}
+        {!acabou && emFoco && <BotaoPrincipal rotulo="ENCERRAR" variante="secundario" aoPressionar={encerrar} />}
       </View>
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  tela: { flex: 1, backgroundColor: cores.fundo, paddingHorizontal: 24, gap: 12 },
+  tela: { flex: 1, backgroundColor: cores.fundo, paddingHorizontal: espaco.telaDeFoco, gap: espaco.entreCards },
   cabecalho: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44 },
   rotulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
   redondo: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: cores.borda, backgroundColor: cores.card, alignItems: 'center', justifyContent: 'center' },
   tarefa: { alignItems: 'center', gap: 4 },
   titulo: { fontFamily: fontes.texto, fontSize: 20, lineHeight: 27, textAlign: 'center', color: cores.creme },
-  espacoDoDial: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  tempo: { alignItems: 'center' },
+  espacoDoDial: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: ESPACO_DIAL_TEMPO },
   seta: { marginRight: 4 },
   rodape: { gap: 10 },
   textosDaChamada: { gap: 2 },
