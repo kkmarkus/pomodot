@@ -39,7 +39,7 @@ export function FolhaDeCalendario({ atual, hoje, aoCancelar, aoEscolher }: Props
       onPress={() => setMes((m) => somarMeses(m, delta))}
       style={[estilos.seta, desabilitada && estilos.apagado]}
     >
-      <IconePixel nome={icone} cor={cores.creme} ponto={2} />
+      <IconePixel nome={icone} cor={cores.creme} />
     </Pressable>
   );
 

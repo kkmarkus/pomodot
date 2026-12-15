@@ -1,5 +1,6 @@
 // O que o Resumo mostra depois de um foco. Os totais saem das sessões, nunca de contadores.
 import type { Sessao } from '../dados/sessoesRepositorio';
+import { segundosFocados } from './inicio';
 import { sessaoContaNaTarefa } from './tarefas';
 
 export const textoDoQueFalta = (feitas: number, estimativa: number): string => {
@@ -23,7 +24,7 @@ export function montarResumo(sessao: Sessao, daTarefa: Sessao[], doDia: Sessao[]
     focadoSeg: sessao.focadoSeg ?? 0,
     planejadoSeg: sessao.duracaoPlanejadaSeg,
     feitas: focos.filter(sessaoContaNaTarefa).length,
-    totalSeg: focos.reduce((total, s) => total + (s.focadoSeg ?? 0), 0),
+    totalSeg: segundosFocados(focos),
     pomodorosHoje: doDia.filter((s) => s.fase === 'foco' && s.estado === 'completa').length,
   };
 }

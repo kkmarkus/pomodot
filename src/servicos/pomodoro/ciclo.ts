@@ -2,10 +2,10 @@
 // app pode fechar em qualquer ponto.
 import { ErroSessaoAtiva, type FaseSessao, type Sessao, type SessoesRepositorio } from '../../dados/sessoesRepositorio';
 import { AJUSTES_PADRAO, type Ajustes } from '../../regras/ajustes';
-import { duracaoDaFase, encerrar, inicioDoDia, pausar, proximaPausa, retomar, venceu } from '../../regras/pomodoro';
+import { duracaoDaFase, encerrar, fimDoDia, inicioDoDia, pausar, proximaPausa, retomar, venceu } from '../../regras/pomodoro';
 
 export function criarCicloPomodoro(repo: SessoesRepositorio, ajustes: Ajustes = AJUSTES_PADRAO) {
-  const doDia = (agora: Date) => repo.listarEntre(inicioDoDia(agora), '9999');
+  const doDia = (agora: Date) => repo.listarEntre(inicioDoDia(agora), fimDoDia(agora));
 
   const iniciar = async (tarefaId: number, fase: FaseSessao, quando: Date): Promise<Sessao> => {
     try {

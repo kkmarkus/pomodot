@@ -34,7 +34,7 @@ export function FolhaDeRepeticao({ atual, diaSugerido, aoCancelar, aoConfirmar }
       onPress={() => setR({ frequencia: 'mensal', diaDoMes: ((diaDoMes - 1 + delta + 31) % 31) + 1 })}
       style={estilos.passo}
     >
-      <IconePixel nome={icone} cor={cores.creme} ponto={2} />
+      <IconePixel nome={icone} cor={cores.creme} />
     </Pressable>
   );
 

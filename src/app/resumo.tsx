@@ -6,12 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BotaoPrincipal } from '../componentes/BotaoPrincipal';
 import { Card } from '../componentes/Card';
 import { FolhaDeConfirmacao } from '../componentes/FolhaDeConfirmacao';
-import { TempoPixel } from '../componentes/TempoPixel';
+import { NumeroPixel } from '../componentes/NumeroPixel';
 import { useBanco } from '../contexto/BancoContexto';
 import { criarSessoesRepositorio } from '../dados/sessoesRepositorio';
 import { criarTarefasRepositorio, type Tarefa } from '../dados/tarefasRepositorio';
 import { AJUSTES_EM_USO } from '../provisorio/ajustesEmUso';
-import { formatarTempo, inicioDoDia } from '../regras/pomodoro';
+import { fimDoDia, formatarTempo, inicioDoDia } from '../regras/pomodoro';
 import { montarResumo, tempoNaTarefa, textoDoQueFalta } from '../regras/resumo';
 import { proximaAoConcluir } from '../regras/tarefas';
 import { cores } from '../tema/cores';
@@ -40,7 +40,7 @@ export default function Resumo() {
       const tarefa = sessao && (await tarefasRepo.buscarPorId(sessao.tarefaId));
       if (!sessao || !tarefa) throw new Error(`Sessão ${sessaoId} não encontrada`);
       const daTarefa = await sessoesRepo.listarPorTarefa(tarefa.id);
-      const doDia = await sessoesRepo.listarEntre(inicioDoDia(new Date()), '9999');
+      const doDia = await sessoesRepo.listarEntre(inicioDoDia(new Date()), fimDoDia(new Date()));
       if (vivo) setDados({ tarefa, ...montarResumo(sessao, daTarefa, doDia) });
     })().catch((e) => {
       console.error(e);
@@ -108,7 +108,7 @@ export default function Resumo() {
         <Card variante="destaque" estilo={estilos.tempo}>
           <View style={estilos.colunaDoTempo}>
             <Text style={estilos.rotuloNoDestaque}>TEMPO FOCADO</Text>
-            <TempoPixel tempo={formatarTempo(focadoSeg)} tamanho={52} cor={cores.creme} />
+            <NumeroPixel valor={formatarTempo(focadoSeg)} tamanho={52} cor={cores.creme} />
           </View>
           <Text style={estilos.rotuloNoDestaque}>/ {formatarTempo(planejadoSeg)}</Text>
         </Card>
@@ -125,7 +125,7 @@ export default function Resumo() {
           <Card estilo={estilos.indicador}>
             <Text style={estilos.rotulo}>NESTA TAREFA</Text>
             <View style={estilos.valor}>
-              <Text style={estilos.numero}>{naTarefa.valor}</Text>
+              <NumeroPixel valor={naTarefa.valor} tamanho={40} cor={cores.creme} />
               <Text style={estilos.rotulo}>{naTarefa.unidade}</Text>
             </View>
           </Card>

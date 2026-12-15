@@ -52,10 +52,31 @@ export function encerrar(s: Sessao, agora: Date): Sessao {
   };
 }
 
+// ---- pausa que ficou por começar ----
+
+const PRAZO_PARA_A_PAUSA_MS = 30 * 60_000;
+
+// O foco que foi até 00:00 há pouco e não teve pausa nem outro foco depois. Quem sai da tela Foco
+// nesse momento ainda consegue começar a pausa pelo Início. Recebe as sessões em ordem.
+export function focoEsperandoPausa(sessoes: Sessao[], agora: Date): Sessao | null {
+  // As que começam depois de agora (relógio mexido, dados de exemplo) não contam.
+  const limite = agora.toISOString();
+  const s = sessoes.filter((x) => x.inicio <= limite).at(-1);
+  if (!s || s.fase !== 'foco') return null;
+  const chegouAoFim = s.estado === 'ativa' ? venceu(s, agora) : (s.focadoSeg ?? 0) >= s.duracaoPlanejadaSeg;
+  if (!chegouAoFim) return null;
+  const fim = s.fim ? Date.parse(s.fim) : fimPrevisto(s).getTime();
+  return agora.getTime() - fim <= PRAZO_PARA_A_PAUSA_MS ? s : null;
+}
+
 // ---- ciclo ----
 
 export const inicioDoDia = (agora: Date): string =>
   new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()).toISOString();
+
+// Começo de amanhã: fecha o intervalo "hoje".
+export const fimDoDia = (agora: Date): string =>
+  new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1).toISOString();
 
 // Recebe as sessões de hoje, na ordem em que começaram: a contagem zera a cada dia e a cada
 // pausa longa. Só foco completo avança.

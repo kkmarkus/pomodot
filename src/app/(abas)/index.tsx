@@ -1,5 +1,155 @@
-import { TelaProvisoria } from '../../componentes/TelaProvisoria';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { CardDeAtraso } from '../../componentes/CardDeAtraso';
+import { CardDoPomodoro } from '../../componentes/CardDoPomodoro';
+import { Card, corDoTextoNoCard } from '../../componentes/Card';
+import { IconePixel } from '../../componentes/IconePixel';
+import { NumeroPixel } from '../../componentes/NumeroPixel';
+import { useInicio } from '../../hooks/useInicio';
+import { useTravarArrastoDasAbas } from '../../hooks/useTravarArrastoDasAbas';
+import { AJUSTES_EM_USO } from '../../provisorio/ajustesEmUso';
+import { avisoDeAtrasadas, avisoFoiDispensado, cabecalho, emHoras, semanaDeFoco, sequenciaDeDias } from '../../regras/inicio';
+import { contagemDeHoje, descricaoDoPrazo } from '../../regras/tarefas';
+import { cores } from '../../tema/cores';
+import { destaquePadrao } from '../../tema/paletas';
+import { fontes } from '../../tema/tipografia';
+import { hojeDe } from '../../utils/datas';
+
+const ALTURA_DAS_BARRAS = 96;
+const PISO_DA_ESCALA_SEG = 2 * 3600; // um dia curto não vira uma barra cheia
 
 export default function Inicio() {
-  return <TelaProvisoria nome="INÍCIO" irPara={[{ rotulo: "ABRIR FOCO", rota: "/foco" }, { rotulo: "NOVA TAREFA", rota: "/nova-tarefa" }, { rotulo: "GALERIA DE COMPONENTES", rota: "/galeria" }]} />;
+  const insets = useSafeAreaInsets();
+  const { dados, dispensadas, dispensarAviso, iniciarPausa } = useInicio();
+  const { aoTocarNaFaixa } = useTravarArrastoDasAbas();
+
+  if (!dados) return <View style={estilos.tela} />;
+
+  const { agora, tarefas, sessoes, titulo } = dados;
+  const hoje = hojeDe(agora);
+  const { data, saudacao } = cabecalho(agora);
+  const feitas = contagemDeHoje(tarefas, agora);
+  const semana = semanaDeFoco(sessoes, hoje);
+  const focoHoje = semana.find((d) => d.ehHoje)!.segundos;
+  const escala = Math.max(PISO_DA_ESCALA_SEG, ...semana.map((d) => d.segundos));
+  const sequencia = sequenciaDeDias(sessoes, hoje);
+  const aviso = avisoDeAtrasadas(tarefas, agora);
+  const mostrarAviso = aviso !== null && !avisoFoiDispensado(dispensadas, aviso.ids);
+
+  return (
+    <ScrollView style={estilos.tela} contentContainerStyle={[estilos.conteudo, { paddingTop: insets.top + 20 }]}>
+      <View>
+        <Text style={estilos.rotulo}>{data}</Text>
+        <Text style={estilos.saudacao}>{saudacao}</Text>
+      </View>
+
+      {mostrarAviso && (
+        <CardDeAtraso
+          key={aviso.ids.join()}
+          titulo={`${aviso.quantidade} TAREFA${aviso.quantidade > 1 ? 'S ATRASADAS' : ' ATRASADA'}`}
+          detalhe={`${aviso.maisUrgente.titulo} · venceu ${descricaoDoPrazo({ ...aviso.maisUrgente, recorrencia: null, prazoHora: null }, hoje).texto.toLowerCase()}`}
+          aoAbrir={() => router.navigate('/tarefas')}
+          aoDispensar={() => dispensarAviso(aviso.ids)}
+          travaDasAbas={aoTocarNaFaixa}
+        />
+      )}
+
+      <View style={estilos.grade}>
+        <Card variante="destaque" estilo={estilos.indicador} rotulo={`Foco de hoje: ${emHoras(focoHoje)} de ${AJUSTES_EM_USO.metaHorasDia} horas; abrir estatísticas`} aoPressionar={() => router.navigate('/estatisticas')}>
+          <Text style={[estilos.rotulo, { color: corDoTextoNoCard.destaque }]}>FOCO HOJE</Text>
+          <View style={estilos.valor}>
+            <NumeroPixel valor={emHoras(focoHoje)} tamanho={44} cor={corDoTextoNoCard.destaque} />
+            <Text style={[estilos.unidade, { color: corDoTextoNoCard.destaque }]}>/ {AJUSTES_EM_USO.metaHorasDia}H</Text>
+          </View>
+        </Card>
+        <Card estilo={estilos.indicador} rotulo={`Tarefas de hoje: ${feitas.feitas} de ${feitas.total} feitas; abrir a lista`} aoPressionar={() => router.navigate('/tarefas')}>
+          <Text style={estilos.rotulo}>TAREFAS</Text>
+          <View style={estilos.valor}>
+            <Text style={estilos.numero}>{feitas.feitas}</Text>
+            <Text style={estilos.unidade}>/ {feitas.total}</Text>
+          </View>
+        </Card>
+      </View>
+
+      <CardDoPomodoro
+        sessoes={sessoes}
+        titulo={titulo}
+        aoAbrir={() => router.push('/foco')}
+        aoIniciarPausa={(tarefaId) => void iniciarPausa(tarefaId).then(() => router.push('/foco'), (erro) => console.error(erro))}
+      />
+
+      <View style={estilos.grade}>
+        <Card estilo={estilos.indicador}>
+          <Text style={estilos.rotulo}>SEQUÊNCIA</Text>
+          <View style={estilos.valor}>
+            <Text style={estilos.numero}>{sequencia}</Text>
+            <Text style={estilos.unidade}>{sequencia === 1 ? 'DIA' : 'DIAS'}</Text>
+          </View>
+        </Card>
+        <Card variante="creme" estilo={estilos.indicador} rotulo="Nova tarefa" aoPressionar={() => router.push('/nova-tarefa')}>
+          <View style={estilos.mais}>
+            <IconePixel nome="mais" cor={cores.creme} />
+          </View>
+          <Text style={estilos.novaTarefa}>NOVA{'\n'}TAREFA</Text>
+        </Card>
+      </View>
+
+      <Card estilo={estilos.semana}>
+        <View style={estilos.totalDaSemana}>
+          <Text style={estilos.rotulo}>ESTA SEMANA</Text>
+          <View style={estilos.total}>
+            <NumeroPixel valor={emHoras(semana.reduce((total, d) => total + d.segundos, 0))} tamanho={40} cor={cores.creme} />
+            <Text style={estilos.unidade}>/ {AJUSTES_EM_USO.metaHorasDia * 5}H</Text>
+          </View>
+        </View>
+        <View style={estilos.barras}>
+          {semana.map((d) => (
+            <View key={d.iso} style={estilos.coluna} accessible accessibilityLabel={`${d.iso}: ${emHoras(d.segundos)} horas`}>
+              <View
+                style={[
+                  estilos.barra,
+                  { height: Math.max(4, Math.round((d.segundos / escala) * ALTURA_DAS_BARRAS)) },
+                  d.segundos > 0 && estilos.barraComFoco,
+                  d.ehHoje && estilos.barraDeHoje,
+                ]}
+              />
+              <Text style={estilos.letra}>{d.letra}</Text>
+            </View>
+          ))}
+        </View>
+      </Card>
+
+      {__DEV__ && (
+        <Pressable accessibilityRole="button" onPress={() => router.push('/galeria')} style={estilos.galeria}>
+          <Text style={estilos.rotulo}>GALERIA DE COMPONENTES</Text>
+        </Pressable>
+      )}
+    </ScrollView>
+  );
 }
+
+const estilos = StyleSheet.create({
+  tela: { flex: 1, backgroundColor: cores.fundo },
+  conteudo: { paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
+  rotulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
+  saudacao: { fontFamily: fontes.textoNegrito, fontSize: 18, letterSpacing: 1, color: cores.creme },
+  grade: { flexDirection: 'row', gap: 10 },
+  indicador: { flex: 1, height: 112, justifyContent: 'space-between' },
+  valor: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  numero: { fontFamily: fontes.numero, fontSize: 44, color: cores.creme },
+  unidade: { fontFamily: fontes.texto, fontSize: 12, color: cores.textoSecundario },
+  mais: { alignSelf: 'flex-end', width: 28, height: 28, borderRadius: 14, backgroundColor: cores.textoSobreCreme, alignItems: 'center', justifyContent: 'center' },
+  novaTarefa: { fontFamily: fontes.textoNegrito, fontSize: 16, lineHeight: 19, color: cores.textoSobreCreme },
+  semana: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  totalDaSemana: { justifyContent: 'space-between' },
+  total: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+  barras: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
+  coluna: { alignItems: 'center', gap: 4 },
+  barra: { width: 16, borderRadius: 3, backgroundColor: cores.trilho },
+  barraComFoco: { backgroundColor: cores.textoClaro },
+  barraDeHoje: { backgroundColor: destaquePadrao },
+  letra: { fontFamily: fontes.texto, fontSize: 9, color: cores.textoSecundario },
+  galeria: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
+});

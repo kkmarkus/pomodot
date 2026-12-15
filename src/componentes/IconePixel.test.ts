@@ -1,6 +1,6 @@
 import { caminhoSolido, DESENHOS, type NomeIcone } from './IconePixel';
 
-const ICONES_DA_CAPSULA: NomeIcone[] = ['inicio', 'tarefas', 'estatisticas', 'ajustes', 'mais'];
+const ICONES_DA_CAPSULA: NomeIcone[] = ['inicio', 'tarefas', 'estatisticas', 'ajustes'];
 
 describe('desenhos dos ícones de pontos', () => {
   it.each(Object.entries(DESENHOS))('%s: todas as linhas têm o mesmo comprimento e só # ou .', (_nome, linhas) => {
@@ -8,24 +8,23 @@ describe('desenhos dos ícones de pontos', () => {
     expect(linhas.every((l) => /^[.#]+$/.test(l))).toBe(true);
   });
 
-  it.each(ICONES_DA_CAPSULA)('%s é uma grade 7x7, como os da cápsula', (nome) => {
+  it.each(ICONES_DA_CAPSULA)('%s é uma grade 7x7, como os da navegação', (nome) => {
     expect(DESENHOS[nome]).toHaveLength(7);
     expect(DESENHOS[nome][0]).toHaveLength(7);
   });
 
-  it('a seta de voltar é uma grade 3x5, sem colunas sobrando', () => {
-    expect(DESENHOS.voltar).toHaveLength(5);
-    expect(DESENHOS.voltar.map((l) => l.length)).toEqual([3, 3, 3, 3, 3]);
-    expect(DESENHOS.voltar.map((l) => l.indexOf('#'))).toEqual([2, 1, 0, 1, 2]);
-  });
+  it.each((Object.keys(DESENHOS) as NomeIcone[]).filter((n) => !ICONES_DA_CAPSULA.includes(n)))(
+    '%s é um ícone de ação: 5 linhas e até 5 colunas',
+    (nome) => {
+      expect(DESENHOS[nome]).toHaveLength(5);
+      expect(DESENHOS[nome][0].length).toBeLessThanOrEqual(5);
+    },
+  );
 
-  it('o play é um triângulo 7x5 de bordas a 45°, com a borda esquerda reta e uma coluna vazia antes', () => {
+  it('o play é um triângulo de bordas a 45°, com a borda esquerda reta e uma coluna vazia antes', () => {
     const play = DESENHOS.play;
-    expect(play).toHaveLength(7);
-    expect(play[0]).toHaveLength(5);
-    expect(play.map((l) => l.split('#').length - 1)).toEqual([1, 2, 3, 4, 3, 2, 1]);
-    expect(new Set(play.map((l) => l.indexOf('#'))).size).toBe(1);
-    expect(play[0].indexOf('#')).toBe(1);
+    expect(play.map((l) => l.split('#').length - 1)).toEqual([1, 2, 3, 2, 1]);
+    expect(new Set(play.map((l) => l.indexOf('#')))).toEqual(new Set([1]));
   });
 });
 
@@ -37,7 +36,7 @@ describe('caminhoSolido (silhueta cheia sem emendas)', () => {
   });
 
   it('um retângulo por trecho contínuo, nunca um por quadrado', () => {
-    const triangulo = ['.#...', '.##..', '.###.', '.####', '.###.', '.##..', '.#...'];
-    expect((caminhoSolido(triangulo).match(/M/g) ?? []).length).toBe(7); // 7 linhas, 1 trecho em cada
+    const triangulo = ['.#..', '.##.', '.###', '.##.', '.#..'];
+    expect((caminhoSolido(triangulo).match(/M/g) ?? []).length).toBe(5); // 5 linhas, 1 trecho em cada
   });
 });

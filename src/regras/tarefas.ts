@@ -142,8 +142,8 @@ export function contarSessoesPorTarefa(sessoes: SessaoParaContar[]): Map<number,
 // ---- texto do prazo ----
 
 const NOMES_DOS_DIAS = ['DOMINGO', 'SEGUNDA', 'TERÇA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÁBADO'];
-const DIAS_CURTOS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
-const MESES_CURTOS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+export const DIAS_CURTOS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+export const MESES_CURTOS = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 const ORDINAIS: Record<number, string> = { 1: 'PRIMEIRA', 2: 'SEGUNDA', 3: 'TERCEIRA', 4: 'QUARTA', 5: 'QUINTA', [-1]: 'ÚLTIMA' };
 
 const listaComE = (itens: string[]) => (itens.length < 2 ? itens.join('') : `${itens.slice(0, -1).join(', ')} E ${itens[itens.length - 1]}`);

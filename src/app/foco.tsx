@@ -8,7 +8,7 @@ import { BotaoPrincipal } from '../componentes/BotaoPrincipal';
 import { DialDePontos } from '../componentes/DialDePontos';
 import { EscolhaDaTarefa } from '../componentes/EscolhaDaTarefa';
 import { IconePixel } from '../componentes/IconePixel';
-import { TempoPixel } from '../componentes/TempoPixel';
+import { NumeroPixel } from '../componentes/NumeroPixel';
 import { useSessaoDeFoco } from '../hooks/useSessaoDeFoco';
 import { AJUSTES_EM_USO } from '../provisorio/ajustesEmUso';
 import { duracaoDaFase, formatarTempo, NOME_DA_FASE, posicaoNoCiclo, proximaPausa, restanteSeg } from '../regras/pomodoro';
@@ -71,7 +71,7 @@ export default function Foco() {
         <Pressable accessibilityRole="button" accessibilityLabel="Voltar; o tempo continua" onPress={voltar} style={estilos.redondo}>
           {/* A ponta é fina e o peso fica do lado aberto: um pouco à esquerda, a seta parece no meio. */}
           <View style={estilos.seta}>
-            <IconePixel nome="voltar" cor={cores.creme} ponto={3} />
+            <IconePixel nome="anterior" cor={cores.creme} />
           </View>
         </Pressable>
       </View>
@@ -100,8 +100,8 @@ export default function Foco() {
         )}
       </View>
       <View style={estilos.tempo}>
-        <TempoPixel
-          tempo={formatarTempo(restante)}
+        <NumeroPixel
+          valor={formatarTempo(restante)}
           tamanho={56}
           centrado
           cor={pausada ? cores.decorativo : cores.creme}

@@ -1,5 +1,5 @@
 import type { Sessao } from '../dados/sessoesRepositorio';
-import {
+import { focoEsperandoPausa,
   decorridoSeg, encerrar, focosNoCiclo, formatarTempo, pausar, posicaoNoCiclo, proximaPausa, restanteSeg, retomar, venceu,
 } from './pomodoro';
 
@@ -82,4 +82,36 @@ describe('ciclo', () => {
 
 it('formata o tempo arredondando para cima', () => {
   expect([formatarTempo(1500), formatarTempo(59.2), formatarTempo(0)]).toEqual(['25:00', '01:00', '00:00']);
+});
+
+describe('pausa que ficou por começar', () => {
+  const foco = (extra: Partial<Sessao>): Sessao => ({
+    id: 1, tarefaId: 1, fase: 'foco', estado: 'completa', duracaoPlanejadaSeg: 1500, pausadoSeg: 0, pausadoDesde: null,
+    inicio: new Date(2026, 11, 14, 10, 0).toISOString(), fim: new Date(2026, 11, 14, 10, 25).toISOString(), focadoSeg: 1500,
+    ...extra,
+  });
+  const as = (hora: number, minuto: number) => new Date(2026, 11, 14, hora, minuto);
+
+  it('vale para o foco que foi até o fim, por meia hora', () => {
+    expect(focoEsperandoPausa([foco({})], as(10, 30))?.id).toBe(1);
+    expect(focoEsperandoPausa([foco({})], as(10, 56))).toBeNull();
+  });
+
+  it('vale também antes de o 00:00 ser gravado', () => {
+    const aberta = foco({ estado: 'ativa', fim: null, focadoSeg: null });
+    expect(focoEsperandoPausa([aberta], as(10, 20))).toBeNull(); // ainda correndo
+    expect(focoEsperandoPausa([aberta], as(10, 26))?.id).toBe(1);
+  });
+
+  it('ignora sessões que começam depois de agora', () => {
+    const adiante = foco({ id: 2, inicio: new Date(2026, 11, 19, 10).toISOString(), fim: new Date(2026, 11, 19, 10, 25).toISOString() });
+    expect(focoEsperandoPausa([foco({}), adiante], as(10, 30))?.id).toBe(1);
+    expect(focoEsperandoPausa([foco({ estado: 'ativa', fim: null, focadoSeg: null }), adiante], as(10, 20))).toBeNull();
+  });
+
+  it('não vale para foco encerrado antes, nem se já veio outra sessão', () => {
+    expect(focoEsperandoPausa([foco({ focadoSeg: 1300 })], as(10, 30))).toBeNull();
+    expect(focoEsperandoPausa([foco({}), foco({ id: 2, fase: 'pausa_curta' })], as(10, 30))).toBeNull();
+    expect(focoEsperandoPausa([], as(10, 30))).toBeNull();
+  });
 });

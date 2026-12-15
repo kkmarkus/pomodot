@@ -18,7 +18,7 @@ export function SeletorDeEstimativa({ valor, aoMudar }: { valor: number; aoMudar
         onPress={() => aoMudar(valor + delta)}
         style={[estilos.passo, desabilitado && estilos.desabilitado]}
       >
-        <IconePixel nome={icone} cor={cores.creme} ponto={2} />
+        <IconePixel nome={icone} cor={cores.creme} />
       </Pressable>
     );
   };

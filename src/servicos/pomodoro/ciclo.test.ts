@@ -61,4 +61,11 @@ describe('ciclo do pomodoro', () => {
     }
     expect((await ciclo.iniciarPausa(id, em(160))).fase).toBe('pausa_longa');
   });
+
+  it('sessões de outro dia, mesmo adiante, não entram no ciclo de hoje', async () => {
+    const { ciclo, repo, id } = await preparar();
+    const amanha = await repo.iniciar({ tarefaId: id, fase: 'foco', duracaoPlanejadaSeg: 1500 }, em(24 * 60).toISOString());
+    await repo.salvar({ ...amanha, estado: 'completa', fim: em(24 * 60 + 25).toISOString(), focadoSeg: 1500 });
+    expect(await ciclo.doDia(em(0))).toEqual([]);
+  });
 });

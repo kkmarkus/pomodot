@@ -35,7 +35,7 @@ export function TelaDeTarefa({ titulo, rodape, children, refDaRolagem }: Props) 
       <View style={[estilos.cabecalho, { paddingTop: insets.top + 12 }]}>
         <Text style={estilos.titulo}>{titulo}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={() => router.back()} style={estilos.fechar}>
-          <IconePixel nome="fechar" cor={cores.creme} ponto={2} />
+          <IconePixel nome="fechar" cor={cores.creme} />
         </Pressable>
       </View>
       <ScrollView ref={refDaRolagem} style={estilos.rolagem} contentContainerStyle={estilos.conteudo} keyboardShouldPersistTaps="handled">

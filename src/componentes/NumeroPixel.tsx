@@ -1,0 +1,75 @@
+import { StyleSheet, Text, View } from 'react-native';
+
+import { fontes } from '../tema/tipografia';
+
+// Na fonte, cada ponto mede 0,082 do tamanho e a grade anda de 0,1 em 0,1.
+const PONTO = 0.082;
+const PASSO = 0.1;
+const ALTURA_DO_NUMERO = 0.7;
+// Os números não são centrados no próprio espaço (sobra 0,009 antes e 0,109 depois). Os sinais
+// ocupam colunas com as mesmas sobras, e o vão fica igual dos dois lados.
+const SOBRA_ANTES = 0.009;
+const SOBRA_DEPOIS = 0.109;
+
+// Os ":" e a "," da Doto saem como borrões na tela; aqui são desenhados na grade dos números.
+// Cada ponto é [coluna, linha], com a linha 0 apoiada na base dos números e a -1 abaixo dela.
+const SINAIS: Record<string, { colunas: number; pontos: [number, number][] }> = {
+  ':': { colunas: 1, pontos: [[0, 4], [0, 2]] },
+  ',': { colunas: 2, pontos: [[1, 0], [0, -1]] },
+};
+
+interface Props {
+  valor: string; // números com ":" ou ",", como "18:50" e "4,6"
+  tamanho: number; // tamanho da fonte dos números
+  cor: string;
+  rotulo?: string; // para o leitor de tela; sem ele, lê o próprio valor
+  centrado?: boolean; // o número está no meio da tela, e não encostado à esquerda
+}
+
+export function NumeroPixel({ valor, tamanho, cor, rotulo = valor, centrado = false }: Props) {
+  const numero = [estilos.numero, { fontSize: tamanho, color: cor }];
+
+  return (
+    // Centrado: compensa a sobra desigual dos números, para o desenho (e não a caixa) ficar no meio.
+    <View
+      style={[estilos.linha, centrado && { paddingLeft: tamanho * (SOBRA_DEPOIS - SOBRA_ANTES) }]}
+      accessible
+      accessibilityLabel={rotulo}
+    >
+      {valor.split(/([:,])/).map((trecho, i) => {
+        const sinal = SINAIS[trecho];
+        if (!sinal) {
+          return (
+            <Text key={i} style={numero} allowFontScaling={false}>
+              {trecho}
+            </Text>
+          );
+        }
+        const largura = SOBRA_ANTES + (sinal.colunas - 1) * PASSO + PONTO + SOBRA_DEPOIS;
+        return (
+          <View key={i} style={{ width: tamanho * largura, height: tamanho * ALTURA_DO_NUMERO }}>
+            {sinal.pontos.map(([coluna, linha]) => (
+              <View
+                key={`${coluna},${linha}`}
+                style={{
+                  position: 'absolute',
+                  left: tamanho * (SOBRA_ANTES + coluna * PASSO),
+                  bottom: tamanho * (SOBRA_ANTES + linha * PASSO),
+                  width: tamanho * PONTO,
+                  height: tamanho * PONTO,
+                  backgroundColor: cor,
+                }}
+              />
+            ))}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  // Alinhar pela linha de base põe o pé do quadro dos sinais no pé dos números.
+  linha: { flexDirection: 'row', alignItems: 'baseline' },
+  numero: { fontFamily: fontes.numero },
+});

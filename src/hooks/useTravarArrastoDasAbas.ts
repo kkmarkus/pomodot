@@ -42,7 +42,7 @@ export function useTravarArrastoDasAbas() {
 
   return {
     // Para a View que envolve a faixa (recebe os toques que começam em qualquer ponto dela).
-    aoTocarNaFaixa: { onTouchStart: travar, onTouchEnd: liberar },
+    aoTocarNaFaixa: { onTouchStart: travar, onTouchEnd: liberar, onTouchCancel: liberar },
     // Para o ScrollView da faixa: quando o dedo levanta depois de arrastar, o toque já foi cancelado.
     aoArrastarNaFaixa: { onScrollBeginDrag: travar, onScrollEndDrag: liberar },
   };

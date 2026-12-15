@@ -57,7 +57,7 @@ export function LinhaDeTarefa({ tarefa, feitas, hoje, estaAtrasada, emFoco, aoCo
         <>
           <PontosDeProgresso estimativa={tarefa.estimativa} feitas={feitas} />
           <Pressable accessibilityRole="button" accessibilityLabel={`Iniciar foco em ${tarefa.titulo}`} onPress={aoIniciarFoco} style={estilos.alvo}>
-            <IconePixel nome="play" cor={cores.creme} ponto={2.25} />
+            <IconePixel nome="play" cor={cores.creme} ponto={3} />
           </Pressable>
         </>
       )}
