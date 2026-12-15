@@ -9,19 +9,20 @@ import { IconePixel } from '../../componentes/IconePixel';
 import { NumeroPixel } from '../../componentes/NumeroPixel';
 import { useInicio } from '../../hooks/useInicio';
 import { useTravarArrastoDasAbas } from '../../hooks/useTravarArrastoDasAbas';
-import { AJUSTES_EM_USO } from '../../provisorio/ajustesEmUso';
 import { avisoDeAtrasadas, avisoFoiDispensado, cabecalho, emHoras, semanaDeFoco, sequenciaDeDias } from '../../regras/inicio';
 import { contagemDeHoje, descricaoDoPrazo, tarefasParaFoco } from '../../regras/tarefas';
 import { cores } from '../../tema/cores';
-import { destaquePadrao } from '../../tema/paletas';
 import { fontes } from '../../tema/tipografia';
 import { hojeDe } from '../../utils/datas';
+import { useAjustes, useDestaque } from '../../contexto/AjustesContexto';
 
 const ALTURA_DAS_BARRAS = 96;
 const PISO_DA_ESCALA_SEG = 2 * 3600; // um dia curto não vira uma barra cheia
 
 export default function Inicio() {
   const insets = useSafeAreaInsets();
+  const { ajustes } = useAjustes();
+  const destaque = useDestaque();
   const { dados, dispensadas, dispensarAviso, iniciarPausa } = useInicio();
   const { aoTocarNaFaixa } = useTravarArrastoDasAbas();
 
@@ -36,7 +37,7 @@ export default function Inicio() {
   const escala = Math.max(PISO_DA_ESCALA_SEG, ...semana.map((d) => d.segundos));
   const sequencia = sequenciaDeDias(sessoes, hoje);
   const aviso = avisoDeAtrasadas(tarefas, agora);
-  const mostrarAviso = aviso !== null && !avisoFoiDispensado(dispensadas, aviso.ids);
+  const mostrarAviso = ajustes.avisos && aviso !== null && !avisoFoiDispensado(dispensadas, aviso.ids);
 
   return (
     <View style={estilos.tela}>
@@ -58,11 +59,11 @@ export default function Inicio() {
         )}
 
         <View style={estilos.grade}>
-          <Card variante="destaque" estilo={estilos.indicador} rotulo={`Foco de hoje: ${emHoras(focoHoje)} de ${AJUSTES_EM_USO.metaHorasDia} horas; abrir estatísticas`} aoPressionar={() => router.navigate('/estatisticas')}>
+          <Card variante="destaque" estilo={estilos.indicador} rotulo={`Foco de hoje: ${emHoras(focoHoje)} de ${ajustes.metaHorasDia} horas; abrir estatísticas`} aoPressionar={() => router.navigate('/estatisticas')}>
             <Text style={[estilos.rotulo, { color: corDoTextoNoCard.destaque }]}>FOCO HOJE</Text>
             <View style={estilos.valor}>
               <NumeroPixel valor={emHoras(focoHoje)} tamanho={44} cor={corDoTextoNoCard.destaque} />
-              <Text style={[estilos.unidade, { color: corDoTextoNoCard.destaque }]}>/ {AJUSTES_EM_USO.metaHorasDia}H</Text>
+              <Text style={[estilos.unidade, { color: corDoTextoNoCard.destaque }]}>/ {ajustes.metaHorasDia}H</Text>
             </View>
           </Card>
           <Card estilo={estilos.indicador} rotulo={`Tarefas de hoje: ${feitas.feitas} de ${feitas.total} feitas; abrir a lista`} aoPressionar={() => router.navigate('/tarefas')}>
@@ -104,7 +105,7 @@ export default function Inicio() {
             <Text style={estilos.rotulo}>ESTA SEMANA</Text>
             <View style={estilos.total}>
               <NumeroPixel valor={emHoras(semana.reduce((total, d) => total + d.segundos, 0))} tamanho={40} cor={cores.creme} />
-              <Text style={estilos.unidade}>/ {AJUSTES_EM_USO.metaHorasDia * 5}H</Text>
+              <Text style={estilos.unidade}>/ {ajustes.metaHorasDia * 5}H</Text>
             </View>
           </View>
           <View style={estilos.barras}>
@@ -115,7 +116,7 @@ export default function Inicio() {
                     estilos.barra,
                     { height: Math.max(4, Math.round((d.segundos / escala) * ALTURA_DAS_BARRAS)) },
                     d.segundos > 0 && estilos.barraComFoco,
-                    d.ehHoje && estilos.barraDeHoje,
+                    d.ehHoje && { backgroundColor: destaque },
                   ]}
                 />
                 <Text style={estilos.letra}>{d.letra}</Text>
@@ -153,7 +154,6 @@ const estilos = StyleSheet.create({
   coluna: { alignItems: 'center', gap: 4 },
   barra: { width: 16, borderRadius: 3, backgroundColor: cores.trilho },
   barraComFoco: { backgroundColor: cores.textoClaro },
-  barraDeHoje: { backgroundColor: destaquePadrao },
   letra: { fontFamily: fontes.texto, fontSize: 9, color: cores.textoSecundario },
   galeria: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
 });

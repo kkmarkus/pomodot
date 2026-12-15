@@ -8,12 +8,13 @@ import {
   type Anel,
 } from '../regras/relogio';
 import { cores } from '../tema/cores';
-import { destaquePadrao } from '../tema/paletas';
 import { fontes } from '../tema/tipografia';
 import { IconePixel } from './IconePixel';
+import { useDestaque } from '../contexto/AjustesContexto';
 
 // A bolinha do número escolhido: dá um pulo a cada valor que passa por ela.
 function Bolinha({ x, y, valor }: { x: number; y: number; valor: number }) {
+  const destaque = useDestaque();
   const [escala] = useState(() => new Animated.Value(1));
   useEffect(() => {
     escala.setValue(1.22);
@@ -23,7 +24,7 @@ function Bolinha({ x, y, valor }: { x: number; y: number; valor: number }) {
     <Animated.View
       style={[
         estilos.casa,
-        estilos.escolhido,
+        { backgroundColor: destaque },
         { left: x - CASA_DO_NUMERO / 2, top: y - CASA_DO_NUMERO / 2, transform: [{ scale: escala }] },
       ]}
     />
@@ -44,6 +45,7 @@ interface Props {
 
 // Os anéis do relógio: arrastar gira, tocar num número o leva ao marcador.
 export function AneisDoRelogio({ lado, posicao, desvio, aoTocar, aoPegar, aoArrastar, aoSoltar, aoConfirmar }: Props) {
+  const destaque = useDestaque();
   // Os desenhos não recebem toque, então locationX/Y são sempre relativos ao quadrado.
   const [gesto] = useState(() => {
     let toque: { anel: Anel; x: number; y: number; angulo: number; girava: boolean } | null = null;
@@ -103,7 +105,7 @@ export function AneisDoRelogio({ lado, posicao, desvio, aoTocar, aoPegar, aoArra
   const marcador = (rotulo: string, raio: number) => {
     const p = pontoNoAnel(ANGULO_DO_MARCADOR, raio * lado, lado);
     return (
-      <View style={[estilos.marcador, { left: p.x - 20, top: p.y - 13 }]}>
+      <View style={[estilos.marcador, { backgroundColor: destaque, left: p.x - 20, top: p.y - 13 }]}>
         <Text style={estilos.textoDoMarcador}>{rotulo}</Text>
       </View>
     );
@@ -141,11 +143,10 @@ export function AneisDoRelogio({ lado, posicao, desvio, aoTocar, aoPegar, aoArra
 
 const estilos = StyleSheet.create({
   casa: { position: 'absolute', width: CASA_DO_NUMERO, height: CASA_DO_NUMERO, borderRadius: CASA_DO_NUMERO / 2, alignItems: 'center', justifyContent: 'center' },
-  escolhido: { backgroundColor: destaquePadrao },
   numero: { fontFamily: fontes.texto, fontSize: 17, color: cores.creme },
   marcador: {
     position: 'absolute', width: 40, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: destaquePadrao, transform: [{ rotate: '-45deg' }],
+    transform: [{ rotate: '-45deg' }],
   },
   textoDoMarcador: { fontFamily: fontes.textoNegrito, fontSize: 11, color: cores.creme },
   confirmar: {

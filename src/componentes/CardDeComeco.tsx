@@ -2,10 +2,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { interpretar } from '../regras/parser';
 import { cores } from '../tema/cores';
-import { destaquePadrao } from '../tema/paletas';
 import { fontes } from '../tema/tipografia';
 import { BotaoPrincipal } from './BotaoPrincipal';
 import { Card } from './Card';
+import { useDestaque } from '../contexto/AjustesContexto';
 
 const EXEMPLO = 'estudar cálculo amanhã 19h';
 
@@ -15,6 +15,7 @@ interface Props {
 }
 
 export function CardDeComeco({ primeiraVez, aoCriar }: Props) {
+  const destaque = useDestaque();
   if (!primeiraVez) {
     return (
       <Card estilo={estilos.card}>
@@ -36,7 +37,7 @@ export function CardDeComeco({ primeiraVez, aoCriar }: Props) {
         <Text style={estilos.textoDoExemplo}>{EXEMPLO}</Text>
         <View style={estilos.pilulas}>
           {marcas.map((m) => (
-            <Text key={m.inicio} style={estilos.pilula}>{EXEMPLO.slice(m.inicio, m.fim)}</Text>
+            <Text key={m.inicio} style={[estilos.pilula, { backgroundColor: destaque }]}>{EXEMPLO.slice(m.inicio, m.fim)}</Text>
           ))}
         </View>
       </Pressable>
@@ -54,7 +55,7 @@ const estilos = StyleSheet.create({
   textoDoExemplo: { fontFamily: fontes.texto, fontSize: 15, color: cores.creme },
   pilulas: { flexDirection: 'row', gap: 6 },
   pilula: {
-    overflow: 'hidden', borderRadius: 13, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: destaquePadrao,
+    overflow: 'hidden', borderRadius: 13, paddingHorizontal: 10, paddingVertical: 5,
     fontFamily: fontes.textoNegrito, fontSize: 10, color: cores.creme,
   },
 });

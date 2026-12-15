@@ -10,18 +10,20 @@ import { NumeroPixel } from '../componentes/NumeroPixel';
 import { useBanco } from '../contexto/BancoContexto';
 import { criarSessoesRepositorio } from '../dados/sessoesRepositorio';
 import { criarTarefasRepositorio, type Tarefa } from '../dados/tarefasRepositorio';
-import { AJUSTES_EM_USO } from '../provisorio/ajustesEmUso';
 import { fimDoDia, formatarTempo, inicioDoDia } from '../regras/pomodoro';
 import { montarResumo, tempoNaTarefa, textoDoQueFalta } from '../regras/resumo';
 import { proximaAoConcluir } from '../regras/tarefas';
 import { cores } from '../tema/cores';
-import { destaquePadrao } from '../tema/paletas';
 import { fontes } from '../tema/tipografia';
 import { hojeDe } from '../utils/datas';
+import { useAjustes, useDestaque } from '../contexto/AjustesContexto';
+import { pomodorosDaMeta } from '../regras/ajustes';
 
 type Dados = ReturnType<typeof montarResumo> & { tarefa: Tarefa };
 
 export default function Resumo() {
+  const { ajustes } = useAjustes();
+  const destaque = useDestaque();
   const insets = useSafeAreaInsets();
   const { sessaoId } = useLocalSearchParams<{ sessaoId?: string }>();
   const id = Number(sessaoId);
@@ -94,7 +96,7 @@ export default function Resumo() {
 
   const { tarefa, completa, focadoSeg, planejadoSeg, feitas, totalSeg, pomodorosHoje } = dados;
   const naTarefa = tempoNaTarefa(totalSeg);
-  const metaDePomodoros = AJUSTES_EM_USO.metaHorasDia * 2;
+  const metaDePomodoros = pomodorosDaMeta(ajustes);
   const concluida = tarefa.concluidaEm !== null || tarefa.excluidaEm !== null;
 
   return (
@@ -138,7 +140,7 @@ export default function Resumo() {
           </View>
           <View style={estilos.barras}>
             {Array.from({ length: metaDePomodoros }, (_, i) => (
-              <View key={i} style={[estilos.barra, i < pomodorosHoje && estilos.barraFeita, i === pomodorosHoje - 1 && estilos.barraAtual]} />
+              <View key={i} style={[estilos.barra, i < pomodorosHoje && estilos.barraFeita, i === pomodorosHoje - 1 && { backgroundColor: destaque }]} />
             ))}
           </View>
         </Card>
@@ -196,7 +198,6 @@ const estilos = StyleSheet.create({
   barras: { flexDirection: 'row', gap: 8 },
   barra: { flex: 1, height: 10, borderRadius: 5, backgroundColor: cores.trilho },
   barraFeita: { backgroundColor: cores.textoClaro },
-  barraAtual: { backgroundColor: destaquePadrao },
   descartar: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   textoDoDescartar: { fontFamily: fontes.texto, fontSize: 12, textDecorationLine: 'underline', color: cores.textoSecundario },
   aviso: { fontFamily: fontes.texto, fontSize: 11, textAlign: 'center', color: cores.textoSecundario },

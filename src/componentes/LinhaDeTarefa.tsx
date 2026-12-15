@@ -2,12 +2,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { descricaoDoPrazo, ehLembrete, type TarefaDaLista } from '../regras/tarefas';
 import { cores } from '../tema/cores';
-import { destaquePadrao } from '../tema/paletas';
 import { fontes } from '../tema/tipografia';
 import type { Data } from '../utils/datas';
 import { IconePixel } from './IconePixel';
 import { PontosDeProgresso } from './PontosDeProgresso';
 import { SinoPixel } from './SinoPixel';
+import { useDestaque } from '../contexto/AjustesContexto';
 
 interface Props {
   tarefa: TarefaDaLista;
@@ -24,8 +24,10 @@ export function LinhaDeTarefa({ tarefa, feitas, hoje, estaAtrasada, emFoco, aoCo
   const prazo = descricaoDoPrazo(tarefa, hoje);
   const lembrete = ehLembrete(tarefa);
 
+  const destaque = useDestaque();
+
   return (
-    <View style={[estilos.linha, emFoco && estilos.emFoco]}>
+    <View style={[estilos.linha, emFoco && { borderColor: destaque }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`Concluir ${tarefa.titulo}`} onPress={aoConcluir} style={estilos.alvo}>
         <View style={estilos.circulo} />
       </Pressable>
@@ -77,7 +79,6 @@ const estilos = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 20,
   },
-  emFoco: { borderColor: destaquePadrao },
   alvo: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   circulo: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: cores.anel },
   texto: { flex: 1, minHeight: 44, justifyContent: 'center' },

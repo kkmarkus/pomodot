@@ -75,7 +75,7 @@ export const opcoesDePrazo = (hoje: Data) =>
     data: paraIso(somarDias(hoje, dias)),
   }));
 
-export const minutosEstimados = (pomodoros: number): number => pomodoros * AJUSTES_PADRAO.focoMin;
+export const minutosEstimados = (pomodoros: number, focoMin: number = AJUSTES_PADRAO.focoMin): number => pomodoros * focoMin;
 
 export const paraEdicao = (t: Tarefa): Required<DadosTarefa> => ({
   titulo: t.titulo,

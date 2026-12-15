@@ -13,12 +13,12 @@ import { SecaoDeConcluidas } from '../../componentes/SecaoDeConcluidas';
 import type { Tarefa } from '../../dados/tarefasRepositorio';
 import { useListaDeTarefas } from '../../hooks/useListaDeTarefas';
 import { useTravarArrastoDasAbas } from '../../hooks/useTravarArrastoDasAbas';
-import { AJUSTES_EM_USO } from '../../provisorio/ajustesEmUso';
 import { venceu } from '../../regras/pomodoro';
 import { agruparTarefas, atrasada, contagemDeHoje, FILTROS, mensagemVazia, secoesDoFiltro, type Filtro } from '../../regras/tarefas';
 import { cores } from '../../tema/cores';
 import { fontes } from '../../tema/tipografia';
 import { hojeDe } from '../../utils/datas';
+import { useAjustes } from '../../contexto/AjustesContexto';
 
 const TEMPO_DO_AVISO_MS = 5000;
 
@@ -28,6 +28,7 @@ interface Aviso {
 }
 
 export default function Tarefas() {
+  const { ajustes } = useAjustes();
   const insets = useSafeAreaInsets();
   const { dados, concluir, desfazerConclusao, reabrir, restaurar } = useListaDeTarefas();
   const { aoTocarNaFaixa, aoArrastarNaFaixa } = useTravarArrastoDasAbas();
@@ -167,7 +168,7 @@ export default function Tarefas() {
 
       <FolhaDeConfirmacao
         visivel={confirmar !== null}
-        rotulo={`INICIAR FOCO · ${AJUSTES_EM_USO.focoMin} MIN`}
+        rotulo={`INICIAR FOCO · ${ajustes.focoMin} MIN`}
         titulo={confirmar?.titulo ?? ''}
         textoDoConfirmar="INICIAR"
         aoCancelar={() => setConfirmar(null)}

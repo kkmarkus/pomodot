@@ -4,9 +4,9 @@ import { AppState } from 'react-native';
 import { useBanco } from '../contexto/BancoContexto';
 import { criarSessoesRepositorio, type Sessao } from '../dados/sessoesRepositorio';
 import { criarTarefasRepositorio } from '../dados/tarefasRepositorio';
-import { AJUSTES_EM_USO } from '../provisorio/ajustesEmUso';
 import { venceu } from '../regras/pomodoro';
 import { criarCicloPomodoro } from '../servicos/pomodoro/ciclo';
+import { useAjustes } from '../contexto/AjustesContexto';
 
 interface Estado {
   sessao: Sessao | null; // a ativa, ou a que acabou e espera o próximo passo
@@ -19,8 +19,9 @@ interface Estado {
 // volta ao app não podem mexer no banco ao mesmo tempo.
 export function useSessaoDeFoco(tarefaPedida: number | null) {
   const banco = useBanco();
+  const { ajustes } = useAjustes();
   const tarefasRepo = useMemo(() => criarTarefasRepositorio(banco), [banco]);
-  const ciclo = useMemo(() => criarCicloPomodoro(criarSessoesRepositorio(banco), AJUSTES_EM_USO), [banco]);
+  const ciclo = useMemo(() => criarCicloPomodoro(criarSessoesRepositorio(banco), ajustes), [banco, ajustes]);
   const [estado, setEstado] = useState<Estado | null>(null);
   const [agora, setAgora] = useState(() => new Date());
   const [falha, setFalha] = useState(false);

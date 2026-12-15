@@ -5,8 +5,10 @@ import { cores } from '../tema/cores';
 import { fontes } from '../tema/tipografia';
 import { CardDeCampo } from './CardDeCampo';
 import { IconePixel } from './IconePixel';
+import { useAjustes } from '../contexto/AjustesContexto';
 
 export function SeletorDeEstimativa({ valor, aoMudar }: { valor: number; aoMudar: (n: number) => void }) {
+  const { ajustes } = useAjustes();
   const passo = (delta: number, rotulo: string, icone: 'mais' | 'menos') => {
     const desabilitado = limitarEstimativa(valor + delta) === valor;
     return (
@@ -29,7 +31,7 @@ export function SeletorDeEstimativa({ valor, aoMudar }: { valor: number; aoMudar
         {passo(-1, 'Menos um pomodoro', 'menos')}
         <View style={estilos.centro} accessibilityLiveRegion="polite">
           <Text style={estilos.numero} accessibilityLabel={`${valor} de ${ESTIMATIVA_MAXIMA} pomodoros`}>{valor}</Text>
-          <Text style={estilos.detalhe}>{valor ? `≈ ${minutosEstimados(valor)} MIN` : 'SÓ LEMBRETE'}</Text>
+          <Text style={estilos.detalhe}>{valor ? `≈ ${minutosEstimados(valor, ajustes.focoMin)} MIN` : 'SÓ LEMBRETE'}</Text>
         </View>
         {passo(1, 'Mais um pomodoro', 'mais')}
       </View>

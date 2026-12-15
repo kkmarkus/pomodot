@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { cores } from '../tema/cores';
-import { destaquePadrao } from '../tema/paletas';
 import { IconePixel, type NomeIcone } from './IconePixel';
+import { useDestaque } from '../contexto/AjustesContexto';
 
 export interface ItemNavegacao {
   chave: string;
@@ -24,7 +24,7 @@ interface Props {
 // Cápsula de abas: uma pílula de destaque desliza dentro dela até o ícone da aba exibida.
 // Não conhece rotas: quem a usa traduz a rota em índice e entrega a posição do pager.
 export function Navegacao({ itens, ativo, posicao, aoSelecionar, margemInferior = 0 }: Props) {
-  const destaque = destaquePadrao;
+  const destaque = useDestaque();
   const [largura, setLargura] = useState(0);
   const celula = largura / itens.length;
 

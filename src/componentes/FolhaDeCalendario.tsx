@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { cores } from '../tema/cores';
-import { destaquePadrao } from '../tema/paletas';
 import { fontes } from '../tema/tipografia';
 import { comparar, deIso, diaDaSemana, gradeDoMes, paraIso, somarMeses, type Data } from '../utils/datas';
 import { FolhaInferior } from './FolhaInferior';
 import { IconePixel } from './IconePixel';
+import { useDestaque } from '../contexto/AjustesContexto';
 
 const SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 const NOMES_DOS_DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -23,6 +23,7 @@ interface Props {
 }
 
 export function FolhaDeCalendario({ atual, hoje, aoCancelar, aoEscolher }: Props) {
+  const destaque = useDestaque();
   const escolhido = atual ? deIso(atual) : null;
   const primeiroMes = { ...hoje, dia: 1 };
   const [mes, setMes] = useState(() =>
@@ -74,7 +75,7 @@ export function FolhaDeCalendario({ atual, hoje, aoCancelar, aoEscolher }: Props
                   onPress={() => aoEscolher(paraIso(d))}
                   style={estilos.casa}
                 >
-                  <View style={[estilos.dia, comparar(d, hoje) === 0 && estilos.hoje, marcado && estilos.marcado]}>
+                  <View style={[estilos.dia, comparar(d, hoje) === 0 && estilos.hoje, marcado && { backgroundColor: destaque, borderColor: destaque }]}>
                     <Text style={[estilos.numero, passado && estilos.apagado]}>{d.dia}</Text>
                   </View>
                 </Pressable>
@@ -96,7 +97,6 @@ const estilos = StyleSheet.create({
   letra: { height: 24, textAlign: 'center', fontFamily: fontes.texto, fontSize: 11, color: cores.textoSecundario },
   dia: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   hoje: { borderColor: cores.creme },
-  marcado: { backgroundColor: destaquePadrao, borderColor: destaquePadrao },
   numero: { fontFamily: fontes.texto, fontSize: 14, color: cores.creme },
   apagado: { opacity: 0.3 },
 });

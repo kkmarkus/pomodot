@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { cores } from '../tema/cores';
-import { destaquePadrao } from '../tema/paletas';
+import { useDestaque } from '../contexto/AjustesContexto';
 
 export type VarianteDoCard = 'padrao' | 'destaque' | 'creme';
 
@@ -24,7 +24,8 @@ interface Props {
 }
 
 export function Card({ children, variante = 'padrao', aoPressionar, rotulo, estilo }: Props) {
-  const aparencia = [estilos.base, variantes[variante], estilo];
+  const destaque = useDestaque();
+  const aparencia = [estilos.base, variantes[variante], variante === 'destaque' && { backgroundColor: destaque, borderColor: destaque }, estilo];
   if (!aoPressionar) return <View style={aparencia}>{children}</View>;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={rotulo} onPress={aoPressionar} style={({ pressed }) => [aparencia, pressed && estilos.pressionado]}>
@@ -40,6 +41,6 @@ const estilos = StyleSheet.create({
 
 const variantes = StyleSheet.create({
   padrao: { backgroundColor: cores.card, borderColor: cores.borda },
-  destaque: { backgroundColor: destaquePadrao, borderColor: destaquePadrao },
+  destaque: {},
   creme: { backgroundColor: cores.creme, borderColor: cores.creme },
 });

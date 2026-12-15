@@ -3,7 +3,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { montarDial } from '../regras/dial';
 import { cores } from '../tema/cores';
-import { destaquePadrao } from '../tema/paletas';
+import { useDestaque } from '../contexto/AjustesContexto';
 
 interface Props {
   tamanho: number;
@@ -18,6 +18,7 @@ interface Props {
 // Um componente só para o Foco e o Standby ficarem idênticos. Toda a geometria vem de
 // regras/dial.ts; aqui só se desenha. `memo`: o dial só redesenha quando o que vai nele muda.
 export const DialDePontos = memo(function DialDePontos({ tamanho, fracao, duracaoSeg, apagado = false }: Props) {
+  const destaque = useDestaque();
   const dial = useMemo(() => montarDial({ tamanho, fracao, duracaoSeg }), [tamanho, fracao, duracaoSeg]);
   const c = tamanho / 2;
 
@@ -35,7 +36,7 @@ export const DialDePontos = memo(function DialDePontos({ tamanho, fracao, duraca
       <Path d={dial.tracosAcesos} stroke={cores.textoSecundario} strokeWidth={2} strokeLinecap="round" fill="none" />
       <Circle cx={c} cy={c} r={dial.raioDoAnel} stroke={cores.anel} strokeWidth={3} fill="none" />
       <Path d={dial.pontosApagados} fill={cores.pontoApagado} />
-      <Path d={dial.pontosAcesos} fill={destaquePadrao} />
+      <Path d={dial.pontosAcesos} fill={destaque} />
     </Svg>
   );
 });

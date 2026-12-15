@@ -3,7 +3,6 @@ import { useFocusEffect } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Sessao } from '../dados/sessoesRepositorio';
-import { AJUSTES_EM_USO } from '../provisorio/ajustesEmUso';
 import { duracaoDaFase, fimDoDia, focoEsperandoPausa, formatarTempo, inicioDoDia, NOME_DA_FASE, posicaoNoCiclo, proximaPausa, restanteSeg, venceu } from '../regras/pomodoro';
 import { cores } from '../tema/cores';
 import { fontes } from '../tema/tipografia';
@@ -12,6 +11,7 @@ import { Card } from './Card';
 import { CardDeComeco } from './CardDeComeco';
 import { DialDePontos } from './DialDePontos';
 import { NumeroPixel } from './NumeroPixel';
+import { useAjustes } from '../contexto/AjustesContexto';
 
 interface Props {
   sessoes: Sessao[];
@@ -23,6 +23,7 @@ interface Props {
 }
 
 export function CardDoPomodoro({ sessoes, titulo, comeco, aoCriar, aoIniciarPausa, aoAbrir }: Props) {
+  const { ajustes } = useAjustes();
   const ativa = sessoes.find((s) => s.estado === 'ativa');
   const [agora, setAgora] = useState(() => new Date());
   const rodando = !!ativa && !ativa.pausadoDesde;
@@ -41,14 +42,14 @@ export function CardDoPomodoro({ sessoes, titulo, comeco, aoCriar, aoIniciarPaus
   const pendente = focoEsperandoPausa(sessoes, agora);
 
   if (pendente) {
-    const pausa = proximaPausa(doDia, AJUSTES_EM_USO);
+    const pausa = proximaPausa(doDia, ajustes);
     return (
       <Card estilo={estilos.semSessao}>
         <View style={estilos.textos}>
           <Text style={estilos.rotulo}>FOCO CONCLUÍDO</Text>
           <Text style={estilos.frase} numberOfLines={2}>{titulo}</Text>
           <Text style={estilos.frase}>
-            Hora da {NOME_DA_FASE[pausa].toLowerCase()} de {duracaoDaFase(pausa, AJUSTES_EM_USO) / 60} min.
+            Hora da {NOME_DA_FASE[pausa].toLowerCase()} de {duracaoDaFase(pausa, ajustes) / 60} min.
           </Text>
         </View>
         <BotaoPrincipal rotulo="INICIAR PAUSA" variante="destaque" aoPressionar={() => aoIniciarPausa(pendente.tarefaId)} />
@@ -81,7 +82,7 @@ export function CardDoPomodoro({ sessoes, titulo, comeco, aoCriar, aoIniciarPaus
       <DialDePontos tamanho={128} fracao={restante / ativa.duracaoPlanejadaSeg} duracaoSeg={ativa.duracaoPlanejadaSeg} apagado={ativa.pausadoDesde !== null} />
       <View style={estilos.textos}>
         <Text style={estilos.rotulo}>
-          {NOME_DA_FASE[ativa.fase]} · {posicaoNoCiclo(doDia, ativa, AJUSTES_EM_USO)}/{AJUSTES_EM_USO.ciclosAteALonga}
+          {NOME_DA_FASE[ativa.fase]} · {posicaoNoCiclo(doDia, ativa, ajustes)}/{ajustes.ciclosAteALonga}
         </Text>
         <NumeroPixel valor={formatarTempo(restante)} tamanho={36} cor={ativa.pausadoDesde ? cores.decorativo : cores.creme} />
         <Text style={estilos.frase} numberOfLines={2}>{titulo}</Text>

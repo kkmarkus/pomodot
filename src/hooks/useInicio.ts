@@ -5,10 +5,10 @@ import { AppState } from 'react-native';
 import { useBanco } from '../contexto/BancoContexto';
 import { criarSessoesRepositorio, type Sessao } from '../dados/sessoesRepositorio';
 import { criarTarefasRepositorio, type Tarefa } from '../dados/tarefasRepositorio';
-import { AJUSTES_EM_USO } from '../provisorio/ajustesEmUso';
 import { focoEsperandoPausa } from '../regras/pomodoro';
 import { desdeConcluidas } from '../regras/tarefas';
 import { criarCicloPomodoro } from '../servicos/pomodoro/ciclo';
+import { useAjustes } from '../contexto/AjustesContexto';
 
 interface Dados {
   agora: Date;
@@ -21,6 +21,7 @@ interface Dados {
 // A única escrita é começar a pausa que ficou pendente; o resto é da tela Foco.
 export function useInicio() {
   const banco = useBanco();
+  const { ajustes } = useAjustes();
   const tarefasRepo = useMemo(() => criarTarefasRepositorio(banco), [banco]);
   const sessoesRepo = useMemo(() => criarSessoesRepositorio(banco), [banco]);
   const [dados, setDados] = useState<Dados | null>(null);
@@ -54,9 +55,9 @@ export function useInicio() {
 
   const iniciarPausa = useCallback(
     async (tarefaId: number) => {
-      await criarCicloPomodoro(sessoesRepo, AJUSTES_EM_USO).iniciarPausa(tarefaId, new Date());
+      await criarCicloPomodoro(sessoesRepo, ajustes).iniciarPausa(tarefaId, new Date());
     },
-    [sessoesRepo],
+    [sessoesRepo, ajustes],
   );
 
   return { dados, dispensadas, dispensarAviso: setDispensadas, iniciarPausa };

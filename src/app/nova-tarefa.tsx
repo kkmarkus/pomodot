@@ -19,9 +19,10 @@ import { interpretar, type TarefaInterpretada } from '../regras/parser';
 import { descricaoDoPrazo } from '../regras/tarefas';
 import { escreverNoTexto, type Mudanca } from '../regras/textoDaTarefa';
 import { cores } from '../tema/cores';
-import { destaquePadrao } from '../tema/paletas';
 import { fontes } from '../tema/tipografia';
 import { hojeDe } from '../utils/datas';
+import { useAjustes, useDestaque } from '../contexto/AjustesContexto';
+import { minutosPorPomodoro } from '../regras/ajustes';
 
 export default function NovaTarefa() {
   const { id, texto } = useLocalSearchParams<{ id?: string; texto?: string }>();
@@ -30,6 +31,9 @@ export default function NovaTarefa() {
 }
 
 function Criar({ textoInicial = '' }: { textoInicial?: string }) {
+  const destaque = useDestaque();
+  const { ajustes } = useAjustes();
+  const opcoes = { minutosPorPomodoro: minutosPorPomodoro(ajustes) };
   const banco = useBanco();
   const repo = useMemo(() => criarTarefasRepositorio(banco), [banco]);
   const [texto, setTexto] = useState(textoInicial);
@@ -44,7 +48,7 @@ function Criar({ textoInicial = '' }: { textoInicial?: string }) {
 
   const agora = new Date();
   const hoje = hojeDe(agora);
-  const { tarefas } = interpretar(texto, agora);
+  const { tarefas } = interpretar(texto, agora, opcoes);
   const rascunhos = montarRascunhos(tarefas, escolhas);
   const semTitulo = tarefas.length > 1 ? linhaSemTitulo(rascunhos) : null;
 
@@ -73,7 +77,7 @@ function Criar({ textoInicial = '' }: { textoInicial?: string }) {
           const { prazoData, prazoHora } = aviso.sugestao!;
           const novo = escrever(lida, { data: prazoData, ...(prazoHora && { hora: prazoHora }) });
           if (novo === null) return;
-          const relida = interpretar(novo, agora).tarefas.find((t) => t.inicioNoTexto === lida.inicioNoTexto);
+          const relida = interpretar(novo, agora, opcoes).tarefas.find((t) => t.inicioNoTexto === lida.inicioNoTexto);
           if (relida) setEscolhas((e) => ({ ...e, avisosDispensados: [...e.avisosDispensados, relida.linha] }));
         }}
         aoCorrigir={() => corrigir(lida)}
@@ -122,7 +126,7 @@ function Criar({ textoInicial = '' }: { textoInicial?: string }) {
         </>
       }
     >
-      <Card estilo={estilos.cardDoCampo}>
+      <Card estilo={[estilos.cardDoCampo, { borderColor: destaque }]}>
         <Text style={estilos.rotulo}>O QUE VOCÊ PRECISA FAZER?</Text>
         <TextInput
           ref={campo}
@@ -145,7 +149,7 @@ function Criar({ textoInicial = '' }: { textoInicial?: string }) {
         <View style={estilos.pilulas}>
           {tarefas.flatMap((t) =>
             t.marcas.map((m) => (
-              <Text key={`${t.inicioNoTexto}-${m.inicio}`} style={estilos.pilula}>
+              <Text key={`${t.inicioNoTexto}-${m.inicio}`} style={[estilos.pilula, { backgroundColor: destaque }]}>
                 {t.linha.slice(m.inicio, m.fim)}
               </Text>
             )),
@@ -196,12 +200,12 @@ function Criar({ textoInicial = '' }: { textoInicial?: string }) {
 }
 
 const estilos = StyleSheet.create({
-  cardDoCampo: { gap: 8, borderColor: destaquePadrao },
+  cardDoCampo: { gap: 8 },
   rotulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
   campo: { minHeight: 112, padding: 0, paddingBottom: 32, textAlignVertical: 'top', fontFamily: fontes.texto, fontSize: 18, lineHeight: 27, color: cores.creme },
   pilulas: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   pilula: {
-    overflow: 'hidden', borderRadius: 13, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: destaquePadrao,
+    overflow: 'hidden', borderRadius: 13, paddingHorizontal: 10, paddingVertical: 5,
     fontFamily: fontes.textoNegrito, fontSize: 10, color: cores.creme,
   },
   linha: { gap: 10 },

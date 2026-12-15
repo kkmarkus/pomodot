@@ -10,13 +10,14 @@ import { EscolhaDaTarefa } from '../componentes/EscolhaDaTarefa';
 import { IconePixel } from '../componentes/IconePixel';
 import { NumeroPixel } from '../componentes/NumeroPixel';
 import { useSessaoDeFoco } from '../hooks/useSessaoDeFoco';
-import { AJUSTES_EM_USO } from '../provisorio/ajustesEmUso';
 import { duracaoDaFase, formatarTempo, NOME_DA_FASE, posicaoNoCiclo, proximaPausa, restanteSeg } from '../regras/pomodoro';
 import { cores } from '../tema/cores';
 import { fontes } from '../tema/tipografia';
+import { useAjustes } from '../contexto/AjustesContexto';
 
 export default function Foco() {
   const insets = useSafeAreaInsets();
+  const { ajustes } = useAjustes();
   const [espaco, setEspaco] = useState({ largura: 0, altura: 0 }); // o que sobra para o dial
   const { tarefaId } = useLocalSearchParams<{ tarefaId?: string }>();
   const [pedida] = useState(() => (tarefaId ? Number(tarefaId) : null));
@@ -54,7 +55,7 @@ export default function Foco() {
   const emFoco = sessao.fase === 'foco';
   const restante = acabou ? 0 : Math.ceil(restanteSeg(sessao, foco.agora));
   const tamanho = Math.floor(Math.min(espaco.largura, espaco.altura, 360));
-  const pausa = proximaPausa(doDia, AJUSTES_EM_USO);
+  const pausa = proximaPausa(doDia, ajustes);
 
   const encerrar = async () => {
     const id = await foco.encerrar();
@@ -66,7 +67,7 @@ export default function Foco() {
     <View style={moldura}>
       <View style={estilos.cabecalho}>
         <Text style={estilos.rotulo}>
-          {NOME_DA_FASE[sessao.fase]} · {posicaoNoCiclo(doDia, sessao, AJUSTES_EM_USO)}/{AJUSTES_EM_USO.ciclosAteALonga}
+          {NOME_DA_FASE[sessao.fase]} · {posicaoNoCiclo(doDia, sessao, ajustes)}/{ajustes.ciclosAteALonga}
         </Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Voltar; o tempo continua" onPress={voltar} style={estilos.redondo}>
           {/* A ponta é fina e o peso fica do lado aberto: um pouco à esquerda, a seta parece no meio. */}
@@ -116,7 +117,7 @@ export default function Foco() {
             <View style={estilos.textosDaChamada}>
               <Text style={estilos.tituloDaChamada}>{emFoco ? 'FOCO CONCLUÍDO' : 'PAUSA CONCLUÍDA'}</Text>
               <Text style={estilos.textoDaChamada}>
-                {emFoco ? `Hora da ${NOME_DA_FASE[pausa].toLowerCase()} de ${duracaoDaFase(pausa, AJUSTES_EM_USO) / 60} min.` : 'Próximo pomodoro nesta tarefa?'}
+                {emFoco ? `Hora da ${NOME_DA_FASE[pausa].toLowerCase()} de ${duracaoDaFase(pausa, ajustes) / 60} min.` : 'Próximo pomodoro nesta tarefa?'}
               </Text>
             </View>
             <View style={estilos.botoesDaChamada}>

@@ -15,8 +15,7 @@ export type IdPaleta = (typeof paletas)[number]['id'];
 
 export const paletaPadrao: IdPaleta = 'azul';
 
-// Cor de destaque em uso. Os componentes leem daqui; a Etapa 9 troca por a escolhida nos Ajustes.
-export const destaquePadrao: string = paletas.find((p) => p.id === paletaPadrao)!.destaque;
+export const corDaPaleta = (id: IdPaleta): string => paletas.find((p) => p.id === id)!.destaque;
 
 // Cores das atividades nas estatísticas, na ordem de quem teve mais foco.
 export const coresDasAtividades: readonly string[] = [cores.atividade1, cores.atividade2, cores.atividade3, cores.atividade4, cores.atividade5];

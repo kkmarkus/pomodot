@@ -1,40 +1,135 @@
-// PROVISÓRIO (Etapa 4): só os botões de dados de exemplo. A tela real é da Etapa 9.
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BotaoPrincipal } from '../../componentes/BotaoPrincipal';
+import { Interruptor } from '../../componentes/Interruptor';
+import { LinhaDeNumero } from '../../componentes/LinhaDeNumero';
+import { SecaoDeBackup } from '../../componentes/SecaoDeBackup';
+import { SeletorDeCor } from '../../componentes/SeletorDeCor';
+import { useAjustes } from '../../contexto/AjustesContexto';
 import { useBanco } from '../../contexto/BancoContexto';
 import { apagarTudo, criarExemplos } from '../../provisorio/exemplos';
+import type { AjusteDeLigar, AjusteNumerico } from '../../regras/ajustes';
 import { cores } from '../../tema/cores';
+import { paletas } from '../../tema/paletas';
 import { fontes } from '../../tema/tipografia';
+
+const NUMEROS: { chave: AjusteNumerico; nome: string; unidade: string }[] = [
+  { chave: 'focoMin', nome: 'Foco', unidade: 'MIN' },
+  { chave: 'pausaCurtaMin', nome: 'Pausa curta', unidade: 'MIN' },
+  { chave: 'pausaLongaMin', nome: 'Pausa longa', unidade: 'MIN' },
+  { chave: 'ciclosAteALonga', nome: 'Ciclos até a longa', unidade: 'X' },
+  { chave: 'metaHorasDia', nome: 'Meta diária de foco', unidade: 'H' },
+];
 
 export default function Ajustes() {
   const insets = useSafeAreaInsets();
+  const { ajustes, mudar } = useAjustes();
+  const cor = paletas.find((p) => p.id === ajustes.corDeDestaque)!;
+
+  const chave = (qual: AjusteDeLigar, nome: string, descricao: string) => (
+    <View style={estilos.linha}>
+      <View style={estilos.textos}>
+        <Text style={estilos.nome}>{nome}</Text>
+        <Text style={estilos.descricao}>{descricao}</Text>
+      </View>
+      <Interruptor rotulo={nome} ligado={ajustes[qual]} aoMudar={(v) => mudar(qual, v)} />
+    </View>
+  );
+
+  return (
+    <View style={estilos.tela}>
+      <ScrollView style={[estilos.tela, { marginTop: insets.top }]} contentContainerStyle={estilos.conteudo}>
+        <Text style={estilos.titulo}>AJUSTES</Text>
+
+        <Secao titulo="POMODORO">
+          {NUMEROS.map((n) => (
+            <LinhaDeNumero key={n.chave} {...n} valor={ajustes[n.chave]} aoMudar={(v) => mudar(n.chave, v)} />
+          ))}
+        </Secao>
+
+        <Secao titulo="CICLO">{chave('pausaAutomatica', 'Pausa automática', 'Começa a pausa assim que o foco termina.')}</Secao>
+
+        <Secao titulo="INÍCIO">{chave('avisos', 'Avisos', 'Card das tarefas atrasadas.')}</Secao>
+
+        <Secao titulo="APARÊNCIA">
+          <View style={estilos.cores}>
+            <View style={estilos.nomeDaCor}>
+              <Text style={estilos.nome}>Cor de destaque</Text>
+              <Text style={estilos.rotulo}>{cor.nome.toUpperCase()}</Text>
+            </View>
+            <SeletorDeCor valor={ajustes.corDeDestaque} aoMudar={(id) => mudar('corDeDestaque', id)} />
+          </View>
+        </Secao>
+
+        <Secao titulo="DADOS">
+          <SecaoDeBackup />
+        </Secao>
+
+        <Secao titulo="SOBRE">
+          <Pressable accessibilityRole="button" onPress={() => router.push('/licencas')} style={estilos.linha}>
+            <Text style={estilos.nome}>Licenças</Text>
+            <Text style={estilos.rotulo}>ABRIR</Text>
+          </Pressable>
+          <View style={estilos.linha}>
+            <Text style={estilos.nome}>Versão</Text>
+            <Text style={estilos.rotulo}>{Constants.expoConfig?.version ?? '—'}</Text>
+          </View>
+        </Secao>
+
+        {__DEV__ && <BotoesDeTeste />}
+      </ScrollView>
+    </View>
+  );
+}
+
+function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <View style={estilos.secao}>
+      <Text style={estilos.rotulo}>{titulo}</Text>
+      <View style={estilos.caixa}>{children}</View>
+    </View>
+  );
+}
+
+// Só no modo de desenvolvimento: não vão para o APK.
+function BotoesDeTeste() {
   const banco = useBanco();
   const [status, setStatus] = useState('');
 
   const rodar = (nome: string, acao: () => Promise<void>) => async () => {
     try {
       await acao();
-      setStatus(`${nome}: pronto. Abra TAREFAS.`);
+      setStatus(`${nome}: pronto.`);
     } catch (e) {
       setStatus(`${nome} falhou: ${(e as Error).message}`);
     }
   };
 
   return (
-    <View style={[estilos.tela, { paddingTop: insets.top + 24 }]}>
-      <Text style={estilos.rotulo}>AJUSTES · PROVISÓRIO</Text>
-      <BotaoPrincipal rotulo="CRIAR TAREFAS DE EXEMPLO" variante="destaque" aoPressionar={rodar('Exemplos', () => criarExemplos(banco, new Date()))} />
+    <View style={estilos.secao}>
+      <Text style={estilos.rotulo}>TESTE · SÓ EM DESENVOLVIMENTO</Text>
+      <BotaoPrincipal rotulo="CRIAR TAREFAS DE EXEMPLO" variante="secundario" aoPressionar={rodar('Exemplos', () => criarExemplos(banco, new Date()))} />
       <BotaoPrincipal rotulo="APAGAR TODAS AS TAREFAS" variante="secundario" aoPressionar={rodar('Apagar', () => apagarTudo(banco))} />
-      {status !== '' && <Text style={estilos.status}>{status}</Text>}
+      {status !== '' && <Text style={estilos.descricao}>{status}</Text>}
     </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  tela: { flex: 1, backgroundColor: cores.fundo, paddingHorizontal: 16, gap: 12 },
+  tela: { flex: 1, backgroundColor: cores.fundo },
+  conteudo: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 16, gap: 16 },
+  titulo: { fontFamily: fontes.textoNegrito, fontSize: 18, letterSpacing: 1, color: cores.creme },
+  secao: { gap: 8 },
   rotulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
-  status: { fontFamily: fontes.texto, fontSize: 12, color: cores.creme },
+  caixa: { borderRadius: 20, borderWidth: 1, borderColor: cores.borda, backgroundColor: cores.card, paddingVertical: 4 },
+  linha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 52, paddingHorizontal: 16, paddingVertical: 6 },
+  textos: { flex: 1, gap: 2 },
+  nome: { fontFamily: fontes.texto, fontSize: 13, color: cores.creme },
+  descricao: { fontFamily: fontes.texto, fontSize: 11, lineHeight: 16, color: cores.textoSecundario },
+  cores: { gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
+  nomeDaCor: { flexDirection: 'row', justifyContent: 'space-between' },
 });

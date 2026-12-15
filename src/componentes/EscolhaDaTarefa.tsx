@@ -4,12 +4,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useBanco } from '../contexto/BancoContexto';
 import { criarSessoesRepositorio } from '../dados/sessoesRepositorio';
 import { criarTarefasRepositorio, type Tarefa } from '../dados/tarefasRepositorio';
-import { AJUSTES_EM_USO } from '../provisorio/ajustesEmUso';
 import { contarSessoesPorTarefa, tarefasParaFoco } from '../regras/tarefas';
 import { cores } from '../tema/cores';
-import { destaquePadrao } from '../tema/paletas';
 import { fontes } from '../tema/tipografia';
 import { BotaoPrincipal } from './BotaoPrincipal';
+import { useAjustes, useDestaque } from '../contexto/AjustesContexto';
 
 interface Props {
   aoEscolher: (tarefaId: number) => void;
@@ -18,6 +17,8 @@ interface Props {
 
 // Começar um foco sem ter partido de uma tarefa. Lembretes ficam de fora.
 export function EscolhaDaTarefa({ aoEscolher, aoCancelar }: Props) {
+  const destaque = useDestaque();
+  const { ajustes } = useAjustes();
   const banco = useBanco();
   const tarefasRepo = useMemo(() => criarTarefasRepositorio(banco), [banco]);
   const sessoesRepo = useMemo(() => criarSessoesRepositorio(banco), [banco]);
@@ -40,7 +41,7 @@ export function EscolhaDaTarefa({ aoEscolher, aoCancelar }: Props) {
 
   return (
     <View style={estilos.tela}>
-      <Text style={estilos.rotulo}>INICIAR FOCO · {AJUSTES_EM_USO.focoMin} MIN</Text>
+      <Text style={estilos.rotulo}>INICIAR FOCO · {ajustes.focoMin} MIN</Text>
       <Text style={estilos.pergunta}>O que você vai fazer?</Text>
       <ScrollView style={estilos.rolagem} contentContainerStyle={estilos.opcoes} accessibilityRole="radiogroup">
         {lista?.tarefas.length === 0 && <Text style={estilos.detalhe}>Nenhuma tarefa pendente. Crie uma primeiro.</Text>}
@@ -52,9 +53,9 @@ export function EscolhaDaTarefa({ aoEscolher, aoCancelar }: Props) {
               accessibilityRole="radio"
               accessibilityState={{ checked: marcada }}
               onPress={() => setEscolhida(t.id)}
-              style={[estilos.opcao, marcada && estilos.marcada]}
+              style={[estilos.opcao, marcada && { borderColor: destaque }]}
             >
-              <View style={[estilos.circulo, marcada && estilos.circuloMarcado]} />
+              <View style={[estilos.circulo, marcada && [estilos.circuloMarcado, { borderColor: destaque }]]} />
               <View style={estilos.textos}>
                 <Text style={estilos.titulo}>{t.titulo}</Text>
                 <Text style={estilos.detalhe}>{lista.feitas.get(t.id) ?? 0} de {t.estimativa} sessões</Text>
@@ -82,9 +83,8 @@ const estilos = StyleSheet.create({
   rolagem: { flex: 1 },
   opcoes: { gap: 8 },
   opcao: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: cores.borda, backgroundColor: cores.card },
-  marcada: { borderColor: destaquePadrao },
   circulo: { width: 18, height: 18, borderRadius: 9, borderWidth: 2, borderColor: cores.anel },
-  circuloMarcado: { borderWidth: 6, borderColor: destaquePadrao },
+  circuloMarcado: { borderWidth: 6 },
   textos: { flex: 1, gap: 2 },
   titulo: { fontFamily: fontes.texto, fontSize: 14, color: cores.creme },
   detalhe: { fontFamily: fontes.texto, fontSize: 11, color: cores.textoSecundario },

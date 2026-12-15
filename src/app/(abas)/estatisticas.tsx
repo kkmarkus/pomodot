@@ -10,13 +10,13 @@ import { CardSemDados } from '../../componentes/CardSemDados';
 import { MapaDeFoco } from '../../componentes/MapaDeFoco';
 import { NumeroPixel } from '../../componentes/NumeroPixel';
 import { useEstatisticas } from '../../hooks/useEstatisticas';
-import { AJUSTES_EM_USO } from '../../provisorio/ajustesEmUso';
 import { montarEstatisticas, textoDaComparacao, type Periodo } from '../../regras/estatisticas';
 import { emHoras } from '../../regras/inicio';
 import { tarefasParaFoco } from '../../regras/tarefas';
 import { cores } from '../../tema/cores';
 import { coresDasAtividades } from '../../tema/paletas';
 import { fontes } from '../../tema/tipografia';
+import { useAjustes } from '../../contexto/AjustesContexto';
 
 const PERIODOS: { valor: Periodo; rotulo: string; no: string }[] = [
   { valor: 'semana', rotulo: 'SEMANA', no: 'NA SEMANA' },
@@ -32,6 +32,7 @@ const COMO_SE_CALCULA = [
 
 export default function Estatisticas() {
   const insets = useSafeAreaInsets();
+  const { ajustes } = useAjustes();
   const dados = useEstatisticas();
   const [periodo, setPeriodo] = useState<Periodo>('semana');
   const [balao, setBalao] = useState<AlvoDoBalao | null>(null);
@@ -49,7 +50,7 @@ export default function Estatisticas() {
 
   if (!dados) return <View style={estilos.tela} />;
 
-  const e = montarEstatisticas(periodo, dados.tarefas, dados.sessoes, AJUSTES_EM_USO.metaHorasDia, dados.agora);
+  const e = montarEstatisticas(periodo, dados.tarefas, dados.sessoes, ajustes.metaHorasDia, dados.agora);
   const textos = PERIODOS.find((p) => p.valor === periodo)!;
   const comparacao = textoDaComparacao(periodo, e.diferencaSeg);
 

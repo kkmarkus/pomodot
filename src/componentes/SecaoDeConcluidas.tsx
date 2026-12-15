@@ -2,8 +2,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { tempoDesde, type TarefaDaLista } from '../regras/tarefas';
 import { cores } from '../tema/cores';
-import { destaquePadrao } from '../tema/paletas';
 import { fontes } from '../tema/tipografia';
+import { useDestaque } from '../contexto/AjustesContexto';
 
 interface Props {
   tarefas: TarefaDaLista[];
@@ -16,6 +16,7 @@ interface Props {
 }
 
 export function SecaoDeConcluidas({ tarefas, agora, aberta, aoAlternar, aoReabrir, semCabecalho = false }: Props) {
+  const destaque = useDestaque();
   if (tarefas.length === 0) return null;
   const mostrar = aberta || semCabecalho;
 
@@ -36,7 +37,7 @@ export function SecaoDeConcluidas({ tarefas, agora, aberta, aoAlternar, aoReabri
         tarefas.map((t) => (
           <View key={t.id} style={estilos.linha}>
             <Pressable accessibilityRole="button" accessibilityLabel={`Reabrir ${t.titulo}`} onPress={() => aoReabrir(t.id)} style={estilos.alvo}>
-              <View style={estilos.marca}>
+              <View style={[estilos.marca, { backgroundColor: destaque }]}>
                 <Text style={estilos.check}>✓</Text>
               </View>
             </Pressable>
@@ -56,7 +57,7 @@ const estilos = StyleSheet.create({
   direita: { fontFamily: fontes.texto, fontSize: 10, color: cores.textoSecundario },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 4, opacity: 0.75 },
   alvo: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  marca: { width: 20, height: 20, borderRadius: 10, backgroundColor: destaquePadrao, alignItems: 'center', justifyContent: 'center' },
+  marca: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   check: { fontFamily: fontes.texto, fontSize: 11, color: cores.creme },
   titulo: { flex: 1, fontFamily: fontes.texto, fontSize: 13, color: cores.textoClaro, textDecorationLine: 'line-through' },
   quando: { fontFamily: fontes.texto, fontSize: 10, color: cores.textoSecundario, paddingRight: 8 },

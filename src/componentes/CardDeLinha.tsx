@@ -3,10 +3,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { DadosTarefa } from '../dados/tarefasRepositorio';
 import { descricaoDoPrazo } from '../regras/tarefas';
 import { cores } from '../tema/cores';
-import { destaquePadrao } from '../tema/paletas';
 import { fontes } from '../tema/tipografia';
 import type { Data } from '../utils/datas';
 import { Card } from './Card';
+import { useDestaque } from '../contexto/AjustesContexto';
 
 interface Props {
   rascunho: Required<DadosTarefa>;
@@ -17,6 +17,7 @@ interface Props {
 
 // Uma linha da revisão, fechada: o que vai ser salvo, em duas linhas de texto.
 export function CardDeLinha({ rascunho, hoje, aberto, aoAlternar }: Props) {
+  const destaque = useDestaque();
   const { texto: prazo } = descricaoDoPrazo(rascunho, hoje);
   const { titulo, prazoHora, estimativa } = rascunho;
   const resumo = [
@@ -27,7 +28,7 @@ export function CardDeLinha({ rascunho, hoje, aberto, aoAlternar }: Props) {
 
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ expanded: aberto }} onPress={aoAlternar}>
-      <Card estilo={[estilos.card, aberto && estilos.aberto]}>
+      <Card estilo={[estilos.card, aberto && { borderColor: destaque }]}>
         <View style={estilos.textos}>
           <Text style={estilos.titulo}>{titulo || 'Falta dizer o que fazer'}</Text>
           <Text style={estilos.resumo}>{resumo}</Text>
@@ -40,7 +41,6 @@ export function CardDeLinha({ rascunho, hoje, aberto, aoAlternar }: Props) {
 
 const estilos = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
-  aberto: { borderColor: destaquePadrao },
   textos: { flex: 1, gap: 4 },
   titulo: { fontFamily: fontes.texto, fontSize: 16, color: cores.creme },
   resumo: { fontFamily: fontes.texto, fontSize: 10, letterSpacing: 1, color: cores.textoSecundario },
