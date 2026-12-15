@@ -35,7 +35,8 @@ export function SecaoDeBackup() {
       await acao();
     } catch (erro) {
       console.error(erro);
-      setAviso(falha);
+      // Em desenvolvimento o motivo vai junto, para dar para relatar sem olhar o terminal.
+      setAviso(__DEV__ ? `${falha} (${(erro as Error).message})` : falha);
     } finally {
       setOcupado(false);
     }

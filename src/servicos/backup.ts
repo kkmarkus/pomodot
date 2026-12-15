@@ -1,5 +1,4 @@
 // A parte do backup que fala com o aparelho: arquivo, folha de compartilhar e seletor.
-import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
@@ -17,9 +16,10 @@ export async function exportarBackup(banco: Banco, agora: Date): Promise<void> {
   await Sharing.shareAsync(arquivo.uri, { mimeType: 'application/json', dialogTitle: 'Salvar backup do Pomodot' });
 }
 
-// Devolve o conteúdo do arquivo escolhido, ou null se a pessoa desistiu. Aceita qualquer tipo:
-// alguns gerenciadores não marcam .json, e quem decide se serve é a validação.
+// Devolve o conteúdo do arquivo escolhido, ou null se a pessoa desistiu. O seletor é o do próprio
+// módulo de arquivos: no Expo Go, a cópia que outro seletor faz no cache não tem permissão de
+// leitura. Aceita qualquer tipo (alguns gerenciadores não marcam .json); quem decide é a validação.
 export async function escolherArquivo(): Promise<string | null> {
-  const escolha = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true });
-  return escolha.canceled ? null : new File(escolha.assets[0].uri).text();
+  const escolha = await File.pickFileAsync();
+  return escolha.canceled ? null : escolha.result.text();
 }
