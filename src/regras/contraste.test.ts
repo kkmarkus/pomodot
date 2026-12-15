@@ -4,6 +4,8 @@ import { paletas } from '../tema/paletas';
 
 // 4.5:1 é o mínimo da WCAG AA para texto pequeno
 const MINIMO_TEXTO = 4.5;
+// 3:1 é o mínimo para o que não é texto: ícones, pontos do dial e marcas de progresso
+const MINIMO_GRAFICO = 3;
 
 describe('razaoDeContraste', () => {
   it('dá 21 entre preto e branco, o máximo possível', () => {
@@ -37,5 +39,24 @@ describe('cores de texto', () => {
 
   it('a cor decorativa reprova como texto, por isso fica só para ícones', () => {
     expect(razaoDeContraste(cores.decorativo, cores.fundo)).toBeLessThan(MINIMO_TEXTO);
+  });
+});
+
+describe('elementos sem texto (ícones e marcas)', () => {
+  it.each(paletas.map((p) => [p.nome, p.destaque]))('o destaque %s se vê no fundo preto (dial, pontos, mapa)', (_nome, destaque) => {
+    expect(razaoDeContraste(destaque, cores.fundo)).toBeGreaterThanOrEqual(MINIMO_GRAFICO);
+  });
+
+  it.each([
+    ['decorativo no fundo', cores.decorativo, cores.fundo],
+    ['decorativo no card (ícones inativos da navegação)', cores.decorativo, cores.card],
+    ['creme no card', cores.creme, cores.card],
+    ['atividade1 no card', cores.atividade1, cores.card],
+    ['atividade2 no card', cores.atividade2, cores.card],
+    ['atividade3 no card', cores.atividade3, cores.card],
+    ['atividade4 no card', cores.atividade4, cores.card],
+    ['atividade5 no card', cores.atividade5, cores.card],
+  ])('%s passa no mínimo', (_caso, cor, fundo) => {
+    expect(razaoDeContraste(cor, fundo)).toBeGreaterThanOrEqual(MINIMO_GRAFICO);
   });
 });
