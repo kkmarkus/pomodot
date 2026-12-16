@@ -1,6 +1,6 @@
 import type { Sessao } from '../../dados/sessoesRepositorio';
 import { AJUSTES_PADRAO, type Ajustes } from '../../regras/ajustes';
-import { avisosDeFim } from '../../regras/avisos';
+import { acompanhamentoDoFoco, avisosDeFim } from '../../regras/avisos';
 
 const INICIO = '2026-12-14T10:00:00.000Z';
 const ms = (min: number, seg = 0) => Date.parse(INICIO) + (min * 60 + seg) * 1000;
@@ -51,5 +51,39 @@ describe('avisos de fim de fase', () => {
   it('com pausa automática, se o fim do foco já passou, só resta o aviso da pausa', () => {
     const avisos = avisosDeFim(sessao(), [], ajustes({ pausaAutomatica: true }), ms(26));
     expect(avisos.map((a) => [a.id, a.titulo])).toEqual([['fimDeFase1', 'Pausa terminou']]);
+  });
+});
+
+describe('acompanhamento do foco fora da tela', () => {
+  const hhmm = (ms: number) => `${String(new Date(ms).getHours()).padStart(2, '0')}:${String(new Date(ms).getMinutes()).padStart(2, '0')}`;
+
+  it('leva o fim previsto para a contagem regressiva e a hora do fim no texto', () => {
+    expect(acompanhamentoDoFoco(sessao(), ajustes(), true)).toEqual({
+      titulo: 'Foco em andamento',
+      corpo: `Termina às ${hhmm(ms(25))}. Toque para voltar.`,
+      fimMs: ms(25),
+    });
+    const pausa = acompanhamentoDoFoco(sessao({ fase: 'pausa_longa', duracaoPlanejadaSeg: 900 }), ajustes(), true);
+    expect(pausa?.titulo).toBe('Pausa longa em andamento');
+    expect(pausa?.fimMs).toBe(ms(15));
+  });
+
+  it('o fim desconta o tempo parado', () => {
+    const a = acompanhamentoDoFoco(sessao({ pausadoSeg: 120 }), ajustes(), true);
+    expect(a?.fimMs).toBe(ms(27));
+    expect(a?.corpo).toContain(hhmm(ms(27)));
+  });
+
+  it('pausada diz que está pausada, sem contagem', () => {
+    const pausada = sessao({ pausadoDesde: new Date(ms(5)).toISOString() });
+    expect(acompanhamentoDoFoco(pausada, ajustes(), true)).toEqual({ titulo: 'Foco pausado', corpo: 'Toque para voltar ao Foco.', fimMs: null });
+  });
+
+  it('nada: na tela do Foco, desligado, sem sessão ou encerrada', () => {
+    expect(acompanhamentoDoFoco(sessao(), ajustes(), false)).toBeNull();
+    expect(acompanhamentoDoFoco(sessao(), ajustes({ acompanhamento: false }), true)).toBeNull();
+    expect(acompanhamentoDoFoco(sessao(), ajustes({ notificacoes: false }), true)).toBeNull();
+    expect(acompanhamentoDoFoco(null, ajustes(), true)).toBeNull();
+    expect(acompanhamentoDoFoco(sessao({ estado: 'completa' }), ajustes(), true)).toBeNull();
   });
 });

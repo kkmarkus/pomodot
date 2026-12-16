@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Balao, type AlvoDoBalao } from '../../frontend/componentes/Balao';
 import { BotaoPrincipal } from '../../frontend/componentes/BotaoPrincipal';
 import { DialDePontos } from '../../frontend/componentes/DialDePontos';
 import { EscolhaDaTarefa } from '../../frontend/componentes/EscolhaDaTarefa';
 import { IconePixel } from '../../frontend/componentes/IconePixel';
 import { NumeroPixel } from '../../frontend/componentes/NumeroPixel';
 import { TelaDeStandby } from '../../frontend/componentes/TelaDeStandby';
+import { useDica } from '../../frontend/hooks/useDica';
 import { useSessaoDeFoco } from '../../frontend/hooks/useSessaoDeFoco';
 import { duracaoDaFase, formatarTempo, NOME_DA_FASE, posicaoNoCiclo, proximaPausa, restanteSeg } from '../../backend/regras/pomodoro';
 import { podeEntrarEmStandby } from '../../backend/regras/standby';
@@ -31,6 +33,19 @@ export default function Foco() {
   const { tarefaId, standby } = useLocalSearchParams<{ tarefaId?: string; standby?: string }>();
   const [pedida] = useState(() => (tarefaId ? Number(tarefaId) : null));
   const foco = useSessaoDeFoco(pedida);
+  const dica = useDica('foco');
+  const { width: larguraDaTela } = useWindowDimensions();
+  const telaDoFoco = useRef<ComponentRef<typeof View>>(null);
+  const dial = useRef<ComponentRef<typeof View>>(null);
+  const [alvoDaDica, setAlvoDaDica] = useState<(AlvoDoBalao & { centroDaSeta: number }) | null>(null);
+  // Aponta para a borda de cima do dial (altura 0): o balão fica acima dele, dentro da tela. Com a área
+  // inteira do dial como alvo ele não cabia em cima e ia para baixo, saindo da tela.
+  const medirODial = () =>
+    telaDoFoco.current?.measureInWindow((_x, yDaTela, _l, alturaDaTela) =>
+      dial.current?.measureInWindow((x, y, largura) =>
+        setAlvoDaDica({ topo: y - yDaTela, altura: 0, alturaDaTela, centroDaSeta: larguraDaTela - 16 - (x + largura / 2) }),
+      ),
+    );
   const moldura = [estilos.tela, { paddingTop: insets.top + 4, paddingBottom: insets.bottom + espaco.rodape }];
   // `standby=1`: o celular já foi deitado em outra tela.
   const [emStandby, setEmStandby] = useState(standby === '1');
@@ -134,7 +149,7 @@ export default function Foco() {
   }
 
   return (
-    <View style={moldura}>
+    <View ref={telaDoFoco} style={moldura}>
       <View style={estilos.cabecalho}>
         <Text style={estilos.rotulo}>{pausada ? `${fase} · PAUSADO` : fase}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Voltar; o tempo continua" onPress={voltar} style={estilos.redondo}>
@@ -153,10 +168,15 @@ export default function Foco() {
 
       <View
         style={estilos.espacoDoDial}
-        onLayout={(e) => setAreaDoDial({ largura: e.nativeEvent.layout.width, altura: e.nativeEvent.layout.height })}
+        onLayout={(e) => {
+          setAreaDoDial({ largura: e.nativeEvent.layout.width, altura: e.nativeEvent.layout.height });
+        }}
       >
         {tamanho > 0 && (
           <Pressable
+            ref={dial}
+            collapsable={false}
+            onLayout={medirODial}
             accessibilityRole="button"
             accessibilityLabel={pausada ? 'Retomar o tempo' : 'Pausar o tempo'}
             accessibilityState={{ disabled: acabou }}
@@ -194,6 +214,16 @@ export default function Foco() {
         )}
         {!acabou && emFoco && <BotaoPrincipal rotulo="ENCERRAR" variante="secundario" aoPressionar={encerrar} />}
       </View>
+      {dica.pendente && emFoco && !acabou && alvoDaDica && (
+        <Balao
+          titulo="DICAS DO FOCO"
+          itens={['Toque no dial para pausar e retomar.', 'Deite o celular para virar um relógio de mesa.', 'Pode sair desta tela: o tempo continua.']}
+          alvo={alvoDaDica}
+          topoLivre={insets.top}
+          centroDaSeta={alvoDaDica.centroDaSeta}
+          aoFechar={dica.marcarComoVista}
+        />
+      )}
     </View>
   );
 }

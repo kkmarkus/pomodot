@@ -1,7 +1,6 @@
-// Nomes das famílias como o useFonts registra. Doto só para números e tempos;
-// Space Mono para todo o resto, porque a Doto não tem boa leitura em texto corrido.
+// Nomes das famílias como o useFonts registra. Todo o texto é Space Mono; os números são desenhados
+// na grade de pontos (componentes/NumeroPixel), sem fonte.
 export const fontes = {
-  numero: 'Doto_800ExtraBold',
   texto: 'SpaceMono_400Regular',
   textoNegrito: 'SpaceMono_700Bold',
 } as const;

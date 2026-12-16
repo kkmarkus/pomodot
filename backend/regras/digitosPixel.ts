@@ -1,5 +1,5 @@
 // Os números do app, desenhados ponto a ponto. Cada dígito é uma grade de 5 colunas × 7 linhas, a
-// mesma da fonte Doto (pontos quadrados de 0,082 do tamanho, de 0,1 em 0,1): as grades de 1 a 9 foram
+// mesma em que os números foram desenhados (pontos quadrados de 0,082 do tamanho, de 0,1 em 0,1): as grades de 1 a 9 foram
 // lidas dos contornos da própria fonte, e o 0 é o "0 limpo" que a pessoa escolheu (a fonte o desenha
 // com cantos pesados). Desenhar tudo na grade, e não com o texto da fonte, deixa todos os números com
 // a mesma caixa: o texto traz espaço vazio acima e abaixo do desenho, que mudava a altura da linha

@@ -8,6 +8,7 @@ import { Card } from './Card';
 import { useDestaque } from '../contexto/AjustesContexto';
 
 const EXEMPLO = 'estudar cálculo amanhã 19h';
+const ITENS = ['Escreva a tarefa do seu jeito.', 'O app entende o dia e a hora.'];
 
 interface Props {
   primeiraVez: boolean; // nunca houve tarefa; senão, só não há nada para focar agora
@@ -32,7 +33,14 @@ export function CardDeComeco({ primeiraVez, aoCriar }: Props) {
   return (
     <Card estilo={estilos.card}>
       <Text style={estilos.rotulo}>COMECE POR AQUI</Text>
-      <Text style={estilos.frase}>Escreva a tarefa do seu jeito. O app entende o dia e a hora.</Text>
+      <View style={estilos.lista}>
+        {ITENS.map((item) => (
+          <View key={item} style={estilos.item}>
+            <View style={estilos.marca} />
+            <Text style={estilos.textoDoItem}>{item}</Text>
+          </View>
+        ))}
+      </View>
       <Pressable accessibilityRole="button" accessibilityLabel={`Experimentar: ${EXEMPLO}`} onPress={() => aoCriar(EXEMPLO)} style={estilos.exemplo}>
         <Text style={estilos.textoDoExemplo}>{EXEMPLO}</Text>
         <View style={estilos.pilulas}>
@@ -51,6 +59,10 @@ const estilos = StyleSheet.create({
   card: { gap: 12 },
   rotulo: { fontFamily: fontes.texto, fontSize: 11, letterSpacing: 1.5, color: cores.textoSecundario },
   frase: { fontFamily: fontes.texto, fontSize: 13, lineHeight: 19, color: cores.creme },
+  textoDoItem: { flex: 1, fontFamily: fontes.texto, fontSize: 13, lineHeight: 19, color: cores.creme },
+  lista: { gap: 6 },
+  item: { flexDirection: 'row', gap: 8 },
+  marca: { width: 4, height: 4, marginTop: 8, backgroundColor: cores.creme },
   exemplo: { gap: 8, padding: 12, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', borderColor: cores.bordaForte, backgroundColor: cores.fundo },
   textoDoExemplo: { fontFamily: fontes.texto, fontSize: 15, color: cores.creme },
   pilulas: { flexDirection: 'row', gap: 6 },

@@ -1,0 +1,8 @@
+{
+  "name": "pomodot-contagem",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Notificação do Pomodot com cronômetro regressivo que o próprio Android atualiza (Android apenas)",
+  "main": "index.ts",
+  "types": "index.ts"
+}

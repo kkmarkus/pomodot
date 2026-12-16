@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReservaDaNavegacao } from '../../../frontend/componentes/Navegacao';
@@ -11,6 +11,7 @@ import { Interruptor } from '../../../frontend/componentes/Interruptor';
 import { LinhaDeNumero } from '../../../frontend/componentes/LinhaDeNumero';
 import { SecaoDeBackup } from '../../../frontend/componentes/SecaoDeBackup';
 import { SeletorDeCor } from '../../../frontend/componentes/SeletorDeCor';
+import { useEstadoDasNotificacoes } from '../../../frontend/hooks/useEstadoDasNotificacoes';
 import { useSomDeFimDeFase } from '../../../frontend/hooks/useSomDeFimDeFase';
 import { useAjustes } from '../../../frontend/contexto/AjustesContexto';
 import type { AjusteDeLigar, AjusteNumerico } from '../../../backend/regras/ajustes';
@@ -42,6 +43,7 @@ export default function Ajustes() {
   const reserva = useReservaDaNavegacao();
   const { ajustes, mudar } = useAjustes();
   const { tocar } = useSomDeFimDeFase();
+  const { estado: aparelho, reler } = useEstadoDasNotificacoes();
   const cor = paletas.find((p) => p.id === ajustes.corDeDestaque)!;
 
   // Ao ligar: pede a permissão de notificar e, no Android, a de alarme exato (sem ela o aviso atrasa
@@ -55,8 +57,18 @@ export default function Ajustes() {
       if (!(await alarmeExatoLiberado())) await pedirAlarmeExato();
     } catch (erro) {
       console.error(erro);
+    } finally {
+      void reler();
     }
   };
+
+  // O interruptor do app pode estar ligado com o aparelho bloqueando: diz isso e leva às configurações.
+  const aviso =
+    ajustes.notificacoes && aparelho && !aparelho.permitidas
+      ? { texto: 'Bloqueadas no aparelho: nenhum aviso vai chegar. Toque aqui para liberar.', abrir: () => void Linking.openSettings() }
+      : ajustes.notificacoes && aparelho && !aparelho.alarmeExato
+        ? { texto: 'Falta liberar "Alarmes e lembretes": sem isso o aviso pode atrasar. Toque aqui para liberar.', abrir: () => void pedirAlarmeExato().then(reler, console.error) }
+        : null;
 
   const chave = (qual: AjusteDeLigar, nome: string, descricao: string, aoLigar?: () => void) => (
     <View style={estilos.linha}>
@@ -92,7 +104,13 @@ export default function Ajustes() {
 
         <Secao titulo="AVISO COM O APP FECHADO">
           {chave('notificacoes', 'Notificações', 'Avisa quando o foco ou a pausa\u00A0termina, mesmo com a tela bloqueada.', () => void ligarNotificacoes())}
+          {aviso && (
+            <Pressable accessibilityRole="button" onPress={aviso.abrir} style={estilos.linha}>
+              <Text style={estilos.alerta}>{aviso.texto}</Text>
+            </Pressable>
+          )}
           {chave('vibracao', 'Vibração', 'Vibra junto com o aviso.')}
+          {chave('acompanhamento', 'Foco nas notificações', 'Mostra até que horas vai o foco quando você sai da tela do\u00A0Foco.')}
         </Secao>
 
         <Secao titulo="STANDBY">{chave('standby', 'Modo standby', 'Liga ao deitar o celular em paisagem com um pomodoro ativo.')}</Secao>
@@ -152,6 +170,7 @@ const estilos = StyleSheet.create({
   linha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 52, paddingHorizontal: 16, paddingVertical: 6 },
   textos: { flex: 1, gap: 2 },
   nome: { fontFamily: fontes.texto, fontSize: 13, color: cores.creme },
+  alerta: { flex: 1, fontFamily: fontes.texto, fontSize: 11, lineHeight: 16, color: cores.creme },
   descricao: { fontFamily: fontes.texto, fontSize: 11, lineHeight: 16, color: cores.textoSecundario },
   cores: { gap: 12, paddingHorizontal: 16, paddingVertical: 10 },
   nomeDaCor: { flexDirection: 'row', justifyContent: 'space-between' },

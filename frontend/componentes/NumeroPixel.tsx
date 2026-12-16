@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { pontosDoDigito, temDesenho } from '../../backend/regras/digitosPixel';
 import { fontes } from '../tema/tipografia';
 
-// Cada ponto mede 0,082 do tamanho e a grade anda de 0,1 em 0,1 (a mesma da fonte Doto).
+// Cada ponto mede 0,082 do tamanho e a grade anda de 0,1 em 0,1 (a mesma grade em que os números foram desenhados).
 const PONTO = 0.082;
 const PASSO = 0.1;
 const ALTURA_DO_NUMERO = 0.7;
@@ -12,7 +12,7 @@ const ALTURA_DO_NUMERO = 0.7;
 const SOBRA_ANTES = 0.009;
 const SOBRA_DEPOIS = 0.109;
 
-// Os ":" e a "," da Doto saem como borrões na tela; aqui são desenhados na grade dos números.
+// Os ":" e a "," são desenhados na grade dos números.
 // Cada ponto é [coluna, linha], com a linha 0 apoiada na base dos números e a -1 abaixo dela.
 const SINAIS: Record<string, { colunas: number; pontos: [number, number][] }> = {
   ':': { colunas: 1, pontos: [[0, 4], [0, 2]] },
@@ -21,7 +21,7 @@ const SINAIS: Record<string, { colunas: number; pontos: [number, number][] }> = 
 
 interface Props {
   valor: string; // números com ":" ou ",", como "18:50" e "4,6"
-  tamanho: number; // tamanho dos números (o da fonte Doto, de onde saem as medidas)
+  tamanho: number; // tamanho dos números (de onde saem as medidas)
   cor: string;
   rotulo?: string; // para o leitor de tela; sem ele, lê o próprio valor
   centrado?: boolean; // o número está no meio da tela, e não encostado à esquerda
@@ -40,9 +40,9 @@ export function NumeroPixel({ valor, tamanho, cor, rotulo = valor, centrado = fa
       {[...valor].map((c, i) => {
         const sinal = temDesenho(c) ? { colunas: 5, pontos: pontosDoDigito(c) } : SINAIS[c];
         if (!sinal) {
-          // Um caractere sem desenho na grade (não deveria acontecer): cai para a fonte.
+          // Um caractere sem desenho na grade (não deveria acontecer): cai para o texto comum.
           return (
-            <Text key={i} style={[estilos.numero, { fontSize: tamanho, color: cor }]} allowFontScaling={false}>
+            <Text key={i} style={[estilos.reserva, { fontSize: tamanho, color: cor }]} allowFontScaling={false}>
               {c}
             </Text>
           );
@@ -73,5 +73,5 @@ export function NumeroPixel({ valor, tamanho, cor, rotulo = valor, centrado = fa
 const estilos = StyleSheet.create({
   // Alinhar pela linha de base põe o pé do quadro dos sinais no pé dos números.
   linha: { flexDirection: 'row', alignItems: 'baseline' },
-  numero: { fontFamily: fontes.numero },
+  reserva: { fontFamily: fontes.textoNegrito },
 });

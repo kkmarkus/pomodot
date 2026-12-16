@@ -7,6 +7,7 @@ import { useBanco } from '../contexto/BancoContexto';
 import { criarSessoesRepositorio } from '../../backend/dados/sessoesRepositorio';
 import { fimDoDia, inicioDoDia } from '../../backend/regras/pomodoro';
 import { aindaVale, esperaAteOFim, proximoSom } from '../../backend/regras/som';
+import { PADRAO_DE_VIBRACAO } from '../../backend/servicos/notificacoes';
 import { useSomDeFimDeFase } from '../hooks/useSomDeFimDeFase';
 
 const CONSULTA_A_CADA_MS = 1000;
@@ -53,7 +54,7 @@ export function GatilhoDoSom() {
       if (AppState.currentState !== 'active') return; // volta a tentar quando o app voltar
       if (aindaVale(fim, Date.now())) {
         tocarRef.current();
-        if (ajustes.vibracao) Vibration.vibrate([0, 400, 200, 400]);
+        if (ajustes.vibracao) Vibration.vibrate(PADRAO_DE_VIBRACAO);
       }
       ultimoTocadoRef.current = fim; // tocou, ou passou tanto da hora que não vale mais
     };

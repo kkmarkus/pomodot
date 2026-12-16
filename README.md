@@ -62,6 +62,8 @@ pomodot/
 │   ├── sons/                   # som de fim de fase
 │   ├── licencas/               # licenças (OFL) das fontes
 │   └── *.png                   # ícone, ícone adaptativo e tela de abertura
+├── modules/
+│   └── pomodot-contagem/       # módulo nativo (Kotlin): notificação com cronômetro regressivo do Android
 ├── scripts/                    # geradores de ícones e sons (Node, sem dependências)
 ├── src/
 │   └── app/                    # TELAS: rotas do Expo Router (ele exige a pasta src/app)
@@ -115,9 +117,10 @@ src/app e frontend/  ->  backend/servicos  ->  backend/regras  e  backend/dados
 ## Tecnologias
 
 React Native 0.88 e React 19, [Expo](https://expo.dev) SDK 58, Expo Router, TypeScript, `expo-sqlite`,
-`react-native-svg`, `expo-audio`, `expo-sensors` e Jest. O texto e os números usam as fontes
-[Space Mono](https://github.com/googlefonts/spacemono) e [Doto](https://github.com/oliverlalan/Doto),
-ambas sob a licença SIL OFL (os textos estão na tela Licenças).
+`react-native-svg`, `expo-audio`, `expo-sensors`, `expo-notifications` e Jest. O texto usa a fonte
+[Space Mono](https://github.com/googlefonts/spacemono). Os números são desenhados ponto a ponto, e as grades de
+1 a 9 foram lidas dos contornos da fonte [Doto](https://github.com/oliverlalan/Doto), que não vai mais no app.
+As duas fontes são SIL OFL, e os dois textos de licença continuam na tela Licenças.
 
 ## Gerar o APK
 

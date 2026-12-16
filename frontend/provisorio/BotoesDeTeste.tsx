@@ -3,7 +3,8 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { criarSessoesRepositorio } from '../../backend/dados/sessoesRepositorio';
 import { restanteSeg } from '../../backend/regras/pomodoro';
-import { agendarTeste, diagnosticar, notificarAgora } from '../../backend/servicos/notificacoes';
+import { criarTarefasRepositorio } from '../../backend/dados/tarefasRepositorio';
+import { agendarLembreteDeTeste, agendarTeste, diagnosticar, mostrarAcompanhamento, notificarAgora } from '../../backend/servicos/notificacoes';
 import { BotaoPrincipal } from '../componentes/BotaoPrincipal';
 import { useAjustes } from '../contexto/AjustesContexto';
 import { useBanco } from '../contexto/BancoContexto';
@@ -49,6 +50,23 @@ export function BotoesDeTeste() {
       <Text style={estilos.rotulo}>NOTIFICAÇÕES</Text>
       <BotaoPrincipal rotulo="NOTIFICAR AGORA" variante="secundario" aoPressionar={rodar('Notificação enviada', notificarAgora)} />
       <BotaoPrincipal rotulo="AGENDAR PARA 15 S (BLOQUEIE A TELA)" variante="secundario" aoPressionar={rodar('Agendada para 15 s', () => agendarTeste(15, ajustes.vibracao))} />
+      <BotaoPrincipal
+        rotulo="ACOMPANHAMENTO COM CONTAGEM DE 2 MIN"
+        variante="secundario"
+        aoPressionar={rodar('Acompanhamento mostrado', () =>
+          mostrarAcompanhamento({ titulo: 'Foco em andamento', corpo: 'Teste: termina em 2 min. Toque para voltar.', fimMs: Date.now() + 120_000 }),
+        )}
+      />
+      <BotaoPrincipal
+        rotulo="LEMBRETE DA 1ª TAREFA EM 15 S"
+        variante="secundario"
+        aoPressionar={rodar('Lembrete agendado para 15 s', async () => {
+          const abertas = (await criarTarefasRepositorio(banco).listar()).filter((t) => !t.concluidaEm);
+          if (abertas.length === 0) throw new Error('crie uma tarefa antes');
+          const t = abertas[0];
+          await agendarLembreteDeTeste(t.id, t.titulo, t.estimativa === 0 ? 'Lembrete.' : 'Hora de começar o foco.', 15);
+        })}
+      />
       <BotaoPrincipal
         rotulo="DIAGNÓSTICO"
         variante="secundario"

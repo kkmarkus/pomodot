@@ -2,8 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useFonts, Doto_800ExtraBold } from '@expo-google-fonts/doto';
-import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
+import { useFonts, SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
 
 import { Abertura } from '../../frontend/componentes/Abertura';
 import { AjustesProvider, useAjustesSalvos } from '../../frontend/contexto/AjustesContexto';
@@ -21,7 +20,7 @@ import { corDaPaleta } from '../../frontend/tema/paletas';
 SplashScreen.preventAutoHideAsync();
 
 export default function LayoutRaiz() {
-  const [fontesProntas, erroFontes] = useFonts({ Doto_800ExtraBold, SpaceMono_400Regular, SpaceMono_700Bold });
+  const [fontesProntas, erroFontes] = useFonts({ SpaceMono_400Regular, SpaceMono_700Bold });
   const banco = useAbrirBanco();
   const ajustes = useAjustesSalvos(banco);
   const pronto = (fontesProntas || erroFontes) && banco !== null && ajustes !== null;
@@ -58,6 +57,7 @@ export default function LayoutRaiz() {
           <Stack.Screen name="nova-tarefa" />
           <Stack.Screen name="foco" options={{ animation: 'fade' }} />
           <Stack.Screen name="resumo" />
+          <Stack.Screen name="lembrete" options={{ animation: 'fade' }} />
           <Stack.Screen name="licencas" />
           <Stack.Screen name="galeria" />
         </Stack>
