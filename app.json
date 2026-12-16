@@ -16,7 +16,10 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.kkmarkus.pomodot"
+      "package": "com.kkmarkus.pomodot",
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -34,7 +37,14 @@
       "expo-sqlite",
       "expo-router",
       "expo-sharing",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#000000"
+        }
+      ]
     ],
     "backgroundColor": "#000000",
     "scheme": "pomodot",

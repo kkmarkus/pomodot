@@ -8,6 +8,7 @@ import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/spac
 import { Abertura } from '../../frontend/componentes/Abertura';
 import { AjustesProvider, useAjustesSalvos } from '../../frontend/contexto/AjustesContexto';
 import { BancoProvider, useAbrirBanco } from '../../frontend/contexto/BancoContexto';
+import { GatilhoDosAvisos } from '../../frontend/gatilhos/GatilhoDosAvisos';
 import { GatilhoDoSom } from '../../frontend/gatilhos/GatilhoDoSom';
 import { GatilhoDoStandby } from '../../frontend/gatilhos/GatilhoDoStandby';
 import { restaurarTela } from '../../frontend/hooks/standby/tela';
@@ -62,6 +63,7 @@ export default function LayoutRaiz() {
         </Stack>
         <GatilhoDoStandby />
         <GatilhoDoSom />
+        <GatilhoDosAvisos />
         {abertura}
       </AjustesProvider>
     </BancoProvider>

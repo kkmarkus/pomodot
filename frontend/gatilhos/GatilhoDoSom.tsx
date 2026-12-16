@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Vibration } from 'react-native';
 import { setAudioModeAsync } from 'expo-audio';
 
 import { useAjustes } from '../contexto/AjustesContexto';
@@ -51,7 +51,10 @@ export function GatilhoDoSom() {
       temporizador = null;
       alvo = null;
       if (AppState.currentState !== 'active') return; // volta a tentar quando o app voltar
-      if (aindaVale(fim, Date.now())) tocarRef.current();
+      if (aindaVale(fim, Date.now())) {
+        tocarRef.current();
+        if (ajustes.vibracao) Vibration.vibrate([0, 400, 200, 400]);
+      }
       ultimoTocadoRef.current = fim; // tocou, ou passou tanto da hora que não vale mais
     };
 

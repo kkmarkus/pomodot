@@ -1,7 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReservaDaNavegacao } from '../../../frontend/componentes/Navegacao';
@@ -14,6 +14,7 @@ import { SeletorDeCor } from '../../../frontend/componentes/SeletorDeCor';
 import { useSomDeFimDeFase } from '../../../frontend/hooks/useSomDeFimDeFase';
 import { useAjustes } from '../../../frontend/contexto/AjustesContexto';
 import type { AjusteDeLigar, AjusteNumerico } from '../../../backend/regras/ajustes';
+import { alarmeExatoLiberado, pedirAlarmeExato, pedirPermissaoDeNotificar } from '../../../backend/servicos/notificacoes';
 import { cores } from '../../../frontend/tema/cores';
 import { espaco } from '../../../frontend/tema/espaco';
 import { paletas } from '../../../frontend/tema/paletas';
@@ -42,6 +43,20 @@ export default function Ajustes() {
   const { ajustes, mudar } = useAjustes();
   const { tocar } = useSomDeFimDeFase();
   const cor = paletas.find((p) => p.id === ajustes.corDeDestaque)!;
+
+  // Ao ligar: pede a permissão de notificar e, no Android, a de alarme exato (sem ela o aviso atrasa
+  // minutos). O segundo pedido abre as configurações do sistema.
+  const ligarNotificacoes = async () => {
+    try {
+      if (!(await pedirPermissaoDeNotificar())) {
+        Alert.alert('Notificações bloqueadas', 'Libere as notificações do Pomodot nas configurações do aparelho para receber o aviso com o app fechado.');
+        return;
+      }
+      if (!(await alarmeExatoLiberado())) await pedirAlarmeExato();
+    } catch (erro) {
+      console.error(erro);
+    }
+  };
 
   const chave = (qual: AjusteDeLigar, nome: string, descricao: string, aoLigar?: () => void) => (
     <View style={estilos.linha}>
@@ -74,6 +89,11 @@ export default function Ajustes() {
         <Secao titulo="CICLO">{chave('pausaAutomatica', 'Pausa automática', 'Começa a pausa assim que o foco\u00A0termina.')}</Secao>
 
         <Secao titulo="SOM">{chave('somAoTerminar', 'Som ao terminar', 'Toca um aviso quando o foco ou a pausa\u00A0termina, com o app aberto.', tocar)}</Secao>
+
+        <Secao titulo="AVISO COM O APP FECHADO">
+          {chave('notificacoes', 'Notificações', 'Avisa quando o foco ou a pausa\u00A0termina, mesmo com a tela bloqueada.', () => void ligarNotificacoes())}
+          {chave('vibracao', 'Vibração', 'Vibra junto com o aviso.')}
+        </Secao>
 
         <Secao titulo="STANDBY">{chave('standby', 'Modo standby', 'Liga ao deitar o celular em paisagem com um pomodoro ativo.')}</Secao>
 

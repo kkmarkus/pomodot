@@ -17,6 +17,8 @@ export interface Ajustes {
   avisos: boolean; // o card de tarefas atrasadas no Início
   standby: boolean; // deitar o celular com um pomodoro ativo
   somAoTerminar: boolean; // toca um aviso quando a fase acaba, com o app aberto
+  notificacoes: boolean; // notificação no fim da fase, com o app fechado ou a tela bloqueada
+  vibracao: boolean; // vibra no aviso de fim de fase
   corDeDestaque: IdPaleta;
 }
 
@@ -30,6 +32,8 @@ export const AJUSTES_PADRAO: Ajustes = {
   avisos: true,
   standby: true,
   somAoTerminar: true,
+  notificacoes: true,
+  vibracao: true,
   corDeDestaque: paletaPadrao,
 };
 
@@ -42,7 +46,7 @@ export const LIMITES = {
 } as const;
 
 export type AjusteNumerico = keyof typeof LIMITES;
-export type AjusteDeLigar = 'pausaAutomatica' | 'avisos' | 'standby' | 'somAoTerminar';
+export type AjusteDeLigar = 'pausaAutomatica' | 'avisos' | 'standby' | 'somAoTerminar' | 'notificacoes' | 'vibracao';
 
 export const CHAVES: Record<keyof Ajustes, string> = {
   focoMin: 'foco_min',
@@ -54,6 +58,8 @@ export const CHAVES: Record<keyof Ajustes, string> = {
   avisos: 'avisos',
   standby: 'standby',
   somAoTerminar: 'som_ao_terminar',
+  notificacoes: 'notificacoes',
+  vibracao: 'vibracao',
   corDeDestaque: 'cor_de_destaque',
 };
 
@@ -78,6 +84,8 @@ export function lerAjustes(salvos: Record<string, string>): Ajustes {
     avisos: ligado('avisos'),
     standby: ligado('standby'),
     somAoTerminar: ligado('somAoTerminar'),
+    notificacoes: ligado('notificacoes'),
+    vibracao: ligado('vibracao'),
     corDeDestaque: IDS_DE_PALETA.find((id) => id === salvos[CHAVES.corDeDestaque]) ?? AJUSTES_PADRAO.corDeDestaque,
   };
 }

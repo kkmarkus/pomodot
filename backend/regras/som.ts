@@ -1,6 +1,6 @@
 // Quando o app toca o som de fim de fase. Só contas: o player e os temporizadores ficam em
 // servicos/som. Tudo em milissegundos de relógio (Date.now()).
-import type { Sessao } from '../dados/sessoesRepositorio';
+import type { FaseSessao, Sessao } from '../dados/sessoesRepositorio';
 import type { Ajustes } from './ajustes';
 import { duracaoDaFase, fimPrevisto, proximaPausa } from './pomodoro';
 
@@ -12,13 +12,20 @@ const MESMO_INSTANTE_MS = 1500;
 
 // Os fins que ainda estão por vir para a sessão ativa, em ordem. Com pausa automática, o fim do
 // foco é seguido pelo da pausa, mesmo que ninguém tenha aberto o app para o banco criá-la.
-function finsDaSessao(ativa: Sessao, doDia: Sessao[], ajustes: Ajustes): number[] {
+export interface FimDeFase {
+  fimMs: number;
+  fase: FaseSessao; // a fase que termina nesse instante
+}
+
+export function finsDaSessao(ativa: Sessao, doDia: Sessao[], ajustes: Ajustes): FimDeFase[] {
   if (ativa.estado !== 'ativa' || ativa.pausadoDesde) return []; // pausada nunca termina sozinha
   const fim = fimPrevisto(ativa).getTime();
-  if (ativa.fase !== 'foco' || !ajustes.pausaAutomatica) return [fim];
+  const esta = { fimMs: fim, fase: ativa.fase };
+  if (ativa.fase !== 'foco' || !ajustes.pausaAutomatica) return [esta];
   // O foco que vai até o fim conta como completo para decidir entre a pausa curta e a longa.
   const dia = doDia.map((s) => (s.id === ativa.id ? { ...s, estado: 'completa' as const } : s));
-  return [fim, fim + duracaoDaFase(proximaPausa(dia, ajustes), ajustes) * 1000];
+  const pausa = proximaPausa(dia, ajustes);
+  return [esta, { fimMs: fim + duracaoDaFase(pausa, ajustes) * 1000, fase: pausa }];
 }
 
 // O próximo fim a avisar: ainda não passou há mais que a tolerância e não é o último que tocou.
@@ -32,7 +39,7 @@ export function proximoSom(
   if (!ajustes.somAoTerminar || !ativa) return null;
   const pendente = (fim: number) =>
     fim >= agoraMs - TOLERANCIA_MS && (ultimoTocadoMs === null || Math.abs(fim - ultimoTocadoMs) > MESMO_INSTANTE_MS);
-  return finsDaSessao(ativa, doDia, ajustes).find(pendente) ?? null;
+  return finsDaSessao(ativa, doDia, ajustes).map((f) => f.fimMs).find(pendente) ?? null;
 }
 
 // Espera até o fim, sem compensação: o que passou do horário já foi descontado.

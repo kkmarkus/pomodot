@@ -33,3 +33,11 @@ it('o som ao terminar vem ligado e lê o que foi salvo', () => {
   expect(AJUSTES_PADRAO.somAoTerminar).toBe(true);
   expect(lerAjustes({ [CHAVES.somAoTerminar]: 'false' }).somAoTerminar).toBe(false);
 });
+
+it('notificações e vibração vêm ligadas, leem o que foi salvo e ignoram lixo', () => {
+  expect(AJUSTES_PADRAO.notificacoes).toBe(true);
+  expect(AJUSTES_PADRAO.vibracao).toBe(true);
+  expect(lerAjustes({ [CHAVES.notificacoes]: 'false' }).notificacoes).toBe(false);
+  expect(lerAjustes({ [CHAVES.vibracao]: 'false' }).vibracao).toBe(false);
+  expect(lerAjustes({ [CHAVES.notificacoes]: 'talvez' }).notificacoes).toBe(true);
+});
