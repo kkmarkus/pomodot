@@ -1,0 +1,131 @@
+# Pomodot
+
+[![CI](https://github.com/kkmarkus/pomodot/actions/workflows/ci.yml/badge.svg)](https://github.com/kkmarkus/pomodot/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/kkmarkus/pomodot)](https://github.com/kkmarkus/pomodot/releases/latest)
+
+Pomodoro com lista de tarefas para Android, feito em React Native (Expo). Tudo fica no aparelho:
+não há conta, servidor nem internet. A interface é toda desenhada em pontos, como um mostrador de LEDs.
+
+## Recursos
+
+- **Tarefas escritas do seu jeito.** Digite "revisar slides quinta às 15h" e o app entende o título, o
+  prazo, a hora e a repetição. Uma linha por tarefa cria várias de uma vez.
+- **Repetição.** Todo dia, semanal (nos dias escolhidos), mensal (inclusive no último dia do mês) e o
+  n-ésimo dia da semana do mês (por exemplo, "toda última sexta do mês").
+- **Foco com dial de pontos.** Foco, pausa curta e pausa longa, com a duração, a quantidade de ciclos
+  e a pausa automática configuráveis. O tempo vem dos horários gravados, então continua certo com o app fechado.
+- **Modo Standby.** Deite o celular com um pomodoro ativo e a tela vira um relógio de mesa, com brilho reduzido.
+- **Som ao terminar.** Um aviso toca no segundo exato do fim da fase, com o app aberto.
+- **Estatísticas.** Foco da semana e do mês, mapa dos últimos 6 meses, tempo por atividade e acerto das estimativas.
+- **Resumo da sessão** ao encerrar um pomodoro, com o tempo focado e o total já feito na tarefa.
+- **Backup e restauração** dos dados em um arquivo, validado antes de qualquer escrita.
+- **Seis cores de destaque** e abertura animada.
+
+O que ainda não existe (previsto para a v1.1): notificações, vibração e aviso com a tela bloqueada, e
+lembrete na hora da tarefa. O tema claro vem depois.
+
+## Instalar
+
+Baixe o `.apk` mais recente em [Releases](https://github.com/kkmarkus/pomodot/releases/latest), permita a
+instalação de apps de fora da loja e abra o arquivo. Requer Android 7 ou mais novo.
+
+## Rodar em desenvolvimento
+
+Requisitos: Node 22 e o app [Expo Go](https://expo.dev/go) no celular (ou um emulador Android).
+
+```bash
+npm install
+npx expo start
+```
+
+Escaneie o QR code com o Expo Go. Se o celular e o computador não estiverem na mesma rede, use
+`npx expo start --tunnel`.
+
+### Scripts
+
+| Comando | O que faz |
+|---|---|
+| `npm start` | Inicia o servidor de desenvolvimento |
+| `npm run typecheck` | Confere os tipos (TypeScript) |
+| `npm run lint` | Confere o estilo e erros comuns |
+| `npm test` | Roda os testes (Jest) |
+
+A cada push, o [CI](.github/workflows/ci.yml) roda os três últimos.
+
+## Estrutura
+
+```
+pomodot/
+├── .github/workflows/
+│   └── ci.yml                  # tipos, lint e testes a cada push
+├── assets/
+│   ├── sons/                   # som de fim de fase
+│   ├── licencas/               # licenças (OFL) das fontes
+│   └── *.png                   # ícone, ícone adaptativo e tela de abertura
+├── scripts/                    # geradores de ícones e sons (Node, sem dependências)
+├── src/
+│   ├── app/                    # TELAS: rotas do Expo Router
+│   │   ├── (abas)/             #   Início, Tarefas, Estatísticas e Ajustes
+│   │   ├── foco.tsx            #   o pomodoro em andamento (e o Standby)
+│   │   ├── nova-tarefa.tsx     #   criar e editar tarefa
+│   │   ├── resumo.tsx          #   resumo ao encerrar um pomodoro
+│   │   └── licencas.tsx
+│   ├── componentes/            # peças visuais reutilizáveis (dial, cards, folhas, relógio...)
+│   ├── contexto/               # banco e ajustes, disponíveis para o app todo
+│   ├── hooks/                  # ligam as telas aos dados (useInicio, useSessaoDeFoco...)
+│   ├── tema/                   # cores, paletas, tipografia e espaçamentos
+│   ├── regras/                 # REGRAS PURAS, sem React nem banco
+│   │   ├── parser/             #   o texto da tarefa vira título, prazo, hora e repetição
+│   │   ├── pomodoro.ts         #   o motor do timer
+│   │   ├── recorrencia.ts      #   próxima data de uma tarefa repetida
+│   │   ├── estatisticas.ts     #   as contas das Estatísticas
+│   │   └── ...                 #   dial, relógio, som, standby, backup, ajustes
+│   ├── dados/                  # DADOS: SQLite, repositórios e migrações
+│   ├── servicos/               # SERVIÇOS: ciclo do pomodoro, som, standby e backup
+│   ├── utils/                  # datas
+│   ├── licencas/               # textos de licença exibidos no app
+│   └── provisorio/             # galeria de componentes e dados de exemplo (só em desenvolvimento)
+├── app.json                    # configuração do Expo
+├── eas.json                    # perfis de build do EAS
+└── package.json
+```
+
+### Camadas
+
+A lógica fica separada da interface, e a dependência vai num sentido só:
+
+```
+telas e componentes  ->  hooks e contexto  ->  serviços  ->  regras  e  dados
+   (o que se vê)        (liga à interface)                  (puras)    (SQLite)
+```
+
+- `regras/` e `dados/` não conhecem React nem os componentes, e por isso têm testes unitários rápidos
+  (`*.test.ts`, ao lado de cada arquivo). A interface chama as regras e os repositórios; nunca o contrário.
+- Em `servicos/`, o ciclo do pomodoro e o backup são lógica sem tela. O som e o Standby são componentes
+  sem interface, montados na raiz do app (`GatilhoDoSom`, `GatilhoDoStandby`).
+- Cada tela pede ao banco só o que precisa, por um repositório (`tarefasRepositorio`, `sessoesRepositorio`...).
+- O banco tem migrações numeradas, e o backup acompanha a versão do esquema.
+
+## Tecnologias
+
+React Native 0.88 e React 19, [Expo](https://expo.dev) SDK 58, Expo Router, TypeScript, `expo-sqlite`,
+`react-native-svg`, `expo-audio`, `expo-sensors` e Jest. O texto e os números usam as fontes
+[Space Mono](https://github.com/googlefonts/spacemono) e [Doto](https://github.com/oliverlalan/Doto),
+ambas sob a licença SIL OFL (os textos estão na tela Licenças).
+
+## Gerar o APK
+
+O build é feito na nuvem, pelo [EAS Build](https://docs.expo.dev/build/introduction/), com o perfil
+`preview` (`eas.json`), que produz um `.apk` instalável. O número da versão sobe sozinho a cada build.
+
+```bash
+EAS_NO_VCS=1 npx eas-cli@latest build --platform android --profile preview
+```
+
+O `EAS_NO_VCS=1` é necessário porque este repositório usa hashes SHA-256 e o EAS exige hashes SHA-1
+de 40 caracteres. Com ele, o EAS envia a pasta do projeto sem usar o git.
+
+## Licença
+
+Ainda não definida. Enquanto isso, valem os direitos autorais padrão: o código pode ser lido, mas não
+reutilizado sem permissão.
