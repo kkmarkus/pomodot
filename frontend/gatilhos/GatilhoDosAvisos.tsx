@@ -15,6 +15,7 @@ import {
   notificacoesPermitidas,
   pedirPermissaoDeNotificar,
   prepararCanais,
+  registrarFalha,
 } from '../../backend/servicos/notificacoes';
 
 const CONSULTA_A_CADA_MS = 1000;
@@ -64,7 +65,7 @@ export function GatilhoDosAvisos() {
         await agendarAvisosDeFim(avisos, ajustesRef.current.vibracao);
         assinatura = nova;
       } catch (erro) {
-        console.error(erro);
+        registrarFalha(erro);
       } finally {
         ocupado = false;
       }
@@ -80,7 +81,7 @@ export function GatilhoDosAvisos() {
       consulta = null;
     };
 
-    void prepararCanais();
+    void prepararCanais().then((ok) => ok || registrarFalha('canais não criados'));
     if (AppState.currentState === 'active') comecar();
     const inscricao = AppState.addEventListener('change', (estado) => {
       if (estado === 'active') return comecar();

@@ -86,3 +86,68 @@ export async function agendarAvisosDeFim(avisos: AvisoDeFim[], vibrar: boolean):
     });
   }
 }
+
+// ---- Diagnóstico e teste (usados pelo painel de desenvolvimento) ----
+
+// A última falha ao agendar ou pedir permissão. Num APK não há console, e "não chegou" não diz por quê.
+let ultimaFalha: string | null = null;
+export const registrarFalha = (erro: unknown): void => {
+  ultimaFalha = `${new Date().toLocaleTimeString('pt-BR')} ${String((erro as { message?: unknown })?.message ?? erro)}`;
+  console.error(erro);
+};
+
+// Uma notificação já, sem agendar: mostra se o canal, o ícone e a permissão estão certos.
+export async function notificarAgora(): Promise<void> {
+  await prepararCanais();
+  await Notifications.scheduleNotificationAsync({
+    content: { title: 'Teste do Pomodot', body: 'Notificação imediata.', data: { url: '/foco' } },
+    trigger: Platform.OS === 'android' ? { channelId: CANAL_COM_VIBRACAO } : null,
+  });
+}
+
+// Agendada de verdade, para sair do app e bloquear a tela: é o caminho do aviso de fim de foco.
+export async function agendarTeste(segundos: number, vibrar: boolean): Promise<void> {
+  await prepararCanais();
+  await Notifications.scheduleNotificationAsync({
+    identifier: 'teste',
+    content: { title: 'Teste agendado', body: `Marcada para ${segundos} s depois.`, data: { url: '/foco' } },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.DATE,
+      date: Date.now() + segundos * 1000,
+      channelId: vibrar ? CANAL_COM_VIBRACAO : CANAL_SEM_VIBRACAO,
+    },
+  });
+}
+
+export async function diagnosticar(): Promise<string> {
+  const linhas: string[] = [];
+  const tentar = async (nome: string, f: () => Promise<string>) => {
+    try {
+      linhas.push(`${nome}: ${await f()}`);
+    } catch (erro) {
+      linhas.push(`${nome}: ERRO ${String((erro as { message?: unknown })?.message ?? erro)}`);
+    }
+  };
+  await tentar('Notificar', async () => {
+    const p = await Notifications.getPermissionsAsync();
+    return `${p.granted ? 'liberado' : 'NEGADO'} (status ${p.status}, pode pedir: ${p.canAskAgain})`;
+  });
+  await tentar('Alarme exato', async () => ((await alarmeExatoLiberado()) ? 'liberado' : 'NEGADO (aviso pode atrasar)'));
+  await tentar('Canais', async () => {
+    const canais = await Notifications.getNotificationChannelsAsync();
+    return canais.map((c) => `${c.id}`).join(', ') || 'nenhum';
+  });
+  await tentar('Agendadas', async () => {
+    const agendadas = await Notifications.getAllScheduledNotificationsAsync();
+    if (agendadas.length === 0) return 'nenhuma';
+    return agendadas
+      .map((n) => {
+        const t = n.trigger as { value?: number; date?: number } | null;
+        const quando = t?.value ?? t?.date;
+        return `${n.identifier} às ${quando ? new Date(quando).toLocaleTimeString('pt-BR') : '?'}`;
+      })
+      .join('; ');
+  });
+  linhas.push(`Última falha: ${ultimaFalha ?? 'nenhuma'}`);
+  return linhas.join('\n');
+}
