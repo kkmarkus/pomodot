@@ -11,6 +11,7 @@ export interface LembreteDeTarefa {
   quandoMs: number;
   titulo: string;
   corpo: string;
+  categoria: 'lembreteFoco' | 'lembreteSimples'; // quais botões a notificação leva (tarefa de foco x lembrete de 0 pomodoros)
 }
 
 export const PREFIXO_DO_LEMBRETE = 'tarefa';
@@ -46,6 +47,7 @@ export function lembretesDeTarefas(tarefas: Tarefa[], ajustes: Ajustes, agoraMs:
       tarefaId: t.id,
       quandoMs,
       titulo: t.titulo,
-      corpo: t.estimativa === 0 ? 'Lembrete.' : 'Hora de começar o foco.',
+      corpo: t.estimativa === 0 ? 'Lembrete de hoje' : `Hora de começar · ${t.estimativa} ${t.estimativa === 1 ? 'pomodoro' : 'pomodoros'}`,
+      categoria: t.estimativa === 0 ? 'lembreteSimples' : 'lembreteFoco',
     }));
 }

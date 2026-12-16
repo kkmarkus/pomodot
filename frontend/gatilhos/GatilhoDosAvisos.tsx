@@ -8,12 +8,15 @@ import { useBanco } from '../contexto/BancoContexto';
 import { criarTarefasRepositorio } from '../../backend/dados/tarefasRepositorio';
 import { criarSessoesRepositorio } from '../../backend/dados/sessoesRepositorio';
 import { acompanhamentoDoFoco, avisosDeFim } from '../../backend/regras/avisos';
+import { corDaPaleta } from '../tema/paletas';
 import { lembretesDeTarefas } from '../../backend/regras/lembretes';
 import { fimDoDia, inicioDoDia } from '../../backend/regras/pomodoro';
 import {
   agendarAvisosDeFim,
   agendarLembretes,
   configurarNotificacoes,
+  definirCorDeDestaque,
+  definirNaTelaDoFoco,
   definirSomComAppAberto,
   mostrarAcompanhamento,
   notificacoesPermitidas,
@@ -42,11 +45,13 @@ export function GatilhoDosAvisos() {
   const pathname = usePathname();
   useEffect(() => {
     naTelaDoFocoRef.current = pathname === '/foco';
+    definirNaTelaDoFoco(pathname === '/foco');
     sincronizarLembretesRef.current();
   }, [pathname]);
   useEffect(() => {
     ajustesRef.current = ajustes;
     definirSomComAppAberto(ajustes.somAoTerminar);
+    definirCorDeDestaque(corDaPaleta(ajustes.corDeDestaque));
     sincronizarLembretesRef.current();
   }, [ajustes]);
 
@@ -57,6 +62,15 @@ export function GatilhoDosAvisos() {
     let repetir = false; // chegou um pedido com uma consulta em andamento: roda de novo ao terminar
     let assinatura = '';
     let assinaturaDoAcompanhamento = '';
+    const tarefas = criarTarefasRepositorio(banco);
+    // O título entra nos textos. Relido a cada 20 s no máximo: renomear a tarefa chega aos avisos em instantes.
+    let titulo: { tarefaId: number; texto: string | null; lidoEm: number } | null = null;
+    const tituloDaTarefa = async (tarefaId: number): Promise<string | null> => {
+      if (titulo && titulo.tarefaId === tarefaId && Date.now() - titulo.lidoEm < LEMBRETES_A_CADA_MS) return titulo.texto;
+      const t = await tarefas.buscarPorId(tarefaId);
+      titulo = { tarefaId, texto: t?.titulo ?? null, lidoEm: Date.now() };
+      return titulo.texto;
+    };
     let jaPediuPermissao = false;
     let consulta: ReturnType<typeof setInterval> | null = null;
     let tarefasTimer: ReturnType<typeof setInterval> | null = null;
@@ -74,7 +88,7 @@ export function GatilhoDosAvisos() {
         const tarefas = await criarTarefasRepositorio(banco).listar();
         if (!vivo) return;
         const lembretes = lembretesDeTarefas(tarefas, ajustesRef.current, Date.now());
-        const nova = JSON.stringify(lembretes.map((l) => [l.id, l.quandoMs, l.titulo, l.corpo]));
+        const nova = JSON.stringify([lembretes.map((l) => [l.id, l.quandoMs, l.titulo, l.corpo, l.categoria]), ajustesRef.current.corDeDestaque]);
         if (nova === assinaturaDosLembretes) return;
         if (lembretes.length > 0 && !(await notificacoesPermitidas())) return; // pedir fica com o primeiro foco e os Ajustes
         await agendarLembretes(lembretes);
@@ -100,12 +114,13 @@ export function GatilhoDosAvisos() {
       try {
         const agora = new Date();
         const ativa = await repo.buscarAtiva();
-        const doDia = ativa && ativa.fase === 'foco' ? await repo.listarEntre(inicioDoDia(agora), fimDoDia(agora)) : [];
+        const doDia = ativa ? await repo.listarEntre(inicioDoDia(agora), fimDoDia(agora)) : [];
+        const nomeDaTarefa = ativa ? await tituloDaTarefa(ativa.tarefaId) : null;
         if (!vivo) return;
         // Fora da tela do Foco = em outra tela ou com o app em segundo plano.
         const fora = !naTelaDoFocoRef.current || AppState.currentState !== 'active';
-        const acompanhamento = acompanhamentoDoFoco(ativa, ajustesRef.current, fora);
-        const assinaturaAcomp = JSON.stringify(acompanhamento);
+        const acompanhamento = acompanhamentoDoFoco(ativa, doDia, ajustesRef.current, fora, nomeDaTarefa);
+        const assinaturaAcomp = JSON.stringify([acompanhamento, ajustesRef.current.corDeDestaque]);
         if (assinaturaAcomp !== assinaturaDoAcompanhamento) {
           // À parte: se o acompanhamento falhar, o aviso de fim de fase abaixo precisa ser agendado igual.
           try {
@@ -117,8 +132,8 @@ export function GatilhoDosAvisos() {
             registrarFalha(erro);
           }
         }
-        const avisos = avisosDeFim(ativa, doDia, ajustesRef.current, Date.now());
-        const nova = JSON.stringify([avisos.map((a) => [a.id, a.quandoMs]), ajustesRef.current.vibracao]);
+        const avisos = avisosDeFim(ativa, doDia, ajustesRef.current, Date.now(), nomeDaTarefa);
+        const nova = JSON.stringify([avisos.map((a) => [a.id, a.quandoMs, a.titulo, a.corpo]), ajustesRef.current.vibracao, ajustesRef.current.corDeDestaque]);
         if (nova === assinatura) return;
         if (avisos.length > 0 && !(await notificacoesPermitidas())) {
           // Pede uma vez por abertura do app, no primeiro foco: é quando a pessoa entende para que serve.
@@ -174,16 +189,43 @@ export function GatilhoDosAvisos() {
 
   useEffect(() => {
     let ultimaAberta = '';
+
+    // Tocar no corpo da notificação só abre a tela. Tocar num BOTÃO abre a tela com a ação nos parâmetros, e
+    // quem age é a própria tela, como se a pessoa apertasse o botão que ela mostra: assim a ação passa pela
+    // fila e pelas conferências dela (a sessão ainda é aquela? o botão está visível?) e uma notificação velha
+    // não age sobre o que está rodando agora. Nunca mandamos `tarefaId` ao Foco: lá ele começaria um foco novo.
     const abrir = (resposta: Notifications.NotificationResponse | null) => {
-      const url = resposta?.notification.request.content.data?.url;
-      if (typeof url !== 'string') return;
+      const dados = resposta?.notification.request.content.data;
+      const url = dados?.url;
+      if (!resposta || typeof url !== 'string') return;
       // Numa abertura a frio a mesma resposta pode chegar pela consulta e pelo listener.
-      const marca = `${resposta?.notification.request.identifier}@${resposta?.notification.date}`;
+      const marca = `${resposta.notification.request.identifier}@${resposta.notification.date}@${resposta.actionIdentifier}`;
       if (marca === ultimaAberta) return;
       ultimaAberta = marca;
-      router.navigate(url as never);
       void Notifications.clearLastNotificationResponseAsync();
+
+      if (resposta.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER) {
+        router.navigate(url as never);
+        return;
+      }
+      // Botões não somem a notificação da bandeja sozinhos: tira, para não ficar um botão velho à mostra.
+      void Notifications.dismissNotificationAsync(resposta.notification.request.identifier);
+      const n = String(Date.now()); // cada toque é único, mesmo repetindo a mesma ação
+      if (url.startsWith('/lembrete')) {
+        router.navigate({ pathname: '/lembrete', params: { tarefaId: String(dados?.tarefaId ?? ''), acao: resposta.actionIdentifier, n } });
+      } else {
+        router.navigate({
+          pathname: '/foco',
+          params: {
+            acao: resposta.actionIdentifier,
+            sessaoId: String(dados?.sessaoId ?? ''),
+            deTarefa: String(dados?.tarefaId ?? ''), // outro nome: `tarefaId` faria o Foco começar um foco novo
+            n,
+          },
+        });
+      }
     };
+
     void Notifications.getLastNotificationResponseAsync().then(abrir, (erro: unknown) => console.error(erro));
     const inscricao = Notifications.addNotificationResponseReceivedListener(abrir);
     return () => inscricao.remove();

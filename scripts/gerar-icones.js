@@ -210,7 +210,17 @@ if (comando === 'opcoes') {
   // app (src/componentes/Abertura.tsx), porque a abertura nativa do Android não anima.
   gravar(path.join(assets, 'splash-icon.png'), desenhar([], 1024, { fundo: null }));
   gravar(path.join(assets, 'favicon.png'), desenhar(pontos, 48));
+} else if (comando === 'notificacao') {
+  // O ícone pequeno das notificações (barra de status): 12 pontos em anel e um ponto no centro, brancos sobre
+  // transparente, ocupando o quadro todo (96 x 96). Os 3 últimos do anel ficam apagados, como o progresso do ícone
+  // do app. 12 pontos em vez de 24: com 24 dp na barra de status, mais que isso vira borrão.
+  const pontos = Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * 2 * Math.PI - Math.PI / 2;
+    return { x: 0.5 + 0.415 * Math.cos(a), y: 0.5 + 0.415 * Math.sin(a), r: 0.085, cor: i >= 9 ? 'apagado' : 'aceso' };
+  });
+  pontos.push({ x: 0.5, y: 0.5, r: 0.14, cor: 'aceso' });
+  gravar(path.join(raiz, 'assets', 'notification-icon.png'), desenhar(pontos, 96, { fundo: null, mono: true }));
 } else {
-  console.log('uso: node scripts/gerar-icones.js opcoes | aplicar <a|b|c>');
+  console.log('uso: node scripts/gerar-icones.js opcoes | aplicar <a|b|c> | notificacao');
   process.exit(1);
 }

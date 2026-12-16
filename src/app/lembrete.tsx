@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
@@ -13,7 +13,7 @@ import { hojeDe } from '../../backend/utils/datas';
 // pode iniciar um foco sozinho. Tarefa de 0 pomodoros é lembrete, então o botão é CONCLUIR.
 export default function Lembrete() {
   const banco = useBanco();
-  const { tarefaId } = useLocalSearchParams<{ tarefaId?: string }>();
+  const { tarefaId, acao, n: marcaDaAcao } = useLocalSearchParams<{ tarefaId?: string; acao?: string; n?: string }>();
   const [tarefa, setTarefa] = useState<Tarefa | null>(null);
 
   useEffect(() => {
@@ -54,6 +54,15 @@ export default function Lembrete() {
       console.error(erro);
     }
   };
+
+  // Botão da notificação (Iniciar foco ou Concluir): o mesmo que tocar no botão da folha. A tarefa já foi
+  // conferida acima (sumida, concluída ou excluída volta para o Início sem fazer nada).
+  const acaoJaTratada = useRef<string | null>(null);
+  useEffect(() => {
+    if (!tarefa || !acao || !marcaDaAcao || acaoJaTratada.current === marcaDaAcao) return;
+    acaoJaTratada.current = marcaDaAcao;
+    if ((acao === 'concluir' && lembrete) || (acao === 'iniciarFoco' && !lembrete)) void confirmar();
+  });
 
   return (
     <View style={estilos.tela}>

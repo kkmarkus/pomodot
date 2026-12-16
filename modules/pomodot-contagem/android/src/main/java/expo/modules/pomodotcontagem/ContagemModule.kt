@@ -14,15 +14,18 @@ import expo.modules.kotlin.modules.ModuleDefinition
 // o sistema atualiza a contagem sozinho, sem o app rodando e sem serviço em segundo plano.
 //
 // O canal NÃO é criado aqui: o JS o cria antes pelo expo-notifications (baixa importância, sem som).
-// A notificação usa o `tag` dado e o id 0, o mesmo par que o expo-notifications usa, então a notificação de
-// fim de fase (que tem o mesmo identificador) a SUBSTITUI na bandeja quando chega.
+// A notificação usa o `tag` dado e o id 0, o mesmo par que o expo-notifications usa (por isso `cancelar` e
+// `dismissNotificationAsync` pelo JS também funcionam). Ela some sozinha no fim (`setTimeoutAfter`).
 class ContagemModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("PomodotContagem")
 
+    // Versão 2: aceita a cor de destaque (o sétimo argumento, opcional: um JS antigo, sem ele, também funciona). O JS usa isto para saber qual chamada fazer.
+    Constants("versao" to 2)
+
     // `fimMs` é o instante do fim em milissegundos de relógio (Date.now()); zero ou menos = sem contagem
     // (usado para "pausado"). Devolve false se não deu para mostrar, e o JS usa o caminho comum.
-    Function("mostrar") { tag: String, canalId: String, titulo: String, corpo: String, fimMs: Double, url: String ->
+    Function("mostrar") { tag: String, canalId: String, titulo: String, corpo: String, fimMs: Double, url: String, cor: String? ->
       val contexto = appContext.reactContext ?: return@Function false
       val gerente = NotificationManagerCompat.from(contexto)
       if (!gerente.areNotificationsEnabled()) return@Function false
@@ -47,6 +50,8 @@ class ContagemModule : Module() {
         .setAutoCancel(true)
         .setOnlyAlertOnce(true)
 
+      corDeDestaque(cor)?.let { construtor.setColor(it) }
+
       if (fimMs > 0) {
         construtor
           .setWhen(fimMs.toLong())
@@ -66,6 +71,16 @@ class ContagemModule : Module() {
       } catch (e: SecurityException) {
         false // sem a permissão de notificar
       }
+    }
+  }
+
+  // "#RRGGBB" vira a cor do círculo do ícone pequeno; vazio ou malformado, fica a cor padrão do sistema.
+  private fun corDeDestaque(texto: String?): Int? {
+    if (texto.isNullOrEmpty()) return null
+    return try {
+      android.graphics.Color.parseColor(texto)
+    } catch (e: IllegalArgumentException) {
+      null
     }
   }
 

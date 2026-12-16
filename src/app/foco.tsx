@@ -30,10 +30,41 @@ export default function Foco() {
   const insets = useSafeAreaInsets();
   const { ajustes } = useAjustes();
   const [areaDoDial, setAreaDoDial] = useState({ largura: 0, altura: 0 }); // o que sobra para o dial e o tempo
-  const { tarefaId, standby } = useLocalSearchParams<{ tarefaId?: string; standby?: string }>();
+  const { tarefaId, standby, acao, sessaoId: sessaoDaAcao, deTarefa, n: marcaDaAcao } = useLocalSearchParams<{
+    tarefaId?: string;
+    standby?: string;
+    acao?: string;
+    sessaoId?: string;
+    deTarefa?: string;
+    n?: string;
+  }>();
   const [pedida] = useState(() => (tarefaId ? Number(tarefaId) : null));
   const foco = useSessaoDeFoco(pedida);
   const dica = useDica('foco');
+
+  // Botão da notificação (ver GatilhoDosAvisos): a ação é um "aperto virtual" do botão que esta tela mostra.
+  // Só vale se o botão está visível agora e se a sessão ainda é a do aviso; senão, a tela só abre. Passa pela
+  // fila do hook, junto com a sincronização ao voltar para o app.
+  const acaoJaTratada = useRef<string | null>(null);
+  useEffect(() => {
+    if (!acao || !marcaDaAcao || !foco.estado || acaoJaTratada.current === marcaDaAcao) return;
+    acaoJaTratada.current = marcaDaAcao;
+    const { sessao } = foco.estado;
+    const acabou = sessao !== null && sessao.estado !== 'ativa';
+    const daNotificacao = sessao !== null && String(sessao.id) === sessaoDaAcao;
+    // Com a pausa automática o foco do aviso já virou a pausa seguinte (id logo depois, mesma tarefa): é dela.
+    const daMesmaCadeia = sessao !== null && String(sessao.tarefaId) === deTarefa && sessao.id - Number(sessaoDaAcao) <= 1 && sessao.id >= Number(sessaoDaAcao);
+    if (acao === 'iniciarPausa' && sessao && acabou && sessao.fase === 'foco' && daNotificacao) {
+      void foco.iniciarPausa(sessao.tarefaId);
+    } else if (acao === 'iniciarFoco' && sessao && acabou && sessao.fase !== 'foco') {
+      void foco.iniciarFoco(sessao.tarefaId);
+    } else if (acao === 'encerrar' && sessao && (daNotificacao || daMesmaCadeia)) {
+      void foco.encerrar().then((id) => {
+        if (id !== undefined) router.replace(id === null ? '/tarefas' : { pathname: '/resumo', params: { sessaoId: String(id) } });
+      });
+    }
+    router.setParams({ acao: '', sessaoId: '', deTarefa: '', n: '' }); // limpa, para o mesmo botão valer de novo depois
+  }, [acao, marcaDaAcao, sessaoDaAcao, deTarefa, foco]);
   const { width: larguraDaTela } = useWindowDimensions();
   const telaDoFoco = useRef<ComponentRef<typeof View>>(null);
   const dial = useRef<ComponentRef<typeof View>>(null);

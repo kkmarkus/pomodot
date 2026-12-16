@@ -15,12 +15,18 @@ describe('lembretes na hora da tarefa', () => {
 
   it('um lembrete por tarefa aberta com data e hora no futuro', () => {
     expect(lembretesDeTarefas([tarefa(1)], AJUSTES_PADRAO, AGORA)).toEqual([
-      { id: 'tarefa1', tarefaId: 1, quandoMs: new Date(2026, 11, 16, 15, 30).getTime(), titulo: 'Tarefa 1', corpo: 'Hora de começar o foco.' },
+      { id: 'tarefa1', tarefaId: 1, quandoMs: new Date(2026, 11, 16, 15, 30).getTime(), titulo: 'Tarefa 1', corpo: 'Hora de começar · 2 pomodoros', categoria: 'lembreteFoco' },
     ]);
   });
 
-  it('tarefa de 0 pomodoros é lembrete, com outro texto', () => {
-    expect(lembretesDeTarefas([tarefa(1, { estimativa: 0 })], AJUSTES_PADRAO, AGORA)[0].corpo).toBe('Lembrete.');
+  it('tarefa de 0 pomodoros é lembrete, com outro texto e outro botão', () => {
+    const l = lembretesDeTarefas([tarefa(1, { estimativa: 0 })], AJUSTES_PADRAO, AGORA)[0];
+    expect(l.corpo).toBe('Lembrete de hoje');
+    expect(l.categoria).toBe('lembreteSimples');
+  });
+
+  it('um pomodoro só, no singular', () => {
+    expect(lembretesDeTarefas([tarefa(1, { estimativa: 1 })], AJUSTES_PADRAO, AGORA)[0].corpo).toBe('Hora de começar · 1 pomodoro');
   });
 
   it('ignora o que não tem hora, já passou, foi concluído ou excluído', () => {

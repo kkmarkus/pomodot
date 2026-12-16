@@ -7,29 +7,38 @@ import Contagem from '../../modules/pomodot-contagem';
 
 import type { LembreteDeTarefa } from '../regras/lembretes';
 import { PREFIXO_DO_LEMBRETE } from '../regras/lembretes';
-import { IDS_DOS_AVISOS_DE_FIM, type Acompanhamento, type AvisoDeFim } from '../regras/avisos';
+import { comoMostrarAvisoDeFim, IDS_DOS_AVISOS_DE_FIM, type Acompanhamento, type AvisoDeFim } from '../regras/avisos';
 
 // Canal de um aviso é imutável depois de criado, então vibrar ou não são dois canais.
-// O padrão de vibração fica gravado no canal ao criá-lo: para mudar o padrão, o id muda (v3) e os canais
+// O padrão de vibração fica gravado no canal ao criá-lo: para mudar o padrão, o id muda (v4) e os canais
 // antigos são apagados em prepararCanais.
-export const CANAL_COM_VIBRACAO = 'fim_de_fase_v3';
-export const CANAL_SEM_VIBRACAO = 'fim_de_fase_sem_vibracao';
-export const CANAL_LEMBRETE = 'lembrete_de_tarefa_v2';
-export const CANAL_ACOMPANHAMENTO = 'acompanhamento';
-// O acompanhamento usa o identificador do primeiro aviso de fim: o Android usa o identificador como "tag" da
-// notificação, então quando o aviso de fim chega ele SUBSTITUI o acompanhamento na bandeja, em vez de
-// deixar "Foco até 10:25" velho ao lado de "Foco terminou". Mostrar já (sem hora) não entra na lista de
-// agendadas, então não cancela nem atrapalha o aviso agendado com o mesmo id.
-const ID_DO_ACOMPANHAMENTO = IDS_DOS_AVISOS_DE_FIM[0];
-const CANAIS_ANTIGOS = ['fim_de_fase', 'fim_de_fase_v2', 'lembrete_de_tarefa'];
+export const CANAL_COM_VIBRACAO = 'fim_de_fase_v4';
+export const CANAL_SEM_VIBRACAO = 'fim_de_fase_sem_vibracao_v2';
+export const CANAL_LEMBRETE = 'lembrete_de_tarefa_v3';
+export const CANAL_ACOMPANHAMENTO = 'acompanhamento_v2';
+// O acompanhamento tem o SEU identificador (a "tag" da notificação no Android). Já usou o do aviso de fim para
+// ser substituído por ele, mas aí a limpeza do acompanhamento apagava junto o "Foco concluído" (teste no aparelho,
+// 16/12). Agora o módulo nativo o remove sozinho no instante do fim (`setTimeoutAfter`), sem depender disso.
+const ID_DO_ACOMPANHAMENTO = 'acompanhamento';
+const CANAIS_ANTIGOS = ['fim_de_fase', 'fim_de_fase_v2', 'fim_de_fase_v3', 'fim_de_fase_sem_vibracao', 'lembrete_de_tarefa', 'lembrete_de_tarefa_v2', 'acompanhamento'];
 // Dois toques longos: dois de 400 ms mal se percebiam no bolso, e três de 700 ms ficaram compridos demais.
 export const PADRAO_DE_VIBRACAO = [0, 700, 250, 700];
 
-// Com o app aberto o aviso é o som (GatilhoDoSom): a notificação não aparece por cima. Se o som estiver
-// desligado, a notificação aparece mesmo com o app aberto, para o aviso não se perder.
+// Com o app aberto o aviso de fim é o som (GatilhoDoSom). Na tela do Foco a notificação não aparece; em
+// outra tela ela aparece em silêncio (o som já tocou); com o som desligado ela vem completa (ver
+// comoMostrarAvisoDeFim).
 let somTocaComAppAberto = true;
+let naTelaDoFoco = false;
+export const definirNaTelaDoFoco = (esta: boolean): void => {
+  naTelaDoFoco = esta;
+};
 // O botão de teste do painel de desenvolvimento precisa ver a notificação com o app aberto.
 let exibirAteMs = 0;
+// A cor de destaque que a pessoa escolheu (#RRGGBB): tinge o círculo do ícone pequeno de cada notificação.
+let corDeDestaque: string | undefined;
+export const definirCorDeDestaque = (hex: string): void => {
+  corDeDestaque = hex;
+};
 export const definirSomComAppAberto = (liga: boolean): void => {
   somTocaComAppAberto = liga;
 };
@@ -37,13 +46,33 @@ export const definirSomComAppAberto = (liga: boolean): void => {
 export function configurarNotificacoes(): void {
   Notifications.setNotificationHandler({
     handleNotification: async (notificacao) => {
-      // Só o aviso de fim de fase é trocado pelo som. Com `shouldShowBanner` falso o Android NÃO posta a
-      // notificação (não fica nem na bandeja), então lembrete de tarefa e acompanhamento nunca podem cair aqui.
+      // Só o aviso de fim de fase é tratado aqui. Com `shouldShowBanner` falso o Android NÃO posta a
+      // notificação (não fica nem na bandeja), então lembrete de tarefa e acompanhamento nunca podem cair nisso.
+      // Com `shouldPlaySound` falso ela é postada em silêncio (sem som e sem vibração).
       const ehAvisoDeFim = (IDS_DOS_AVISOS_DE_FIM as readonly string[]).includes(notificacao.request.identifier);
-      const silenciar = ehAvisoDeFim && AppState.currentState === 'active' && somTocaComAppAberto && Date.now() > exibirAteMs;
-      return { shouldShowBanner: !silenciar, shouldShowList: !silenciar, shouldPlaySound: !silenciar, shouldSetBadge: false };
+      const como = !ehAvisoDeFim || Date.now() <= exibirAteMs
+        ? 'comSom'
+        : comoMostrarAvisoDeFim({ appAberto: AppState.currentState === 'active', somDoAppLigado: somTocaComAppAberto, naTelaDoFoco });
+      return { shouldShowBanner: como !== 'silenciar', shouldShowList: como !== 'silenciar', shouldPlaySound: como === 'comSom', shouldSetBadge: false };
     },
   });
+}
+
+// Botões das notificações. Tocar num botão ABRE o app e age (o app fechado não roda JavaScript em segundo
+// plano com confiança, e "iniciar pausa" escreve no banco do app). O GatilhoDosAvisos trata o toque.
+export const ACAO = { iniciarPausa: 'iniciarPausa', encerrar: 'encerrar', iniciarFoco: 'iniciarFoco', concluir: 'concluir' } as const;
+const ABRE_O_APP = { opensAppToForeground: true };
+
+export async function registrarCategorias(): Promise<void> {
+  await Notifications.setNotificationCategoryAsync('fimDeFoco', [
+    { identifier: ACAO.iniciarPausa, buttonTitle: 'Iniciar pausa', options: ABRE_O_APP },
+    { identifier: ACAO.encerrar, buttonTitle: 'Encerrar', options: ABRE_O_APP },
+  ]);
+  // Com a pausa automática a pausa já começou: só falta poder encerrar.
+  await Notifications.setNotificationCategoryAsync('fimDeFocoAuto', [{ identifier: ACAO.encerrar, buttonTitle: 'Encerrar', options: ABRE_O_APP }]);
+  await Notifications.setNotificationCategoryAsync('fimDePausa', [{ identifier: ACAO.iniciarFoco, buttonTitle: 'Iniciar foco', options: ABRE_O_APP }]);
+  await Notifications.setNotificationCategoryAsync('lembreteFoco', [{ identifier: ACAO.iniciarFoco, buttonTitle: 'Iniciar foco', options: ABRE_O_APP }]);
+  await Notifications.setNotificationCategoryAsync('lembreteSimples', [{ identifier: ACAO.concluir, buttonTitle: 'Concluir', options: ABRE_O_APP }]);
 }
 
 // O Android 13 só mostra o pedido de permissão depois que existe um canal, então o canal vem antes.
@@ -55,17 +84,26 @@ export async function prepararCanais(): Promise<boolean> {
     await Notifications.setNotificationChannelAsync(CANAL_COM_VIBRACAO, {
       name: 'Fim de foco e de pausa',
       importance: Notifications.AndroidImportance.HIGH,
+      // Na tela bloqueada o texto aparece, a não ser que a pessoa tenha escolhido esconder conteúdo sensível
+      // nas configurações do Android: aí vem só um aviso genérico. É o respeito à escolha dela, não uma regra nossa.
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
       vibrationPattern: PADRAO_DE_VIBRACAO,
       enableVibrate: true,
     });
     await Notifications.setNotificationChannelAsync(CANAL_SEM_VIBRACAO, {
       name: 'Fim de foco e de pausa (sem vibração)',
       importance: Notifications.AndroidImportance.HIGH,
+      // Na tela bloqueada o texto aparece, a não ser que a pessoa tenha escolhido esconder conteúdo sensível
+      // nas configurações do Android: aí vem só um aviso genérico. É o respeito à escolha dela, não uma regra nossa.
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
       enableVibrate: false,
     });
     await Notifications.setNotificationChannelAsync(CANAL_LEMBRETE, {
       name: 'Lembrete na hora da tarefa',
       importance: Notifications.AndroidImportance.HIGH,
+      // Na tela bloqueada o texto aparece, a não ser que a pessoa tenha escolhido esconder conteúdo sensível
+      // nas configurações do Android: aí vem só um aviso genérico. É o respeito à escolha dela, não uma regra nossa.
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
       vibrationPattern: PADRAO_DE_VIBRACAO,
       enableVibrate: true,
     });
@@ -73,7 +111,9 @@ export async function prepararCanais(): Promise<boolean> {
       name: 'Foco em andamento',
       importance: Notifications.AndroidImportance.LOW, // sem som nem vibração
       enableVibrate: false,
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE, // mostra o título da tarefa
     });
+    await registrarCategorias();
     return true;
   } catch (erro) {
     console.error(erro);
@@ -116,14 +156,18 @@ export async function mostrarAcompanhamento(texto: Acompanhamento | null): Promi
   }
   if (Platform.OS === 'android' && Contagem) {
     try {
-      if (Contagem.mostrar(ID_DO_ACOMPANHAMENTO, CANAL_ACOMPANHAMENTO, texto.titulo, texto.corpo, texto.fimMs ?? 0, 'pomodot://foco')) return;
+      // Versão 2 do módulo aceita a cor; um build antigo (versão ausente) usa a chamada de 6 argumentos.
+      const mostrou = (Contagem.versao ?? 1) >= 2
+        ? Contagem.mostrar(ID_DO_ACOMPANHAMENTO, CANAL_ACOMPANHAMENTO, texto.titulo, texto.corpo, texto.fimMs ?? 0, 'pomodot://foco', corDeDestaque ?? '')
+        : Contagem.mostrar(ID_DO_ACOMPANHAMENTO, CANAL_ACOMPANHAMENTO, texto.titulo, texto.corpo, texto.fimMs ?? 0, 'pomodot://foco');
+      if (mostrou) return;
     } catch (erro) {
       registrarFalha(erro); // e segue para a notificação comum
     }
   }
   await Notifications.scheduleNotificationAsync({
     identifier: ID_DO_ACOMPANHAMENTO,
-    content: { title: texto.titulo, body: texto.corpo, data: { url: '/foco' }, sound: false },
+    content: { title: texto.titulo, body: texto.corpo, data: { url: '/foco' }, sound: false, ...(corDeDestaque ? { color: corDeDestaque } : {}) },
     trigger: Platform.OS === 'android' ? { channelId: CANAL_ACOMPANHAMENTO } : null,
   });
 }
@@ -140,7 +184,13 @@ export async function agendarLembretes(lembretes: LembreteDeTarefa[]): Promise<v
   for (const l of lembretes) {
     await Notifications.scheduleNotificationAsync({
       identifier: l.id,
-      content: { title: l.titulo, body: l.corpo, data: { url: `/lembrete?tarefaId=${l.tarefaId}` } },
+      content: {
+        title: l.titulo,
+        body: l.corpo,
+        data: { url: `/lembrete?tarefaId=${l.tarefaId}`, tarefaId: l.tarefaId },
+        categoryIdentifier: l.categoria,
+        ...(corDeDestaque ? { color: corDeDestaque } : {}),
+      },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: l.quandoMs, channelId: CANAL_LEMBRETE },
     });
   }
@@ -152,7 +202,13 @@ export async function agendarAvisosDeFim(avisos: AvisoDeFim[], vibrar: boolean):
   for (const aviso of avisos) {
     await Notifications.scheduleNotificationAsync({
       identifier: aviso.id,
-      content: { title: aviso.titulo, body: aviso.corpo, data: { url: '/foco' } },
+      content: {
+        title: aviso.titulo,
+        body: aviso.corpo,
+        data: { url: '/foco', tarefaId: aviso.tarefaId, sessaoId: aviso.sessaoId },
+        categoryIdentifier: aviso.categoria,
+        ...(corDeDestaque ? { color: corDeDestaque } : {}),
+      },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: aviso.quandoMs,
