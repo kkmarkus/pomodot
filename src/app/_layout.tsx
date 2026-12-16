@@ -8,6 +8,7 @@ import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/spac
 import { Abertura } from '../componentes/Abertura';
 import { AjustesProvider, useAjustesSalvos } from '../contexto/AjustesContexto';
 import { BancoProvider, useAbrirBanco } from '../contexto/BancoContexto';
+import { GatilhoDoSom } from '../servicos/som/GatilhoDoSom';
 import { GatilhoDoStandby } from '../servicos/standby/GatilhoDoStandby';
 import { restaurarTela } from '../servicos/standby/tela';
 import { cores } from '../tema/cores';
@@ -60,6 +61,7 @@ export default function LayoutRaiz() {
           <Stack.Screen name="galeria" />
         </Stack>
         <GatilhoDoStandby />
+        <GatilhoDoSom />
         {abertura}
       </AjustesProvider>
     </BancoProvider>

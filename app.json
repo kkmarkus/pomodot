@@ -33,7 +33,8 @@
       ],
       "expo-sqlite",
       "expo-router",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-asset"
     ],
     "backgroundColor": "#000000",
     "scheme": "pomodot"

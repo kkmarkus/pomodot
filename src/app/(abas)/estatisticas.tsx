@@ -8,7 +8,7 @@ import { Alternador } from '../../componentes/Alternador';
 import { CabecalhoDeTela } from '../../componentes/CabecalhoDeTela';
 import { Balao, type AlvoDoBalao } from '../../componentes/Balao';
 import { Card, corDoTextoNoCard } from '../../componentes/Card';
-import { DegradeDaNavegacao } from '../../componentes/Degrades';
+import { DegradeDaNavegacao, DegradeNoTopo } from '../../componentes/Degrades';
 import { CardSemDados } from '../../componentes/CardSemDados';
 import { MapaDeFoco } from '../../componentes/MapaDeFoco';
 import { NumeroPixel } from '../../componentes/NumeroPixel';
@@ -33,6 +33,9 @@ const COMO_SE_CALCULA = [
   'Só entram tarefas concluídas que tiveram foco.',
   'Vale todo o período de uso, não só a semana ou o mês.',
 ];
+
+// Menor que a distância do título ao topo da lista (~20 dp): em repouso não esmaece nada.
+const ALTURA_DO_DEGRADE_NO_TOPO = 12;
 
 export default function Estatisticas() {
   const insets = useSafeAreaInsets();
@@ -160,6 +163,7 @@ export default function Estatisticas() {
           ))}
         </Card>
       </ScrollView>
+      <DegradeNoTopo altura={ALTURA_DO_DEGRADE_NO_TOPO} topo={insets.top} />
       <DegradeDaNavegacao />
       {balao && (
         // A seta aponta para o "?", no canto do card da direita.

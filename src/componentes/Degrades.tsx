@@ -25,11 +25,12 @@ export function DegradeDaNavegacao() {
   );
 }
 
-// Faixa curta no topo de uma lista que rola: o que sobe por baixo dos filtros some aos poucos
-// em vez de ser cortado de uma vez.
-export function DegradeNoTopo({ altura }: { altura: number }) {
+// Faixa curta no topo de uma lista que rola: o que sobe por baixo dos filtros (ou da barra de
+// status) some aos poucos em vez de ser cortado de uma vez.
+// `topo` desce a faixa (por exemplo, para começar abaixo da barra de status).
+export function DegradeNoTopo({ altura, topo = 0 }: { altura: number; topo?: number }) {
   return (
-    <View pointerEvents="none" style={[estilos.base, estilos.emCima, { height: altura }]}>
+    <View pointerEvents="none" style={[estilos.base, estilos.emCima, { top: topo, height: altura }]}>
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id="esmaecerEmCima" x1="0" y1="0" x2="0" y2="1">

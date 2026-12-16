@@ -11,6 +11,7 @@ export interface Ajustes {
   metaHorasDia: number;
   avisos: boolean; // o card de tarefas atrasadas no Início
   standby: boolean; // deitar o celular com um pomodoro ativo
+  somAoTerminar: boolean; // toca um aviso quando a fase acaba, com o app aberto
   corDeDestaque: IdPaleta;
 }
 
@@ -23,6 +24,7 @@ export const AJUSTES_PADRAO: Ajustes = {
   metaHorasDia: 4,
   avisos: true,
   standby: true,
+  somAoTerminar: true,
   corDeDestaque: paletaPadrao,
 };
 
@@ -35,7 +37,7 @@ export const LIMITES = {
 } as const;
 
 export type AjusteNumerico = keyof typeof LIMITES;
-export type AjusteDeLigar = 'pausaAutomatica' | 'avisos' | 'standby';
+export type AjusteDeLigar = 'pausaAutomatica' | 'avisos' | 'standby' | 'somAoTerminar';
 
 export const CHAVES: Record<keyof Ajustes, string> = {
   focoMin: 'foco_min',
@@ -46,6 +48,7 @@ export const CHAVES: Record<keyof Ajustes, string> = {
   metaHorasDia: 'meta_horas_dia',
   avisos: 'avisos',
   standby: 'standby',
+  somAoTerminar: 'som_ao_terminar',
   corDeDestaque: 'cor_de_destaque',
 };
 
@@ -69,6 +72,7 @@ export function lerAjustes(salvos: Record<string, string>): Ajustes {
     metaHorasDia: numero('metaHorasDia'),
     avisos: ligado('avisos'),
     standby: ligado('standby'),
+    somAoTerminar: ligado('somAoTerminar'),
     corDeDestaque: paletas.find((p) => p.id === salvos[CHAVES.corDeDestaque])?.id ?? AJUSTES_PADRAO.corDeDestaque,
   };
 }

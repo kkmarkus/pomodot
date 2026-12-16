@@ -7,11 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReservaDaNavegacao } from '../../componentes/Navegacao';
 import { BotaoPrincipal } from '../../componentes/BotaoPrincipal';
 import { CabecalhoDeTela } from '../../componentes/CabecalhoDeTela';
-import { DegradeDaNavegacao } from '../../componentes/Degrades';
+import { DegradeDaNavegacao, DegradeNoTopo } from '../../componentes/Degrades';
 import { Interruptor } from '../../componentes/Interruptor';
 import { LinhaDeNumero } from '../../componentes/LinhaDeNumero';
 import { SecaoDeBackup } from '../../componentes/SecaoDeBackup';
 import { SeletorDeCor } from '../../componentes/SeletorDeCor';
+import { useSomDeFimDeFase } from '../../servicos/som/useSomDeFimDeFase';
 import { useAjustes } from '../../contexto/AjustesContexto';
 import { useBanco } from '../../contexto/BancoContexto';
 import { apagarTudo, criarExemplos } from '../../provisorio/exemplos';
@@ -29,19 +30,30 @@ const NUMEROS: { chave: AjusteNumerico; nome: string; unidade: string }[] = [
   { chave: 'metaHorasDia', nome: 'Meta diária de foco', unidade: 'H' },
 ];
 
+// Menor que a distância do título ao topo da lista (~20 dp): em repouso não esmaece nada.
+const ALTURA_DO_DEGRADE_NO_TOPO = 12;
+
 export default function Ajustes() {
   const insets = useSafeAreaInsets();
   const reserva = useReservaDaNavegacao();
   const { ajustes, mudar } = useAjustes();
+  const { tocar } = useSomDeFimDeFase();
   const cor = paletas.find((p) => p.id === ajustes.corDeDestaque)!;
 
-  const chave = (qual: AjusteDeLigar, nome: string, descricao: string) => (
+  const chave = (qual: AjusteDeLigar, nome: string, descricao: string, aoLigar?: () => void) => (
     <View style={estilos.linha}>
       <View style={estilos.textos}>
         <Text style={estilos.nome}>{nome}</Text>
         <Text style={estilos.descricao}>{descricao}</Text>
       </View>
-      <Interruptor rotulo={nome} ligado={ajustes[qual]} aoMudar={(v) => mudar(qual, v)} />
+      <Interruptor
+        rotulo={nome}
+        ligado={ajustes[qual]}
+        aoMudar={(v) => {
+          mudar(qual, v);
+          if (v) aoLigar?.();
+        }}
+      />
     </View>
   );
 
@@ -57,6 +69,8 @@ export default function Ajustes() {
         </Secao>
 
         <Secao titulo="CICLO">{chave('pausaAutomatica', 'Pausa automática', 'Começa a pausa assim que o foco\u00A0termina.')}</Secao>
+
+        <Secao titulo="SOM">{chave('somAoTerminar', 'Som ao terminar', 'Toca um aviso quando o foco ou a pausa\u00A0termina, com o app aberto.', tocar)}</Secao>
 
         <Secao titulo="STANDBY">{chave('standby', 'Modo standby', 'Liga ao deitar o celular em paisagem com um pomodoro ativo.')}</Secao>
 
@@ -89,6 +103,7 @@ export default function Ajustes() {
 
         {__DEV__ && <BotoesDeTeste />}
       </ScrollView>
+      <DegradeNoTopo altura={ALTURA_DO_DEGRADE_NO_TOPO} topo={insets.top} />
       <DegradeDaNavegacao />
     </View>
   );

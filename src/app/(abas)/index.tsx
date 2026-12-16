@@ -7,7 +7,7 @@ import { CardDeAtraso } from '../../componentes/CardDeAtraso';
 import { CardDoPomodoro } from '../../componentes/CardDoPomodoro';
 import { CabecalhoDeTela } from '../../componentes/CabecalhoDeTela';
 import { Card, corDoTextoNoCard } from '../../componentes/Card';
-import { DegradeDaNavegacao } from '../../componentes/Degrades';
+import { DegradeDaNavegacao, DegradeNoTopo } from '../../componentes/Degrades';
 import { IconePixel } from '../../componentes/IconePixel';
 import { NumeroPixel } from '../../componentes/NumeroPixel';
 import { useInicio } from '../../hooks/useInicio';
@@ -22,6 +22,9 @@ import { useAjustes, useDestaque } from '../../contexto/AjustesContexto';
 
 const ALTURA_DAS_BARRAS = 96;
 const PISO_DA_ESCALA_SEG = 2 * 3600; // um dia curto não vira uma barra cheia
+
+// Menor que a distância do título ao topo da lista (~20 dp): em repouso não esmaece nada.
+const ALTURA_DO_DEGRADE_NO_TOPO = 12;
 
 export default function Inicio() {
   const insets = useSafeAreaInsets();
@@ -133,6 +136,7 @@ export default function Inicio() {
           </Pressable>
         )}
       </ScrollView>
+      <DegradeNoTopo altura={ALTURA_DO_DEGRADE_NO_TOPO} topo={insets.top} />
       <DegradeDaNavegacao />
     </View>
   );

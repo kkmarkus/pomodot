@@ -28,3 +28,8 @@ it('a meta em pomodoros conta foco e pausa, com teto', () => {
   expect(pomodorosDaMeta({ ...AJUSTES_PADRAO, focoMin: 50, pausaCurtaMin: 10 })).toBe(4);
   expect(pomodorosDaMeta({ ...AJUSTES_PADRAO, focoMin: 5, pausaCurtaMin: 1, metaHorasDia: 12 })).toBe(24);
 });
+
+it('o som ao terminar vem ligado e lê o que foi salvo', () => {
+  expect(AJUSTES_PADRAO.somAoTerminar).toBe(true);
+  expect(lerAjustes({ [CHAVES.somAoTerminar]: 'false' }).somAoTerminar).toBe(false);
+});
