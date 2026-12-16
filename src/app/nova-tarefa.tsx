@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { Keyboard, StyleSheet, Text, TextInput, View, type ScrollView } from 'react-native';
 
 import { AvisoDaTarefa } from '../componentes/AvisoDaTarefa';
@@ -8,12 +8,13 @@ import { Card } from '../componentes/Card';
 import { CardDeCampo } from '../componentes/CardDeCampo';
 import { CardDeLinha } from '../componentes/CardDeLinha';
 import { EditarTarefa } from '../componentes/EditarTarefa';
+import { FolhaDeConfirmacao } from '../componentes/FolhaDeConfirmacao';
 import { RevisaoDaLinha } from '../componentes/RevisaoDaLinha';
 import { TelaDeTarefa } from '../componentes/TelaDeTarefa';
 import { useBanco } from '../contexto/BancoContexto';
 import { criarTarefasRepositorio } from '../dados/tarefasRepositorio';
 import {
-  avisoVisivel, comEstimativa, linhaSemTitulo, montarRascunhos, podeSalvar, rotuloDoSalvar, SEM_ESCOLHAS, type Escolhas,
+  avisoVisivel, comEstimativa, mensagemSemTitulo, montarRascunhos, podeSalvar, rotuloDoSalvar, SEM_ESCOLHAS, type Escolhas,
 } from '../regras/novaTarefa';
 import { interpretar, type TarefaInterpretada } from '../regras/parser';
 import { descricaoDoPrazo } from '../regras/tarefas';
@@ -41,6 +42,11 @@ function Criar({ textoInicial = '' }: { textoInicial?: string }) {
   const [falhou, setFalhou] = useState(false);
   const [naoEscreveu, setNaoEscreveu] = useState(false);
   const [aberta, setAberta] = useState<number | null>(null); // linha expandida na revisão
+  const [liberada, setLiberada] = useState(false); // salvou ou escolheu descartar: sair não pergunta mais
+  const [descartar, setDescartar] = useState<(() => void) | null>(null); // continua a saída que a folha interrompeu
+
+  // Fechar com texto escrito pergunta antes: o X, o voltar do Android e o gesto de voltar passam por aqui.
+  const liberarSaida = usePreventRemove(texto.trim() !== '' && !liberada, ({ repeat }) => setDescartar(() => repeat));
   const campo = useRef<ComponentRef<typeof TextInput>>(null);
   const salvando = useRef(false); // toque duplo não pode gravar duas vezes
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -50,7 +56,7 @@ function Criar({ textoInicial = '' }: { textoInicial?: string }) {
   const hoje = hojeDe(agora);
   const { tarefas } = interpretar(texto, agora, opcoes);
   const rascunhos = montarRascunhos(tarefas, escolhas);
-  const semTitulo = tarefas.length > 1 ? linhaSemTitulo(rascunhos) : null;
+  const semTitulo = mensagemSemTitulo(rascunhos);
 
   // Editar um card reescreve a linha dele no texto; o parser relê. Devolve o texto novo.
   const escrever = (lida: TarefaInterpretada, mudanca: Mudanca) => {
@@ -110,6 +116,8 @@ function Criar({ textoInicial = '' }: { textoInicial?: string }) {
       return;
     }
     const mensagem = rascunhos.length === 1 ? 'Tarefa criada' : `${rascunhos.length} tarefas criadas`;
+    setLiberada(true);
+    liberarSaida();
     router.dismissTo({ pathname: '/tarefas', params: { aviso: mensagem } });
   };
 
@@ -121,7 +129,7 @@ function Criar({ textoInicial = '' }: { textoInicial?: string }) {
         <>
           {naoEscreveu && <Text style={estilos.erro} accessibilityRole="alert">Não deu para mudar o texto sozinho; ajuste direto no campo.</Text>}
           {falhou && <Text style={estilos.erro} accessibilityRole="alert">Não deu para salvar. O texto continua aqui; tente de novo.</Text>}
-          {semTitulo !== null && <Text style={estilos.erro}>A linha {semTitulo} só tem data ou hora: escreva o que fazer nela.</Text>}
+          {semTitulo !== null && <Text style={estilos.erro}>{semTitulo}</Text>}
           <BotaoPrincipal rotulo={rotuloDoSalvar(tarefas, rascunhos)} desabilitado={!podeSalvar(rascunhos)} aoPressionar={salvar} />
         </>
       }
@@ -195,6 +203,19 @@ function Criar({ textoInicial = '' }: { textoInicial?: string }) {
           ))}
         </>
       )}
+      <FolhaDeConfirmacao
+        visivel={descartar !== null}
+        rotulo="DESCARTAR"
+        titulo="Descartar o que você escreveu? A tarefa não será criada."
+        textoDoConfirmar="DESCARTAR"
+        aoCancelar={() => setDescartar(null)}
+        aoConfirmar={() => {
+          const sair = descartar;
+          setDescartar(null);
+          setLiberada(true);
+          sair?.();
+        }}
+      />
     </TelaDeTarefa>
   );
 }

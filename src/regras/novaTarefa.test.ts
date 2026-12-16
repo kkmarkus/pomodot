@@ -1,6 +1,6 @@
 import {
   comPrazo, aplicarMudanca, minutosEstimados, comEstimativa, horaSemDia, linhaSemTitulo, montarRascunho, montarRascunhos, mostrarChips, opcoesDePrazo, paraEdicao,
-  podeSalvar, rotuloDoSalvar, SEM_ESCOLHAS,
+  mensagemSemTitulo, podeSalvar, rotuloDoSalvar, SEM_ESCOLHAS,
   avisoVisivel,
 } from './novaTarefa';
 import { interpretar } from './parser';
@@ -123,5 +123,14 @@ describe('revisão linha a linha', () => {
     const rascunhos = (texto: string) => montarRascunhos(interpretar(texto, AGORA).tarefas, SEM_ESCOLHAS);
     expect(linhaSemTitulo(rascunhos('a\n\namanhã'))).toBe(2);
     expect(linhaSemTitulo(rascunhos('a\nb'))).toBeNull();
+  });
+
+  it('explica o SALVAR apagado, com uma linha ou várias', () => {
+    const rascunhos = (texto: string) => montarRascunhos(interpretar(texto, AGORA).tarefas, SEM_ESCOLHAS);
+    expect(mensagemSemTitulo(rascunhos('amanhã'))).toBe('Só tem data ou hora: escreva o que fazer.');
+    expect(mensagemSemTitulo(rascunhos('às 15h'))).toBe('Só tem data ou hora: escreva o que fazer.');
+    expect(mensagemSemTitulo(rascunhos('a\n\namanhã'))).toBe('A linha 2 só tem data ou hora: escreva o que fazer nela.');
+    expect(mensagemSemTitulo(rascunhos('revisar slides amanhã'))).toBeNull();
+    expect(mensagemSemTitulo(rascunhos(''))).toBeNull(); // nada escrito: não há o que explicar
   });
 });

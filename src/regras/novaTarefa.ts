@@ -62,6 +62,13 @@ export function linhaSemTitulo(rascunhos: DadosTarefa[]): number | null {
   return i < 0 ? null : i + 1;
 }
 
+// Por que o SALVAR está apagado quando só falta o que fazer. Com uma linha só, não há número a citar.
+export function mensagemSemTitulo(rascunhos: DadosTarefa[]): string | null {
+  const n = linhaSemTitulo(rascunhos);
+  if (n === null) return null;
+  return rascunhos.length > 1 ? `A linha ${n} só tem data ou hora: escreva o que fazer nela.` : 'Só tem data ou hora: escreva o que fazer.';
+}
+
 // O botão diz o que vai ficar de fora: algo escrito como data que não virou prazo.
 export function rotuloDoSalvar(lidas: TarefaInterpretada[], rascunhos: DadosTarefa[]): string {
   const semPrazo = lidas.filter((t, i) => t.avisos.length > 0 && !rascunhos[i].prazoData).length;
