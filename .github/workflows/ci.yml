@@ -20,7 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      # O repositório usa hashes SHA-256 e o actions/checkout só entende SHA-1 (ele inicia o repositório
+      # no formato errado e não acha o commit). Por isso o código é baixado com o git direto. O
+      # repositório é público, então não precisa de credencial.
+      - name: Baixar o código
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --depth=1 origin "${GITHUB_SHA}" || git fetch --depth=1 origin "${GITHUB_REF}"
+          git checkout --detach FETCH_HEAD
 
       - uses: actions/setup-node@v4
         with:

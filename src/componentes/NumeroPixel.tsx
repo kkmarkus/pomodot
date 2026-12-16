@@ -12,6 +12,8 @@ const SOBRA_ANTES = 0.009;
 const SOBRA_DEPOIS = 0.109;
 // Descendente vazio da Doto abaixo da base dos dígitos, em fração do tamanho (medido no aparelho).
 const DESCENDENTE = 0.25;
+// Ascendente da Doto (0,95) menos a altura do dígito (0,7): espaço vazio acima dos números da fonte.
+const ASCENDENTE_VAZIO = 0.25;
 
 // Os ":" e a "," da Doto saem como borrões na tela; aqui são desenhados na grade dos números.
 // Cada ponto é [coluna, linha], com a linha 0 apoiada na base dos números e a -1 abaixo dela.
@@ -37,9 +39,13 @@ interface Props {
   // da base, que levanta a base da linha em relação a um "0" (View, sem descendente). Isto tira esse
   // espaço para a base da linha ficar igual com qualquer dígito.
   semDescendente?: boolean;
+  // A caixa do número é só o desenho: tira também o espaço vazio acima dos dígitos da fonte (ascendente
+  // 0,95 contra 0,7 de altura do dígito). Sem isto, um número que sai de "00:00" (todo desenhado na grade)
+  // para um dígito da fonte cresce, e o que está ancorado embaixo salta. Para horários que trocam de valor.
+  caixaDoDesenho?: boolean;
 }
 
-export function NumeroPixel({ valor, tamanho, cor, rotulo = valor, centrado = false, semDescendente = false }: Props) {
+export function NumeroPixel({ valor, tamanho, cor, rotulo = valor, centrado = false, semDescendente = false, caixaDoDesenho = false }: Props) {
   const numero = [estilos.numero, { fontSize: tamanho, color: cor }];
 
   return (
@@ -48,7 +54,8 @@ export function NumeroPixel({ valor, tamanho, cor, rotulo = valor, centrado = fa
       style={[
         estilos.linha,
         centrado && { paddingLeft: tamanho * (SOBRA_DEPOIS - SOBRA_ANTES) },
-        semDescendente && /[1-9]/.test(valor) && { marginBottom: -DESCENDENTE * tamanho },
+        (semDescendente || caixaDoDesenho) && /[1-9]/.test(valor) && { marginBottom: -DESCENDENTE * tamanho },
+        caixaDoDesenho && /[1-9]/.test(valor) && { marginTop: -ASCENDENTE_VAZIO * tamanho },
       ]}
       accessible
       accessibilityLabel={rotulo}
