@@ -1,11 +1,10 @@
-import { useState, type ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useReservaDaNavegacao } from '../../componentes/Navegacao';
-import { BotaoPrincipal } from '../../componentes/BotaoPrincipal';
 import { CabecalhoDeTela } from '../../componentes/CabecalhoDeTela';
 import { DegradeDaNavegacao, DegradeNoTopo } from '../../componentes/Degrades';
 import { Interruptor } from '../../componentes/Interruptor';
@@ -14,8 +13,6 @@ import { SecaoDeBackup } from '../../componentes/SecaoDeBackup';
 import { SeletorDeCor } from '../../componentes/SeletorDeCor';
 import { useSomDeFimDeFase } from '../../servicos/som/useSomDeFimDeFase';
 import { useAjustes } from '../../contexto/AjustesContexto';
-import { useBanco } from '../../contexto/BancoContexto';
-import { apagarTudo, criarExemplos } from '../../provisorio/exemplos';
 import type { AjusteDeLigar, AjusteNumerico } from '../../regras/ajustes';
 import { cores } from '../../tema/cores';
 import { espaco } from '../../tema/espaco';
@@ -29,6 +26,12 @@ const NUMEROS: { chave: AjusteNumerico; nome: string; unidade: string }[] = [
   { chave: 'ciclosAteALonga', nome: 'Ciclos até a longa', unidade: 'X' },
   { chave: 'metaHorasDia', nome: 'Meta diária de foco', unidade: 'H' },
 ];
+
+// Só em desenvolvimento (com `__DEV__` falso o Metro apaga o ramo e o `require`): não vão para o APK.
+const BotoesDeTeste: ComponentType | null = __DEV__
+  ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- tem de ser `require`: o import estático não sai do pacote
+    (require('../../provisorio/BotoesDeTeste') as { BotoesDeTeste: ComponentType }).BotoesDeTeste
+  : null;
 
 // Menor que a distância do título ao topo da lista (~20 dp): em repouso não esmaece nada.
 const ALTURA_DO_DEGRADE_NO_TOPO = 12;
@@ -101,7 +104,7 @@ export default function Ajustes() {
           </View>
         </Secao>
 
-        {__DEV__ && <BotoesDeTeste />}
+        {BotoesDeTeste && <BotoesDeTeste />}
       </ScrollView>
       <DegradeNoTopo altura={ALTURA_DO_DEGRADE_NO_TOPO} topo={insets.top} />
       <DegradeDaNavegacao />
@@ -114,30 +117,6 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
     <View style={estilos.secao}>
       <Text style={estilos.rotulo}>{titulo}</Text>
       <View style={estilos.caixa}>{children}</View>
-    </View>
-  );
-}
-
-// Só no modo de desenvolvimento: não vão para o APK.
-function BotoesDeTeste() {
-  const banco = useBanco();
-  const [status, setStatus] = useState('');
-
-  const rodar = (nome: string, acao: () => Promise<void>) => async () => {
-    try {
-      await acao();
-      setStatus(`${nome}: pronto.`);
-    } catch (e) {
-      setStatus(`${nome} falhou: ${(e as Error).message}`);
-    }
-  };
-
-  return (
-    <View style={estilos.secao}>
-      <Text style={estilos.rotulo}>TESTE · SÓ EM DESENVOLVIMENTO</Text>
-      <BotaoPrincipal rotulo="CRIAR TAREFAS DE EXEMPLO" variante="secundario" aoPressionar={rodar('Exemplos', () => criarExemplos(banco, new Date()))} />
-      <BotaoPrincipal rotulo="APAGAR TODAS AS TAREFAS" variante="secundario" aoPressionar={rodar('Apagar', () => apagarTudo(banco))} />
-      {status !== '' && <Text style={estilos.descricao}>{status}</Text>}
     </View>
   );
 }

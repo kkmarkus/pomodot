@@ -1,5 +1,7 @@
 // O arquivo de backup: as linhas do banco em JSON. A validação recusa o arquivo inteiro antes
 // de qualquer escrita, para restaurar nunca deixar o app pela metade.
+import { deIso } from '../utils/datas';
+import { ESTIMATIVA_MAXIMA } from './novaTarefa';
 
 export const VERSAO_DO_BACKUP = 2; // versão do esquema do banco; um teste cobra quando mudar
 
@@ -47,6 +49,19 @@ const inteiro = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && 
 const ouNulo = (teste: (v: unknown) => boolean) => (v: unknown) => v === null || teste(v);
 const umDe = (...opcoes: string[]) => (v: unknown) => typeof v === 'string' && opcoes.includes(v);
 const data = (v: unknown) => typeof v === 'string' && !Number.isNaN(Date.parse(v));
+// Dia de prazo: AAAA-MM-DD de um dia que existe (2026-02-31 não). `deIso` recusa o resto.
+const diaDoPrazo = (v: unknown) => {
+  if (typeof v !== 'string') return false;
+  try {
+    deIso(v);
+    return true;
+  } catch {
+    return false;
+  }
+};
+const horaDoPrazo = (v: unknown) => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+// O teto da tela de estimativa: um valor maior não nasceu no app e quebraria a fileira de pontos.
+const estimativa = (v: unknown) => inteiro(v) && (v as number) <= ESTIMATIVA_MAXIMA;
 const recorrencia = (v: unknown) => {
   if (typeof v !== 'string') return false;
   try {
@@ -60,11 +75,11 @@ const recorrencia = (v: unknown) => {
 const CAMPOS_DA_TAREFA: Record<keyof LinhaDeTarefa, (v: unknown) => boolean> = {
   id: inteiro,
   titulo: (v) => typeof v === 'string' && v.trim() !== '',
-  prazo_data: ouNulo(texto),
-  prazo_hora: ouNulo(texto),
+  prazo_data: ouNulo(diaDoPrazo),
+  prazo_hora: ouNulo(horaDoPrazo),
   recorrencia: ouNulo(recorrencia),
-  estimativa: inteiro,
-  estimativa_inicial: ouNulo(inteiro),
+  estimativa,
+  estimativa_inicial: ouNulo(estimativa),
   concluida_em: ouNulo(data),
   criada_em: data,
   excluida_em: ouNulo(data),
@@ -108,6 +123,9 @@ export function lerBackup(conteudo: string): BackupLido {
   const corrompido = 'O backup está incompleto ou corrompido.';
   if (!data(criadoEm) || !linhasValidas(tarefas, CAMPOS_DA_TAREFA) || !linhasValidas(sessoes, CAMPOS_DA_SESSAO)) return recusar(corrompido);
   if (!ehObjeto(preferencias) || !Object.values(preferencias).every(texto)) return recusar(corrompido);
+
+  // O banco também recusa hora sem dia (CHECK); aqui a recusa vem antes de qualquer escrita.
+  if (tarefas.some((t) => t.prazo_hora !== null && t.prazo_data === null)) return recusar(corrompido);
 
   const ids = new Set(tarefas.map((t) => t.id));
   const soltas = sessoes.some((s) => !ids.has(s.tarefa_id)) || tarefas.some((t) => t.origem_id !== null && !ids.has(t.origem_id));

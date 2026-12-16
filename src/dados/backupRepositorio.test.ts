@@ -73,6 +73,15 @@ it('arquivo estranho, de outra versão ou corrompido é recusado sem tocar no ba
     alterado((a) => (a.tarefas[0].titulo = '')),
     alterado((a) => (a.tarefas[1].id = a.tarefas[0].id)),
     alterado((a) => (a.preferencias.foco_min = 50)),
+    // O prazo e a estimativa precisam ser coisas que o app sabe mostrar.
+    alterado((a) => (a.tarefas[0].prazo_data = 'amanhã')),
+    alterado((a) => (a.tarefas[0].prazo_data = '2026-02-31')),
+    alterado((a) => Object.assign(a.tarefas[0], { prazo_data: '2026-12-20', prazo_hora: '25:00' })),
+    alterado((a) => Object.assign(a.tarefas[0], { prazo_data: '2026-12-20', prazo_hora: '9:00' })),
+    alterado((a) => Object.assign(a.tarefas[0], { prazo_data: null, prazo_hora: '10:00' })),
+    alterado((a) => (a.tarefas[0].estimativa = 99)),
+    alterado((a) => (a.tarefas[0].estimativa = 2.5)),
+    alterado((a) => (a.tarefas[0].estimativa_inicial = 99)),
   ];
   for (const ruim of ruins) await expect(restaurar(banco, ruim)).rejects.toThrow();
   expect(await exportar(banco)).toBe(antes);
@@ -81,10 +90,9 @@ it('arquivo estranho, de outra versão ou corrompido é recusado sem tocar no ba
 it('se uma linha falhar no banco, nada é apagado', async () => {
   const { banco } = await preparar();
   const antes = await exportar(banco);
-  // Passa na validação, mas quebra uma restrição do banco: hora sem data.
-  const a = JSON.parse(antes);
-  a.tarefas[1].prazo_data = null;
-  a.tarefas[1].prazo_hora = '10:00';
-  await expect(restaurar(banco, JSON.stringify(a))).rejects.toThrow();
+  // A validação já recusa hora sem data; para provar a segunda barreira, a linha vai direto ao repositório.
+  const { dados } = lerBackup(antes) as Extract<ReturnType<typeof lerBackup>, { ok: true }>;
+  dados.tarefas[1] = { ...dados.tarefas[1], prazo_data: null, prazo_hora: '10:00' };
+  await expect(criarBackupRepositorio(banco).substituirTudo(dados)).rejects.toThrow();
   expect(await exportar(banco)).toBe(antes);
 });
