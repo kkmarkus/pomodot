@@ -4,21 +4,21 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BotaoPrincipal } from '../componentes/BotaoPrincipal';
-import { DialDePontos } from '../componentes/DialDePontos';
-import { EscolhaDaTarefa } from '../componentes/EscolhaDaTarefa';
-import { IconePixel } from '../componentes/IconePixel';
-import { NumeroPixel } from '../componentes/NumeroPixel';
-import { TelaDeStandby } from '../componentes/TelaDeStandby';
-import { useSessaoDeFoco } from '../hooks/useSessaoDeFoco';
-import { duracaoDaFase, formatarTempo, NOME_DA_FASE, posicaoNoCiclo, proximaPausa, restanteSeg } from '../regras/pomodoro';
-import { podeEntrarEmStandby } from '../regras/standby';
-import { usePosicaoDoCelular } from '../servicos/standby/sensor';
-import { useTelaDeStandby } from '../servicos/standby/tela';
-import { cores } from '../tema/cores';
-import { fontes } from '../tema/tipografia';
-import { useAjustes } from '../contexto/AjustesContexto';
-import { espaco } from '../tema/espaco';
+import { BotaoPrincipal } from '../../frontend/componentes/BotaoPrincipal';
+import { DialDePontos } from '../../frontend/componentes/DialDePontos';
+import { EscolhaDaTarefa } from '../../frontend/componentes/EscolhaDaTarefa';
+import { IconePixel } from '../../frontend/componentes/IconePixel';
+import { NumeroPixel } from '../../frontend/componentes/NumeroPixel';
+import { TelaDeStandby } from '../../frontend/componentes/TelaDeStandby';
+import { useSessaoDeFoco } from '../../frontend/hooks/useSessaoDeFoco';
+import { duracaoDaFase, formatarTempo, NOME_DA_FASE, posicaoNoCiclo, proximaPausa, restanteSeg } from '../../backend/regras/pomodoro';
+import { podeEntrarEmStandby } from '../../backend/regras/standby';
+import { usePosicaoDoCelular } from '../../frontend/hooks/standby/sensor';
+import { useTelaDeStandby } from '../../frontend/hooks/standby/tela';
+import { cores } from '../../frontend/tema/cores';
+import { fontes } from '../../frontend/tema/tipografia';
+import { useAjustes } from '../../frontend/contexto/AjustesContexto';
+import { espaco } from '../../frontend/tema/espaco';
 
 // Altura do tempo (NumeroPixel de 56): 0,7 do tamanho, a caixa do desenho.
 const ALTURA_DO_TEMPO = 40;

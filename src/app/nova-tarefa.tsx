@@ -2,28 +2,28 @@ import { useMemo, useRef, useState, type ComponentRef } from 'react';
 import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { Keyboard, StyleSheet, Text, TextInput, View, type ScrollView } from 'react-native';
 
-import { AvisoDaTarefa } from '../componentes/AvisoDaTarefa';
-import { BotaoPrincipal } from '../componentes/BotaoPrincipal';
-import { Card } from '../componentes/Card';
-import { CardDeCampo } from '../componentes/CardDeCampo';
-import { CardDeLinha } from '../componentes/CardDeLinha';
-import { EditarTarefa } from '../componentes/EditarTarefa';
-import { FolhaDeConfirmacao } from '../componentes/FolhaDeConfirmacao';
-import { RevisaoDaLinha } from '../componentes/RevisaoDaLinha';
-import { TelaDeTarefa } from '../componentes/TelaDeTarefa';
-import { useBanco } from '../contexto/BancoContexto';
-import { criarTarefasRepositorio } from '../dados/tarefasRepositorio';
+import { AvisoDaTarefa } from '../../frontend/componentes/AvisoDaTarefa';
+import { BotaoPrincipal } from '../../frontend/componentes/BotaoPrincipal';
+import { Card } from '../../frontend/componentes/Card';
+import { CardDeCampo } from '../../frontend/componentes/CardDeCampo';
+import { CardDeLinha } from '../../frontend/componentes/CardDeLinha';
+import { EditarTarefa } from '../../frontend/componentes/EditarTarefa';
+import { FolhaDeConfirmacao } from '../../frontend/componentes/FolhaDeConfirmacao';
+import { RevisaoDaLinha } from '../../frontend/componentes/RevisaoDaLinha';
+import { TelaDeTarefa } from '../../frontend/componentes/TelaDeTarefa';
+import { useBanco } from '../../frontend/contexto/BancoContexto';
+import { criarTarefasRepositorio } from '../../backend/dados/tarefasRepositorio';
 import {
   avisoVisivel, comEstimativa, mensagemSemTitulo, montarRascunhos, podeSalvar, rotuloDoSalvar, SEM_ESCOLHAS, type Escolhas,
-} from '../regras/novaTarefa';
-import { interpretar, type TarefaInterpretada } from '../regras/parser';
-import { descricaoDoPrazo } from '../regras/tarefas';
-import { escreverNoTexto, type Mudanca } from '../regras/textoDaTarefa';
-import { cores } from '../tema/cores';
-import { fontes } from '../tema/tipografia';
-import { hojeDe } from '../utils/datas';
-import { useAjustes, useDestaque } from '../contexto/AjustesContexto';
-import { minutosPorPomodoro } from '../regras/ajustes';
+} from '../../backend/regras/novaTarefa';
+import { interpretar, type TarefaInterpretada } from '../../backend/regras/parser';
+import { descricaoDoPrazo } from '../../backend/regras/tarefas';
+import { escreverNoTexto, type Mudanca } from '../../backend/regras/textoDaTarefa';
+import { cores } from '../../frontend/tema/cores';
+import { fontes } from '../../frontend/tema/tipografia';
+import { hojeDe } from '../../backend/utils/datas';
+import { useAjustes, useDestaque } from '../../frontend/contexto/AjustesContexto';
+import { minutosPorPomodoro } from '../../backend/regras/ajustes';
 
 export default function NovaTarefa() {
   const { id, texto } = useLocalSearchParams<{ id?: string; texto?: string }>();

@@ -64,27 +64,32 @@ pomodot/
 │   └── *.png                   # ícone, ícone adaptativo e tela de abertura
 ├── scripts/                    # geradores de ícones e sons (Node, sem dependências)
 ├── src/
-│   ├── app/                    # TELAS: rotas do Expo Router
-│   │   ├── (abas)/             #   Início, Tarefas, Estatísticas e Ajustes
-│   │   ├── foco.tsx            #   o pomodoro em andamento (e o Standby)
-│   │   ├── nova-tarefa.tsx     #   criar e editar tarefa
-│   │   ├── resumo.tsx          #   resumo ao encerrar um pomodoro
-│   │   └── licencas.tsx
-│   ├── componentes/            # peças visuais reutilizáveis (dial, cards, folhas, relógio...)
-│   ├── contexto/               # banco e ajustes, disponíveis para o app todo
-│   ├── hooks/                  # ligam as telas aos dados (useInicio, useSessaoDeFoco...)
-│   ├── tema/                   # cores, paletas, tipografia e espaçamentos
-│   ├── regras/                 # REGRAS PURAS, sem React nem banco
-│   │   ├── parser/             #   o texto da tarefa vira título, prazo, hora e repetição
-│   │   ├── pomodoro.ts         #   o motor do timer
-│   │   ├── recorrencia.ts      #   próxima data de uma tarefa repetida
-│   │   ├── estatisticas.ts     #   as contas das Estatísticas
-│   │   └── ...                 #   dial, relógio, som, standby, backup, ajustes
-│   ├── dados/                  # DADOS: SQLite, repositórios e migrações
-│   ├── servicos/               # SERVIÇOS: ciclo do pomodoro, som, standby e backup
-│   ├── utils/                  # datas
-│   ├── licencas/               # textos de licença exibidos no app
-│   └── provisorio/             # galeria de componentes e dados de exemplo (só em desenvolvimento)
+│   └── app/                    # TELAS: rotas do Expo Router (ele exige a pasta src/app)
+│       ├── (abas)/             #   Início, Tarefas, Estatísticas e Ajustes
+│       ├── foco.tsx            #   o pomodoro em andamento (e o Standby)
+│       ├── nova-tarefa.tsx     #   criar e editar tarefa
+│       ├── resumo.tsx          #   resumo ao encerrar um pomodoro
+│       └── licencas.tsx
+├── frontend/                   # INTERFACE: tudo o que usa React
+│   ├── componentes/            #   peças visuais reutilizáveis (dial, cards, folhas, relógio...)
+│   ├── contexto/               #   banco e ajustes, disponíveis para o app todo
+│   ├── hooks/                  #   ligam as telas aos dados (useInicio, useSessaoDeFoco...) e ao aparelho (standby/)
+│   ├── gatilhos/               #   GatilhoDoSom e GatilhoDoStandby, montados na raiz, sem interface
+│   ├── tema/                   #   cores, paletas, tipografia e espaçamentos
+│   ├── licencas/               #   textos de licença exibidos no app
+│   ├── provisorio/             #   galeria de componentes e dados de exemplo (só em desenvolvimento)
+│   └── testes/                 #   testes da interface (componentes/, tema/)
+├── backend/                    # LÓGICA: sem React e sem conhecer o frontend (o lint garante)
+│   ├── regras/                 #   REGRAS PURAS, sem React nem banco
+│   │   ├── parser/             #     o texto da tarefa vira título, prazo, hora e repetição
+│   │   ├── pomodoro.ts         #     o motor do timer
+│   │   ├── recorrencia.ts      #     próxima data de uma tarefa repetida
+│   │   ├── estatisticas.ts     #     as contas das Estatísticas
+│   │   └── ...                 #     dial, relógio, som, standby, backup, ajustes
+│   ├── dados/                  #   DADOS: SQLite, repositórios e migrações
+│   ├── servicos/               #   ciclo do pomodoro e backup
+│   ├── utils/                  #   datas
+│   └── testes/                 #   os testes, espelhando as pastas acima (regras/, dados/, servicos/, utils/)
 ├── app.json                    # configuração do Expo
 ├── eas.json                    # perfis de build do EAS
 └── package.json
@@ -95,14 +100,15 @@ pomodot/
 A lógica fica separada da interface, e a dependência vai num sentido só:
 
 ```
-telas e componentes  ->  hooks e contexto  ->  serviços  ->  regras  e  dados
-   (o que se vê)        (liga à interface)                  (puras)    (SQLite)
+src/app e frontend/  ->  backend/servicos  ->  backend/regras  e  backend/dados
+   (o que se vê)                               (puras)            (SQLite)
 ```
 
-- `regras/` e `dados/` não conhecem React nem os componentes, e por isso têm testes unitários rápidos
-  (`*.test.ts`, ao lado de cada arquivo). A interface chama as regras e os repositórios; nunca o contrário.
-- Em `servicos/`, o ciclo do pomodoro e o backup são lógica sem tela. O som e o Standby são componentes
-  sem interface, montados na raiz do app (`GatilhoDoSom`, `GatilhoDoStandby`).
+- O `backend/` não importa do `frontend/` nem de `react`: uma regra do ESLint (`eslint.config.js`) falha o
+  lint se isso acontecer. Por isso as regras e os dados têm testes unitários rápidos (`*.test.ts`, em
+  `backend/testes/`, com as mesmas subpastas do código). A interface chama as regras e os repositórios; nunca o contrário.
+- Em `backend/servicos/`, o ciclo do pomodoro e o backup são lógica sem tela. O som e o Standby têm a parte
+  com React no frontend (`gatilhos/` e `hooks/`).
 - Cada tela pede ao banco só o que precisa, por um repositório (`tarefasRepositorio`, `sessoesRepositorio`...).
 - O banco tem migrações numeradas, e o backup acompanha a versão do esquema.
 

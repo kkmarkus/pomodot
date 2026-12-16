@@ -3,24 +3,24 @@ import { router, useFocusEffect } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useReservaDaNavegacao } from '../../componentes/Navegacao';
-import { Alternador } from '../../componentes/Alternador';
-import { CabecalhoDeTela } from '../../componentes/CabecalhoDeTela';
-import { Balao, type AlvoDoBalao } from '../../componentes/Balao';
-import { Card, corDoTextoNoCard } from '../../componentes/Card';
-import { DegradeDaNavegacao, DegradeNoTopo } from '../../componentes/Degrades';
-import { CardSemDados } from '../../componentes/CardSemDados';
-import { MapaDeFoco } from '../../componentes/MapaDeFoco';
-import { NumeroPixel } from '../../componentes/NumeroPixel';
-import { useEstatisticas } from '../../hooks/useEstatisticas';
-import { montarEstatisticas, textoDaComparacao, type Periodo } from '../../regras/estatisticas';
-import { emHoras } from '../../regras/inicio';
-import { tarefasParaFoco } from '../../regras/tarefas';
-import { cores } from '../../tema/cores';
-import { espaco } from '../../tema/espaco';
-import { coresDasAtividades } from '../../tema/paletas';
-import { fontes } from '../../tema/tipografia';
-import { useAjustes } from '../../contexto/AjustesContexto';
+import { useReservaDaNavegacao } from '../../../frontend/componentes/Navegacao';
+import { Alternador } from '../../../frontend/componentes/Alternador';
+import { CabecalhoDeTela } from '../../../frontend/componentes/CabecalhoDeTela';
+import { Balao, type AlvoDoBalao } from '../../../frontend/componentes/Balao';
+import { Card, corDoTextoNoCard } from '../../../frontend/componentes/Card';
+import { DegradeDaNavegacao, DegradeNoTopo } from '../../../frontend/componentes/Degrades';
+import { CardSemDados } from '../../../frontend/componentes/CardSemDados';
+import { MapaDeFoco } from '../../../frontend/componentes/MapaDeFoco';
+import { NumeroPixel } from '../../../frontend/componentes/NumeroPixel';
+import { useEstatisticas } from '../../../frontend/hooks/useEstatisticas';
+import { montarEstatisticas, textoDaComparacao, type Periodo } from '../../../backend/regras/estatisticas';
+import { emHoras } from '../../../backend/regras/inicio';
+import { tarefasParaFoco } from '../../../backend/regras/tarefas';
+import { cores } from '../../../frontend/tema/cores';
+import { espaco } from '../../../frontend/tema/espaco';
+import { coresDasAtividades } from '../../../frontend/tema/paletas';
+import { fontes } from '../../../frontend/tema/tipografia';
+import { useAjustes } from '../../../frontend/contexto/AjustesContexto';
 
 const PERIODOS: { valor: Periodo; rotulo: string; no: string }[] = [
   { valor: 'semana', rotulo: 'SEMANA', no: 'NA SEMANA' },

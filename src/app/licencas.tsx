@@ -2,12 +2,12 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CabecalhoDeTela } from '../componentes/CabecalhoDeTela';
-import { IconePixel } from '../componentes/IconePixel';
-import { licencas } from '../licencas/textos';
-import { cores } from '../tema/cores';
-import { espaco } from '../tema/espaco';
-import { fontes } from '../tema/tipografia';
+import { CabecalhoDeTela } from '../../frontend/componentes/CabecalhoDeTela';
+import { IconePixel } from '../../frontend/componentes/IconePixel';
+import { licencas } from '../../frontend/licencas/textos';
+import { cores } from '../../frontend/tema/cores';
+import { espaco } from '../../frontend/tema/espaco';
+import { fontes } from '../../frontend/tema/tipografia';
 
 // Os arquivos vêm quebrados em 72 colunas, o que na tela deixa linhas pela metade: junta cada
 // parágrafo (o texto não muda), tira as réguas de traços e mantém os títulos em linha própria.

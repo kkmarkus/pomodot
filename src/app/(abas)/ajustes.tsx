@@ -4,20 +4,20 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useReservaDaNavegacao } from '../../componentes/Navegacao';
-import { CabecalhoDeTela } from '../../componentes/CabecalhoDeTela';
-import { DegradeDaNavegacao, DegradeNoTopo } from '../../componentes/Degrades';
-import { Interruptor } from '../../componentes/Interruptor';
-import { LinhaDeNumero } from '../../componentes/LinhaDeNumero';
-import { SecaoDeBackup } from '../../componentes/SecaoDeBackup';
-import { SeletorDeCor } from '../../componentes/SeletorDeCor';
-import { useSomDeFimDeFase } from '../../servicos/som/useSomDeFimDeFase';
-import { useAjustes } from '../../contexto/AjustesContexto';
-import type { AjusteDeLigar, AjusteNumerico } from '../../regras/ajustes';
-import { cores } from '../../tema/cores';
-import { espaco } from '../../tema/espaco';
-import { paletas } from '../../tema/paletas';
-import { fontes } from '../../tema/tipografia';
+import { useReservaDaNavegacao } from '../../../frontend/componentes/Navegacao';
+import { CabecalhoDeTela } from '../../../frontend/componentes/CabecalhoDeTela';
+import { DegradeDaNavegacao, DegradeNoTopo } from '../../../frontend/componentes/Degrades';
+import { Interruptor } from '../../../frontend/componentes/Interruptor';
+import { LinhaDeNumero } from '../../../frontend/componentes/LinhaDeNumero';
+import { SecaoDeBackup } from '../../../frontend/componentes/SecaoDeBackup';
+import { SeletorDeCor } from '../../../frontend/componentes/SeletorDeCor';
+import { useSomDeFimDeFase } from '../../../frontend/hooks/useSomDeFimDeFase';
+import { useAjustes } from '../../../frontend/contexto/AjustesContexto';
+import type { AjusteDeLigar, AjusteNumerico } from '../../../backend/regras/ajustes';
+import { cores } from '../../../frontend/tema/cores';
+import { espaco } from '../../../frontend/tema/espaco';
+import { paletas } from '../../../frontend/tema/paletas';
+import { fontes } from '../../../frontend/tema/tipografia';
 
 const NUMEROS: { chave: AjusteNumerico; nome: string; unidade: string }[] = [
   { chave: 'focoMin', nome: 'Foco', unidade: 'MIN' },
@@ -30,7 +30,7 @@ const NUMEROS: { chave: AjusteNumerico; nome: string; unidade: string }[] = [
 // Só em desenvolvimento (com `__DEV__` falso o Metro apaga o ramo e o `require`): não vão para o APK.
 const BotoesDeTeste: ComponentType | null = __DEV__
   ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- tem de ser `require`: o import estático não sai do pacote
-    (require('../../provisorio/BotoesDeTeste') as { BotoesDeTeste: ComponentType }).BotoesDeTeste
+    (require('../../../frontend/provisorio/BotoesDeTeste') as { BotoesDeTeste: ComponentType }).BotoesDeTeste
   : null;
 
 // Menor que a distância do título ao topo da lista (~20 dp): em repouso não esmaece nada.

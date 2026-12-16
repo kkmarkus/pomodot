@@ -3,22 +3,22 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BotaoPrincipal } from '../componentes/BotaoPrincipal';
-import { Card } from '../componentes/Card';
-import { FolhaDeConfirmacao } from '../componentes/FolhaDeConfirmacao';
-import { NumeroPixel } from '../componentes/NumeroPixel';
-import { useBanco } from '../contexto/BancoContexto';
-import { criarSessoesRepositorio } from '../dados/sessoesRepositorio';
-import { criarTarefasRepositorio, type Tarefa } from '../dados/tarefasRepositorio';
-import { fimDoDia, formatarTempo, inicioDoDia } from '../regras/pomodoro';
-import { montarResumo, tempoNaTarefa, textoDoQueFalta } from '../regras/resumo';
-import { proximaAoConcluir } from '../regras/tarefas';
-import { cores } from '../tema/cores';
-import { espaco } from '../tema/espaco';
-import { fontes } from '../tema/tipografia';
-import { hojeDe } from '../utils/datas';
-import { useAjustes, useDestaque } from '../contexto/AjustesContexto';
-import { pomodorosDaMeta } from '../regras/ajustes';
+import { BotaoPrincipal } from '../../frontend/componentes/BotaoPrincipal';
+import { Card } from '../../frontend/componentes/Card';
+import { FolhaDeConfirmacao } from '../../frontend/componentes/FolhaDeConfirmacao';
+import { NumeroPixel } from '../../frontend/componentes/NumeroPixel';
+import { useBanco } from '../../frontend/contexto/BancoContexto';
+import { criarSessoesRepositorio } from '../../backend/dados/sessoesRepositorio';
+import { criarTarefasRepositorio, type Tarefa } from '../../backend/dados/tarefasRepositorio';
+import { fimDoDia, formatarTempo, inicioDoDia } from '../../backend/regras/pomodoro';
+import { montarResumo, tempoNaTarefa, textoDoQueFalta } from '../../backend/regras/resumo';
+import { proximaAoConcluir } from '../../backend/regras/tarefas';
+import { cores } from '../../frontend/tema/cores';
+import { espaco } from '../../frontend/tema/espaco';
+import { fontes } from '../../frontend/tema/tipografia';
+import { hojeDe } from '../../backend/utils/datas';
+import { useAjustes, useDestaque } from '../../frontend/contexto/AjustesContexto';
+import { pomodorosDaMeta } from '../../backend/regras/ajustes';
 
 type Dados = ReturnType<typeof montarResumo> & { tarefa: Tarefa };
 

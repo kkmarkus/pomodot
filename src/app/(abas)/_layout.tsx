@@ -2,9 +2,9 @@ import { useEffect } from 'react';
 import { router } from 'expo-router';
 import { TopTabs, type MaterialTopTabBarProps } from 'expo-router/js-top-tabs';
 
-import { Navegacao, type ItemNavegacao } from '../../componentes/Navegacao';
-import { useBanco } from '../../contexto/BancoContexto';
-import { criarSessoesRepositorio } from '../../dados/sessoesRepositorio';
+import { Navegacao, type ItemNavegacao } from '../../../frontend/componentes/Navegacao';
+import { useBanco } from '../../../frontend/contexto/BancoContexto';
+import { criarSessoesRepositorio } from '../../../backend/dados/sessoesRepositorio';
 
 const ESPERA_ANTES_DO_FOCO_MS = 500;
 

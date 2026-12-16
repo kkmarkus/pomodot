@@ -5,14 +5,14 @@ import { StatusBar } from 'expo-status-bar';
 import { useFonts, Doto_800ExtraBold } from '@expo-google-fonts/doto';
 import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
 
-import { Abertura } from '../componentes/Abertura';
-import { AjustesProvider, useAjustesSalvos } from '../contexto/AjustesContexto';
-import { BancoProvider, useAbrirBanco } from '../contexto/BancoContexto';
-import { GatilhoDoSom } from '../servicos/som/GatilhoDoSom';
-import { GatilhoDoStandby } from '../servicos/standby/GatilhoDoStandby';
-import { restaurarTela } from '../servicos/standby/tela';
-import { cores } from '../tema/cores';
-import { corDaPaleta } from '../tema/paletas';
+import { Abertura } from '../../frontend/componentes/Abertura';
+import { AjustesProvider, useAjustesSalvos } from '../../frontend/contexto/AjustesContexto';
+import { BancoProvider, useAbrirBanco } from '../../frontend/contexto/BancoContexto';
+import { GatilhoDoSom } from '../../frontend/gatilhos/GatilhoDoSom';
+import { GatilhoDoStandby } from '../../frontend/gatilhos/GatilhoDoStandby';
+import { restaurarTela } from '../../frontend/hooks/standby/tela';
+import { cores } from '../../frontend/tema/cores';
+import { corDaPaleta } from '../../frontend/tema/paletas';
 
 // A abertura nativa só mostra o preto: assim que o app monta, a tela de Abertura (um anel de pontos
 // girando, sem fontes) assume e fica até o app estar pronto, senão o texto aparece primeiro na
