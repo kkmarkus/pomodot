@@ -110,7 +110,7 @@ export function FolhaDeRelogio({ inicial, aoCancelar, aoConfirmar }: Props) {
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => andar(anel, e.nativeEvent.actionName === 'increment' ? 1 : -1)}
     >
-      <NumeroPixel valor={pad(valor)} tamanho={48} cor={cores.creme} caixaDoDesenho />
+      <NumeroPixel valor={pad(valor)} tamanho={48} cor={cores.creme} />
     </View>
   );
 
@@ -144,8 +144,6 @@ export function FolhaDeRelogio({ inicial, aoCancelar, aoConfirmar }: Props) {
 }
 
 const estilos = StyleSheet.create({
-  // `caixaDoDesenho` nos dígitos: sem ele a linha cresce assim que sai do "00:00" (só desenhado na
-  // grade) e a folha, ancorada embaixo, dá um salto para cima.
   // Pela linha de base: horas e minutos são NumeroPixel separados, e os 0 e os ":" desenhados na grade
   // (View) ficariam acima dos números da fonte (Text) se a linha só alinhasse pelo topo.
   linha: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 4 },

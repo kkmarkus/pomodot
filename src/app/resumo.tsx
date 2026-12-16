@@ -120,7 +120,7 @@ export default function Resumo() {
           <Card estilo={estilos.indicador}>
             <Text style={estilos.rotulo}>SESSÕES</Text>
             <View style={estilos.valor}>
-              <NumeroPixel valor={String(feitas)} tamanho={40} cor={cores.creme} semDescendente />
+              <NumeroPixel valor={String(feitas)} tamanho={40} cor={cores.creme} />
               <Text style={estilos.rotulo}>DE {tarefa.estimativa}</Text>
             </View>
             <Text style={estilos.nota}>{textoDoQueFalta(feitas, tarefa.estimativa)}</Text>
@@ -128,7 +128,7 @@ export default function Resumo() {
           <Card estilo={estilos.indicador}>
             <Text style={estilos.rotulo}>NESTA TAREFA</Text>
             <View style={estilos.valor}>
-              <NumeroPixel valor={naTarefa.valor} tamanho={40} cor={cores.creme} semDescendente />
+              <NumeroPixel valor={naTarefa.valor} tamanho={40} cor={cores.creme} />
               <Text style={estilos.rotulo}>{naTarefa.unidade}</Text>
             </View>
           </Card>

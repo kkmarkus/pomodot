@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { pontosDoDigito, temDesenho } from '../regras/digitosPixel';
 import { fontes } from '../tema/tipografia';
 
-// Na fonte, cada ponto mede 0,082 do tamanho e a grade anda de 0,1 em 0,1.
+// Cada ponto mede 0,082 do tamanho e a grade anda de 0,1 em 0,1 (a mesma da fonte Doto).
 const PONTO = 0.082;
 const PASSO = 0.1;
 const ALTURA_DO_NUMERO = 0.7;
@@ -10,10 +11,6 @@ const ALTURA_DO_NUMERO = 0.7;
 // ocupam colunas com as mesmas sobras, e o vão fica igual dos dois lados.
 const SOBRA_ANTES = 0.009;
 const SOBRA_DEPOIS = 0.109;
-// Descendente vazio da Doto abaixo da base dos dígitos, em fração do tamanho (medido no aparelho).
-const DESCENDENTE = 0.25;
-// Ascendente da Doto (0,95) menos a altura do dígito (0,7): espaço vazio acima dos números da fonte.
-const ASCENDENTE_VAZIO = 0.25;
 
 // Os ":" e a "," da Doto saem como borrões na tela; aqui são desenhados na grade dos números.
 // Cada ponto é [coluna, linha], com a linha 0 apoiada na base dos números e a -1 abaixo dela.
@@ -22,51 +19,31 @@ const SINAIS: Record<string, { colunas: number; pontos: [number, number][] }> = 
   ',': { colunas: 2, pontos: [[1, 0], [0, -1]] },
 };
 
-// O 0 da fonte sai com cantos pesados; este é desenhado na mesma grade (5 colunas × 7 linhas), com
-// os cantos tirados. Cada ponto é [coluna, linha], a linha 0 sendo a de baixo.
-const ZERO = ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'];
-const PONTOS_DO_ZERO: [number, number][] = ZERO.flatMap((linha, i) =>
-  [...linha].flatMap((c, coluna): [number, number][] => (c === '#' ? [[coluna, ZERO.length - 1 - i]] : [])),
-);
-
 interface Props {
   valor: string; // números com ":" ou ",", como "18:50" e "4,6"
-  tamanho: number; // tamanho da fonte dos números
+  tamanho: number; // tamanho dos números (o da fonte Doto, de onde saem as medidas)
   cor: string;
   rotulo?: string; // para o leitor de tela; sem ele, lê o próprio valor
   centrado?: boolean; // o número está no meio da tela, e não encostado à esquerda
-  // Só para linhas "número + unidade": os dígitos da fonte (Text) trazem um descendente vazio abaixo
-  // da base, que levanta a base da linha em relação a um "0" (View, sem descendente). Isto tira esse
-  // espaço para a base da linha ficar igual com qualquer dígito.
-  semDescendente?: boolean;
-  // A caixa do número é só o desenho: tira também o espaço vazio acima dos dígitos da fonte (ascendente
-  // 0,95 contra 0,7 de altura do dígito). Sem isto, um número que sai de "00:00" (todo desenhado na grade)
-  // para um dígito da fonte cresce, e o que está ancorado embaixo salta. Para horários que trocam de valor.
-  caixaDoDesenho?: boolean;
 }
 
-export function NumeroPixel({ valor, tamanho, cor, rotulo = valor, centrado = false, semDescendente = false, caixaDoDesenho = false }: Props) {
-  const numero = [estilos.numero, { fontSize: tamanho, color: cor }];
-
+// Tudo é desenhado na grade, dígitos e sinais: a caixa do número tem sempre a altura do desenho e a
+// base apoiada na linha de base, qualquer que seja o valor (ver regras/digitosPixel.ts).
+export function NumeroPixel({ valor, tamanho, cor, rotulo = valor, centrado = false }: Props) {
   return (
     // Centrado: compensa a sobra desigual dos números, para o desenho (e não a caixa) ficar no meio.
     <View
-      style={[
-        estilos.linha,
-        centrado && { paddingLeft: tamanho * (SOBRA_DEPOIS - SOBRA_ANTES) },
-        (semDescendente || caixaDoDesenho) && /[1-9]/.test(valor) && { marginBottom: -DESCENDENTE * tamanho },
-        caixaDoDesenho && /[1-9]/.test(valor) && { marginTop: -ASCENDENTE_VAZIO * tamanho },
-      ]}
+      style={[estilos.linha, centrado && { paddingLeft: tamanho * (SOBRA_DEPOIS - SOBRA_ANTES) }]}
       accessible
       accessibilityLabel={rotulo}
     >
-      {valor.split(/([:,0])/).map((trecho, i) => {
-        if (trecho === '') return null;
-        const sinal = trecho === '0' ? { colunas: 5, pontos: PONTOS_DO_ZERO } : SINAIS[trecho];
+      {[...valor].map((c, i) => {
+        const sinal = temDesenho(c) ? { colunas: 5, pontos: pontosDoDigito(c) } : SINAIS[c];
         if (!sinal) {
+          // Um caractere sem desenho na grade (não deveria acontecer): cai para a fonte.
           return (
-            <Text key={i} style={numero} allowFontScaling={false}>
-              {trecho}
+            <Text key={i} style={[estilos.numero, { fontSize: tamanho, color: cor }]} allowFontScaling={false}>
+              {c}
             </Text>
           );
         }

@@ -96,7 +96,7 @@ export default function Estatisticas() {
         <Card variante="destaque" estilo={estilos.bloco}>
           <Text style={[estilos.rotulo, { color: corDoTextoNoCard.destaque }]}>FOCO {textos.no}</Text>
           <View style={estilos.valor}>
-            <NumeroPixel valor={emHoras(e.focoSeg)} tamanho={44} cor={corDoTextoNoCard.destaque} semDescendente />
+            <NumeroPixel valor={emHoras(e.focoSeg)} tamanho={44} cor={corDoTextoNoCard.destaque} />
             <Text style={[estilos.unidade, { color: corDoTextoNoCard.destaque }]}>/ {e.metaSeg / 3600}H</Text>
           </View>
           <View style={estilos.comparacao} accessible accessibilityLabel={comparacao.porExtenso}>
@@ -127,7 +127,7 @@ export default function Estatisticas() {
               </View>
               {e.estimativas ? (
                 <View style={estilos.valor}>
-                  <NumeroPixel valor={String(e.estimativas.porcento)} tamanho={40} cor={cores.creme} semDescendente />
+                  <NumeroPixel valor={String(e.estimativas.porcento)} tamanho={40} cor={cores.creme} />
                   <Text style={estilos.unidade}>% CERTAS</Text>
                 </View>
               ) : (

@@ -67,14 +67,14 @@ export default function Inicio() {
           <Card variante="destaque" estilo={estilos.indicador} rotulo={`Foco de hoje: ${emHoras(focoHoje)} de ${ajustes.metaHorasDia} horas; abrir estatísticas`} aoPressionar={() => router.navigate('/estatisticas')}>
             <Text style={[estilos.rotulo, { color: corDoTextoNoCard.destaque }]}>FOCO HOJE</Text>
             <View style={estilos.valor}>
-              <NumeroPixel valor={emHoras(focoHoje)} tamanho={44} cor={corDoTextoNoCard.destaque} semDescendente />
+              <NumeroPixel valor={emHoras(focoHoje)} tamanho={44} cor={corDoTextoNoCard.destaque} />
               <Text style={[estilos.unidade, { color: corDoTextoNoCard.destaque }]}>/ {ajustes.metaHorasDia}H</Text>
             </View>
           </Card>
           <Card estilo={estilos.indicador} rotulo={`Tarefas de hoje: ${feitas.feitas} de ${feitas.total} feitas; abrir a lista`} aoPressionar={() => router.navigate('/tarefas')}>
             <Text style={estilos.rotulo}>TAREFAS</Text>
             <View style={estilos.valor}>
-              <NumeroPixel valor={String(feitas.feitas)} tamanho={44} cor={cores.creme} semDescendente />
+              <NumeroPixel valor={String(feitas.feitas)} tamanho={44} cor={cores.creme} />
               <Text style={estilos.unidade}>/ {feitas.total}</Text>
             </View>
           </Card>
@@ -93,7 +93,7 @@ export default function Inicio() {
           <Card estilo={estilos.indicador}>
             <Text style={estilos.rotulo}>SEQUÊNCIA</Text>
             <View style={estilos.valor}>
-              <NumeroPixel valor={String(sequencia)} tamanho={44} cor={cores.creme} semDescendente />
+              <NumeroPixel valor={String(sequencia)} tamanho={44} cor={cores.creme} />
               <Text style={estilos.unidade}>{sequencia === 1 ? 'DIA' : 'DIAS'}</Text>
             </View>
           </Card>
@@ -109,7 +109,7 @@ export default function Inicio() {
           <View style={estilos.totalDaSemana}>
             <Text style={estilos.rotulo}>ESTA SEMANA</Text>
             <View style={estilos.total}>
-              <NumeroPixel valor={emHoras(semana.reduce((total, d) => total + d.segundos, 0))} tamanho={40} cor={cores.creme} semDescendente />
+              <NumeroPixel valor={emHoras(semana.reduce((total, d) => total + d.segundos, 0))} tamanho={40} cor={cores.creme} />
               <Text style={estilos.unidade}>/ {ajustes.metaHorasDia * 5}H</Text>
             </View>
           </View>

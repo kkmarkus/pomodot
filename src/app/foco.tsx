@@ -20,8 +20,8 @@ import { fontes } from '../tema/tipografia';
 import { useAjustes } from '../contexto/AjustesContexto';
 import { espaco } from '../tema/espaco';
 
-// O número de 56 dp da Doto ocupa cerca de 1,2 vez o tamanho em altura.
-const ALTURA_DO_TEMPO = 68;
+// Altura do tempo (NumeroPixel de 56): 0,7 do tamanho, a caixa do desenho.
+const ALTURA_DO_TEMPO = 40;
 const ESPACO_DIAL_TEMPO = 24;
 
 export default function Foco() {
