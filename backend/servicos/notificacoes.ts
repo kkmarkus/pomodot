@@ -252,11 +252,24 @@ export async function agendarTeste(segundos: number, vibrar: boolean): Promise<v
 }
 
 // Um lembrete de tarefa daqui a poucos segundos, com outro id para o reagendamento automático não cancelá-lo.
-export async function agendarLembreteDeTeste(tarefaId: number, titulo: string, corpo: string, segundos: number): Promise<void> {
+export async function agendarLembreteDeTeste(
+  tarefaId: number,
+  titulo: string,
+  corpo: string,
+  categoria: 'lembreteFoco' | 'lembreteSimples',
+  segundos: number,
+): Promise<void> {
   await prepararCanais();
   await Notifications.scheduleNotificationAsync({
     identifier: 'testeLembrete',
-    content: { title: titulo, body: corpo, data: { url: `/lembrete?tarefaId=${tarefaId}` } },
+    // Igual ao lembrete real: cor, botões e o tarefaId que os botões usam.
+    content: {
+      title: titulo,
+      body: corpo,
+      data: { url: `/lembrete?tarefaId=${tarefaId}`, tarefaId },
+      categoryIdentifier: categoria,
+      ...(corDeDestaque ? { color: corDeDestaque } : {}),
+    },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: Date.now() + segundos * 1000, channelId: CANAL_LEMBRETE },
   });
 }

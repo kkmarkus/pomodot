@@ -64,7 +64,13 @@ export function BotoesDeTeste() {
           const abertas = (await criarTarefasRepositorio(banco).listar()).filter((t) => !t.concluidaEm);
           if (abertas.length === 0) throw new Error('crie uma tarefa antes');
           const t = abertas[0];
-          await agendarLembreteDeTeste(t.id, t.titulo, t.estimativa === 0 ? 'Lembrete.' : 'Hora de começar o foco.', 15);
+          await agendarLembreteDeTeste(
+            t.id,
+            t.titulo,
+            t.estimativa === 0 ? 'Lembrete de hoje' : `Hora de começar · ${t.estimativa} pomodoro${t.estimativa === 1 ? '' : 's'}`,
+            t.estimativa === 0 ? 'lembreteSimples' : 'lembreteFoco',
+            15,
+          );
         })}
       />
       <BotaoPrincipal

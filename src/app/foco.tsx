@@ -52,8 +52,10 @@ export default function Foco() {
     const { sessao } = foco.estado;
     const acabou = sessao !== null && sessao.estado !== 'ativa';
     const daNotificacao = sessao !== null && String(sessao.id) === sessaoDaAcao;
-    // Com a pausa automática o foco do aviso já virou a pausa seguinte (id logo depois, mesma tarefa): é dela.
-    const daMesmaCadeia = sessao !== null && String(sessao.tarefaId) === deTarefa && sessao.id - Number(sessaoDaAcao) <= 1 && sessao.id >= Number(sessaoDaAcao);
+    // Com a pausa automática o foco do aviso já virou a pausa seguinte (id logo depois, mesma tarefa, e é uma PAUSA:
+    // um foco novo da mesma tarefa não pode ser encerrado por uma notificação velha).
+    const daMesmaCadeia =
+      sessao !== null && sessao.fase !== 'foco' && String(sessao.tarefaId) === deTarefa && sessao.id - Number(sessaoDaAcao) === 1;
     if (acao === 'iniciarPausa' && sessao && acabou && sessao.fase === 'foco' && daNotificacao) {
       void foco.iniciarPausa(sessao.tarefaId);
     } else if (acao === 'iniciarFoco' && sessao && acabou && sessao.fase !== 'foco') {
