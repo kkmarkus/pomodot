@@ -1,6 +1,6 @@
 import type { Tarefa } from '../../dados/tarefasRepositorio';
 import { AJUSTES_PADRAO } from '../../regras/ajustes';
-import { instanteDoPrazo, lembretesDeTarefas, MAXIMO_DE_LEMBRETES } from '../../regras/lembretes';
+import { instanteDoPrazo, lembretesDeTarefas, MAXIMO_DE_LEMBRETES, MAXIMO_DE_LINHAS_DO_GRUPO } from '../../regras/lembretes';
 
 const AGORA = new Date(2026, 11, 16, 10, 0).getTime();
 const tarefa = (id: number, extra: Partial<Tarefa> = {}): Tarefa => ({
@@ -15,7 +15,7 @@ describe('lembretes na hora da tarefa', () => {
 
   it('um lembrete por tarefa aberta com data e hora no futuro', () => {
     expect(lembretesDeTarefas([tarefa(1)], AJUSTES_PADRAO, AGORA)).toEqual([
-      { id: 'tarefa1', tarefaId: 1, quandoMs: new Date(2026, 11, 16, 15, 30).getTime(), titulo: 'Tarefa 1', corpo: 'Hora de começar · 2 pomodoros', categoria: 'lembreteFoco' },
+      { id: 'tarefa1', tarefaId: 1, quandoMs: new Date(2026, 11, 16, 15, 30).getTime(), titulo: 'Tarefa 1', corpo: 'Hora de começar · 2 pomodoros', categoria: 'lembreteFoco', tarefaIds: [1] },
     ]);
   });
 
@@ -50,7 +50,7 @@ describe('lembretes na hora da tarefa', () => {
   });
 
   it('fica com os mais próximos, em ordem', () => {
-    const muitas = Array.from({ length: MAXIMO_DE_LEMBRETES + 5 }, (_, i) => tarefa(i + 1, { prazoData: '2027-01-10', prazoHora: `${String(23 - Math.floor(i / 2)).padStart(2, '0')}:00` }));
+    const muitas = Array.from({ length: MAXIMO_DE_LEMBRETES + 5 }, (_, i) => tarefa(i + 1, { prazoData: '2027-01-10', prazoHora: `${String(Math.floor(i / 60)).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}` }));
     const r = lembretesDeTarefas(muitas, AJUSTES_PADRAO, AGORA);
     expect(r).toHaveLength(MAXIMO_DE_LEMBRETES);
     expect(r.map((l) => l.quandoMs)).toEqual([...r.map((l) => l.quandoMs)].sort((a, b) => a - b));
@@ -59,5 +59,20 @@ describe('lembretes na hora da tarefa', () => {
   it('a próxima ocorrência de uma recorrente entra como tarefa própria', () => {
     const proxima = tarefa(2, { origemId: 1, prazoData: '2026-12-23' });
     expect(lembretesDeTarefas([tarefa(1, { concluidaEm: '2026-12-16T09:00:00.000Z' }), proxima], AJUSTES_PADRAO, AGORA).map((l) => l.id)).toEqual(['tarefa2']);
+  });
+
+  it('tarefas na mesma hora viram uma notificação só, com uma linha por tarefa', () => {
+    const r = lembretesDeTarefas([tarefa(2, { titulo: 'Pagar a luz', estimativa: 0 }), tarefa(1, { titulo: 'Estudar' }), tarefa(3, { prazoHora: '16:00' })], AJUSTES_PADRAO, AGORA);
+    expect(r).toHaveLength(2);
+    expect(r[0]).toMatchObject({ id: 'tarefa1-2', tarefaId: 1, tarefaIds: [1, 2], titulo: '2 tarefas às 15:30', corpo: '• Estudar\n• Pagar a luz', categoria: 'lembreteGrupo' });
+    expect(r[1].id).toBe('tarefa3');
+  });
+
+  it('o grupo mostra poucas linhas e conta o resto', () => {
+    const muitas = Array.from({ length: 8 }, (_, i) => tarefa(i + 1));
+    const [g] = lembretesDeTarefas(muitas, AJUSTES_PADRAO, AGORA);
+    expect(g.corpo.split('\n')).toHaveLength(MAXIMO_DE_LINHAS_DO_GRUPO + 1);
+    expect(g.corpo.endsWith('e mais 3')).toBe(true);
+    expect(g.tarefaIds).toHaveLength(8);
   });
 });

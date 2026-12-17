@@ -187,8 +187,9 @@ export async function agendarLembretes(lembretes: LembreteDeTarefa[]): Promise<v
       content: {
         title: l.titulo,
         body: l.corpo,
-        data: { url: `/lembrete?tarefaId=${l.tarefaId}`, tarefaId: l.tarefaId },
-        categoryIdentifier: l.categoria,
+        // Um grupo abre o Início (a lista de tarefas); uma tarefa só abre a folha dela.
+        data: { url: l.tarefaIds.length > 1 ? '/' : `/lembrete?tarefaId=${l.tarefaId}`, tarefaId: l.tarefaId },
+        ...(l.categoria === 'lembreteGrupo' ? {} : { categoryIdentifier: l.categoria }),
         ...(corDeDestaque ? { color: corDeDestaque } : {}),
       },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: l.quandoMs, channelId: CANAL_LEMBRETE },

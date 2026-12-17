@@ -16,13 +16,16 @@ não há conta, servidor nem internet. A interface é toda desenhada em pontos, 
   e a pausa automática configuráveis. O tempo vem dos horários gravados, então continua certo com o app fechado.
 - **Modo Standby.** Deite o celular com um pomodoro ativo e a tela vira um relógio de mesa, com brilho reduzido.
 - **Som ao terminar.** Um aviso toca no segundo exato do fim da fase, com o app aberto.
+- **Notificações com o app fechado.** Aviso de fim de foco e de pausa na hora certa, com vibração e na tela
+  bloqueada, e botões para iniciar a pausa, iniciar o foco ou encerrar sem procurar o app.
+- **Acompanhamento do foco.** Uma notificação fixa com a contagem regressiva do foco ou da pausa.
+- **Lembrete na hora da tarefa.** Tarefas na mesma hora chegam juntas, numa notificação só.
 - **Estatísticas.** Foco da semana e do mês, mapa dos últimos 6 meses, tempo por atividade e acerto das estimativas.
 - **Resumo da sessão** ao encerrar um pomodoro, com o tempo focado e o total já feito na tarefa.
 - **Backup e restauração** dos dados em um arquivo, validado antes de qualquer escrita.
 - **Seis cores de destaque** e abertura animada.
 
-O que ainda não existe (previsto para a v1.1): notificações, vibração e aviso com a tela bloqueada, e
-lembrete na hora da tarefa. O tema claro vem depois.
+O que ainda não existe: o tema claro, previsto para a próxima versão.
 
 ## Instalar
 
